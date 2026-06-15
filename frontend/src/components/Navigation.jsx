@@ -33,6 +33,7 @@ import {
 import { useState, useRef, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { hasFeature } from '../utils/features';
+import AppLogo from './AppLogo';
 import './Navigation.css';
 
 /* ─── helpers ──────────────────────────────────────────────────────────────── */
@@ -234,7 +235,7 @@ const Navigation = () => {
         {/* ── Left: Logo ── */}
         <Link to={homeRoute} className="nav-brand" aria-label="EPUB Studio home">
           <div className="nav-brand-icon">
-            <BookOpen size={20} />
+            <AppLogo size={32} />
           </div>
           {!collapsed && (
             <div className="nav-brand-text">

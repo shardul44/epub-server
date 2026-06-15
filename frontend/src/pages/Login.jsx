@@ -10,6 +10,7 @@ import {
 } from '../features/auth/authSlice';
 import { showToast } from '../slices/uiSlice';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import AppLogo from '../components/AppLogo';
 import './Login.css';
 
 const EASE_PREMIUM = [0.16, 1, 0.3, 1];
@@ -193,7 +194,7 @@ const Login = () => {
           <div className="login-hero-main">
             <header className="login-brand">
               <div className="login-brand-mark" aria-hidden>
-                <span className="login-brand-p">P</span>
+                <AppLogo size={40} />
               </div>
               <div className="login-brand-text">
                 <span className="login-brand-title">PDF to EPUB</span>

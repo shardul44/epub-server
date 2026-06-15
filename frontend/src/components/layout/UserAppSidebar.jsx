@@ -21,6 +21,7 @@ import useLogout from '../../hooks/useLogout';
 import { hasAnyFeature, hasFeature, WORKFLOW_LIBRARY_FEATURES } from '../../utils/features';
 import { useSidebarBadges } from '../../hooks/useSidebarBadges';
 import { useAppBootstrap } from '../../hooks/queries/useAppBootstrap';
+import AppLogo from '../AppLogo';
 
 import './Layout.css';
 import './UserAppSidebar.css';
@@ -213,7 +214,7 @@ export default function UserAppSidebar({ onCollapse }) {
       >
         <div className="user-sidebar-brand">
           <div className="user-sidebar-brand-mark" aria-hidden>
-            <BookOpen size={22} strokeWidth={2} />
+            <AppLogo size={40} />
           </div>
           <div className="user-sidebar-brand-text">
             <span className="user-sidebar-brand-title">PDF to EPUB</span>
