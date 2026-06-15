@@ -15,7 +15,7 @@ import crypto from 'crypto';
 import ttf2woff2 from 'ttf2woff2';
 
 import { EpubGenerator } from '../utils/epubGenerator.js';
-import { sanitizeZoneText } from '../utils/zoneTextSanitizer.js';
+import { dedupeDuplicateLayerText, sanitizeZoneText } from '../utils/zoneTextSanitizer.js';
 
 // Scale to match current render (PdfExtractionService.renderPagesAsImages uses 200 DPI)
 const LAYOUT_PIXELS_PER_POINT = 200 / 72;
@@ -296,6 +296,38 @@ export class KitabooFxlService {
       .replace(/\bCreative Directo\b/g, 'Creative Director')
       .replace(/\bPhoto Edito\b/g, 'Photo Editor')
       .replace(/\bPublishe\b/g, 'Publisher');
+  }
+
+  /** Fix outline/shadow duplicate PDF layers in zone content (e.g. HorsesHorses -> Horses, CC -> C). */
+  static applyDuplicateLayerTextFixToZones(zones) {
+    if (!zones?.length) return zones;
+    return zones.map((z) => {
+      const raw = z.content ?? z.text ?? '';
+      if (!raw) return z;
+      const next = { ...z };
+      if (Array.isArray(next.lines) && next.lines.length > 0) {
+        next.lines = next.lines.map((ln) => ({
+          ...ln,
+          text: dedupeDuplicateLayerText(String(ln.text || '')),
+        }));
+        next.content = next.lines.map((ln) => (ln.text || '').trim()).filter(Boolean).join(' ');
+      }
+      const fixed = dedupeDuplicateLayerText(String(next.content || raw));
+      if (fixed !== String(next.content || raw)) {
+        next.content = fixed;
+        if (Array.isArray(next.styleRuns) && next.styleRuns.length > 0) {
+          const base = next.styleRuns[0] || {};
+          next.styleRuns = [{
+            start: 0,
+            end: fixed.length,
+            bold: !!base.bold || !!next.bold,
+            italic: !!base.italic || !!next.italic,
+            color: base.color || next.color || '#000000',
+          }];
+        }
+      }
+      return next;
+    });
   }
 
   /** Convert bbox (x, y, w, h) to polygon points [[x,y], [x+w,y], [x+w,y+h], [x,y+h]]. Used so all zones are stored as polygons. */
@@ -1140,6 +1172,7 @@ Return ONLY a JSON object of the form: {"pageType":"cover"} with one of the valu
           out = KitabooFxlService.normalizeAbbreviationCorruption(out);
           // RCA: Fix common last-glyph truncations in some credit-role words ("Directo" -> "Director", "Publishe" -> "Publisher").
           out = KitabooFxlService.normalizeCommonTruncations(out);
+          out = dedupeDuplicateLayerText(out);
           return out;
         };
         // Credits/back-matter: one zone per visual line inside each vision block (not punctuation fragments).
@@ -1193,10 +1226,18 @@ Return ONLY a JSON object of the form: {"pageType":"cover"} with one of the valu
                 let parts;
                 if (useWordGroupingThisPage && !isTocListingPage) {
                   parts = KitabooFxlService.splitGlyphGroupByHorizontalGaps(group, pageCoords?.width || 0);
-                } else {
+                } else if (isCoverPage) {
+                  // Title/body font-size changes only on cover-style pages — not body paragraphs.
                   parts = KitabooFxlService.splitGlyphGroupByVisualBreaks(group);
+                } else {
+                  parts = [group];
                 }
-                if (zoneLevel === 'sentence' && !useWordGroupingThisPage && pageCoords?.width) {
+                if (
+                  zoneLevel === 'sentence'
+                  && !useWordGroupingThisPage
+                  && pageCoords?.width
+                  && columnBoundariesPts?.length
+                ) {
                   parts = parts.flatMap((p) => KitabooFxlService.splitGlyphGroupByColumnGutter(
                     p,
                     pageCoords.width,
@@ -1604,6 +1645,7 @@ Return ONLY a JSON object of the form: {"pageType":"cover"} with one of the valu
 
       // Save zones to DB (and expose to Studio). Zoning Studio must receive ONLY grouped zones (word or sentence), never raw glyph items.
       if (finalZones.length > 0) {
+        finalZones = KitabooFxlService.applyDuplicateLayerTextFixToZones(finalZones);
         await KitabooZoneModel.saveZonesForJob(jobId, pdfId, img.pageNumber, finalZones);
       }
 
@@ -2231,9 +2273,11 @@ Only return JSON.`;
     const zoneIdMapByPage = {};
     const pages = pageNumbers
       .map((pageNum) => {
-        let filtered = (zonesByPage[pageNum] || [])
-          .filter((z) => (z.type === 'text' || z.content) && z.id != null && String(z.id).trim())
-          .sort((a, b) => (a.readingOrder || 0) - (b.readingOrder || 0));
+        let filtered = KitabooFxlService.applyDuplicateLayerTextFixToZones(
+          (zonesByPage[pageNum] || [])
+            .filter((z) => (z.type === 'text' || z.content) && z.id != null && String(z.id).trim())
+            .sort((a, b) => (a.readingOrder || 0) - (b.readingOrder || 0))
+        );
         if (reorderOpts?.zoneLevel === 'word' && reorderOpts.pageWidthsByPage?.[pageNum] > 0) {
           filtered = KitabooFxlService.applyYXReadingOrderToWordZones(
             filtered,
@@ -2487,7 +2531,9 @@ Only return JSON.`;
       ptsW
     );
     rawZones = KitabooFxlService.applyWordZoneReorderForPage(rawZones, pageNum, reorderOpts);
-    return KitabooFxlService.normalizeZoneIdsForPage(pageNum, rawZones);
+    return KitabooFxlService.applyDuplicateLayerTextFixToZones(
+      KitabooFxlService.normalizeZoneIdsForPage(pageNum, rawZones)
+    );
   }
 
   /** Rebuild zones from coords.json for word-level glyph jobs (ready / job poll). */
@@ -2578,9 +2624,39 @@ Only return JSON.`;
    * Normalizes zone IDs to p{page}_z{index} so they are unique across all pages.
    */
   static async saveManualZones(jobId, pdfId, pageNumber, zones) {
-    const normalized = KitabooFxlService.normalizeZoneIdsForPage(pageNumber, zones || []);
+    const fixed = KitabooFxlService.applyDuplicateLayerTextFixToZones(zones || []);
+    const normalized = KitabooFxlService.normalizeZoneIdsForPage(pageNumber, fixed);
     await KitabooZoneModel.saveZonesForJob(jobId, pdfId, pageNumber, normalized);
     return { success: true, zones: normalized };
+  }
+
+  /** Dedupe outline/shadow duplicate text in all saved zones for a job (all pages). */
+  static async dedupeZoneTextForJob(jobId) {
+    const jobRow = await KitabooZoneModel.getJobByJobId(jobId);
+    if (!jobRow?.pdfId) {
+      const err = new Error('Job not found');
+      err.statusCode = 404;
+      throw err;
+    }
+    const pdfId = parseInt(jobRow.pdfId, 10);
+    const zonesByPage = await KitabooZoneModel.getZonesByJobId(jobId);
+    const pageNumbers = Object.keys(zonesByPage)
+      .map((k) => parseInt(k, 10))
+      .filter((n) => n > 0)
+      .sort((a, b) => a - b);
+    let pagesFixed = 0;
+    let zonesFixed = 0;
+    for (const pageNum of pageNumbers) {
+      const zones = zonesByPage[pageNum] || [];
+      const fixed = KitabooFxlService.applyDuplicateLayerTextFixToZones(zones);
+      const changed = fixed.some((z, i) => (z.content || '') !== (zones[i]?.content || ''));
+      if (changed) {
+        zonesFixed += fixed.filter((z, i) => (z.content || '') !== (zones[i]?.content || '')).length;
+        await KitabooZoneModel.saveZonesForJob(jobId, pdfId, pageNum, fixed);
+        pagesFixed += 1;
+      }
+    }
+    return { success: true, pagesFixed, zonesFixed, pageCount: pageNumbers.length };
   }
 
   /**
@@ -2855,7 +2931,9 @@ Only return JSON.`;
         );
         if (!isRedundant) wordDeduped.push(z);
       }
-      return wordDeduped.map((z, i) => ({ ...z, readingOrder: i + 1 }));
+      return KitabooFxlService.applyDuplicateLayerTextFixToZones(
+        wordDeduped.map((z, i) => ({ ...z, readingOrder: i + 1 }))
+      );
     }
 
     // 2. Baseline Clustering (sentence-level) — preserve readingOrder from coords, never column-first sort.
@@ -3132,11 +3210,13 @@ Only return JSON.`;
     });
 
     // Re-index IDs for safety
-    return finalZones.map((z, i) => {
-      const m = z.id.match(/^p(\d+)_/);
-      const prefix = m ? `p${m[1]}` : 'pz';
-      return { ...z, id: `${prefix}_z${i}`, readingOrder: i + 1 };
-    });
+    return KitabooFxlService.applyDuplicateLayerTextFixToZones(
+      finalZones.map((z, i) => {
+        const m = z.id.match(/^p(\d+)_/);
+        const prefix = m ? `p${m[1]}` : 'pz';
+        return { ...z, id: `${prefix}_z${i}`, readingOrder: i + 1 };
+      })
+    );
   }
 
   /**
@@ -3978,7 +4058,7 @@ Only return JSON.`;
     groupEntries.forEach((group) => {
       group.sort((a, b) => a.idx - b.idx);
       const glyphs = group.map((g) => g.item);
-      const text = glyphs.map((g) => g.text || '').join('').trim();
+      const text = dedupeDuplicateLayerText(glyphs.map((g) => g.text || '').join('').trim());
       if (!text) return;
       const bboxes = glyphs.map((g) => g.bbox).filter((b) => Array.isArray(b) && b.length >= 4);
       if (!bboxes.length) return;
@@ -4166,6 +4246,43 @@ Only return JSON.`;
     return parts.length > 1 ? parts : [group];
   }
 
+  /** Rebuild polygon outline + bbox from zone.lines (after column split or line edits). */
+  static applyPolygonOutlineFromLines(z, opts = {}) {
+    if (!z || !Array.isArray(z.lines) || z.lines.length === 0) return z;
+    const clipPadL = opts.paddingLeft ?? 6;
+    const clipPadT = opts.paddingTop ?? 6;
+    const clipPadR = opts.paddingRight ?? 0;
+    const clipPadB = opts.paddingBottom ?? 0;
+    const useRectBbox = opts.useRectBbox === true;
+    const next = { ...z };
+    next.lines = KitabooFxlService.collapseZoneLinesToVisualLines(next.lines, next.fontSize || 12);
+    if (!useRectBbox) {
+      const outline = KitabooFxlService.linesToOutlinePoints(next.lines, {
+        defaultW: (next.w || 100) / next.lines.length,
+        defaultH: (next.fontSize || 12) * 1.2,
+        paddingLeft: clipPadL,
+        paddingTop: clipPadT,
+      });
+      if (outline) {
+        next.points = outline;
+        const xs = outline.map((p) => p[0]);
+        const ys = outline.map((p) => p[1]);
+        next.x = Math.min(...xs);
+        next.y = Math.min(...ys);
+        next.w = Math.max(...xs) - next.x;
+        next.h = Math.max(...ys) - next.y;
+        return next;
+      }
+    }
+    next.points = KitabooFxlService.bboxToPoints(
+      next.x - clipPadL,
+      next.y - clipPadT,
+      (next.w || 0) + clipPadL + clipPadR,
+      (next.h || 0) + clipPadT + clipPadB
+    );
+    return next;
+  }
+
   /**
    * Split a zone whose lines[] span two columns into one zone per column (keeps multiline polygon per column).
    */
@@ -4230,7 +4347,7 @@ Only return JSON.`;
         if (minX === Infinity) {
           continue;
         }
-        out.push({
+        out.push(KitabooFxlService.applyPolygonOutlineFromLines({
           ...z,
           content,
           lines: colLines,
@@ -4241,7 +4358,7 @@ Only return JSON.`;
           styleRuns: content.length > 0
             ? [{ start: 0, end: content.length, bold: !!z.bold, italic: !!z.italic, color: z.color || '#000000' }]
             : z.styleRuns,
-        });
+        }));
       }
     }
     return out.map((zone, i) => ({
@@ -4654,11 +4771,36 @@ Only return JSON.`;
    */
   static buildRenderedIdsForSmil(zones, syncLevel) {
     const set = new Set();
-    for (const z of zones || []) {
-      if (!((z.content || z.text || '').trim().length > 0)) continue;
+    const sorted = [...(zones || [])]
+      .filter((z) => (z.content || z.text || '').trim().length > 0)
+      .sort((a, b) => (a.readingOrder ?? 999) - (b.readingOrder ?? 999));
+    for (const z of sorted) {
       set.add(String(z.id || ''));
     }
     return set;
+  }
+
+  /**
+   * SMIL <par> sequence must follow Zone Properties reading order, not zone id suffix (p6_w22 ≠ position 23).
+   * @param {Array<{ id: string, startTime: number, endTime: number }>} fragments
+   * @param {Array<{ id: string, readingOrder?: number }>} zones
+   */
+  static sortSmilFragmentsByReadingOrder(fragments, zones) {
+    if (!fragments?.length) return fragments || [];
+    const orderOf = new Map();
+    const sortedZones = [...(zones || [])]
+      .filter((z) => z.id != null && String(z.id).trim())
+      .sort((a, b) => (a.readingOrder ?? 999) - (b.readingOrder ?? 999));
+    sortedZones.forEach((z, i) => {
+      const id = String(z.id).trim();
+      if (id && !orderOf.has(id)) orderOf.set(id, z.readingOrder ?? i + 1);
+    });
+    return [...fragments].sort((a, b) => {
+      const oa = orderOf.get(String(a.id || '').trim()) ?? 999999;
+      const ob = orderOf.get(String(b.id || '').trim()) ?? 999999;
+      if (oa !== ob) return oa - ob;
+      return String(a.id || '').localeCompare(String(b.id || ''));
+    });
   }
 
   /**
@@ -4681,13 +4823,14 @@ Only return JSON.`;
   static buildSmilFragmentsFromAlignmentRows(zonesForXhtmlPre, syncLevel, alignmentRows) {
     if (!alignmentRows?.length) return [];
     const allowed = KitabooFxlService.mergeRenderedIdsForSmilFilter(zonesForXhtmlPre, syncLevel, alignmentRows);
-    return alignmentRows
+    const frags = alignmentRows
       .filter(r => allowed.has(String(r?.id || '').trim()))
       .map(r => ({
         id: String(r.id || '').trim(),
         startTime: r.startTime,
         endTime: r.endTime
       }));
+    return KitabooFxlService.sortSmilFragmentsByReadingOrder(frags, zonesForXhtmlPre);
   }
 
   /**
@@ -6424,7 +6567,8 @@ Return ONLY the JSON array.
     for (let i = 0; i < pagesData.length; i++) {
       const page = pagesData[i];
       const pageNum = page.pageNumber || (i + 1);
-      let pageZones = page.zones || [];
+      let pageZones = KitabooFxlService.applyDuplicateLayerTextFixToZones(page.zones || []);
+      page.zones = pageZones;
       // To ensure "break, new line should exactly same as it is in pdf", we MUST NOT coalesce or expand spans for the visual layer.
       // These functions attempt to re-flow text within blocks, which contradicts absolute PDF positioning and causes "collapsed" text.
       // pageZones = KitabooFxlService.expandZonesToSentenceLevel(pageZones, syncLevel);
@@ -6982,6 +7126,7 @@ Return ONLY the JSON array.
           });
           // Align fragment IDs to expanded XHTML zone IDs so player highlighting works
           smilFragments = KitabooFxlService.alignSmilFragmentsToExpandedZones(smilFragments, zonesForXhtmlPre);
+          smilFragments = KitabooFxlService.sortSmilFragmentsByReadingOrder(smilFragments, zonesForSmilGroup);
           // SMIL order = reading order (no sort by startTime)
           let guardedFragments = preserveExactSyncTimes
             ? roundFragmentTimes(smilFragments)
@@ -7005,31 +7150,34 @@ Return ONLY the JSON array.
             }
           }
           smilFragments = guardedFragments;
-          if (!globalAlignmentJsonWritten) {
-            pushSegmentsForSyncStudio(guardedFragments);
-          }
-          const smilOptions = {
-            minDurationSec: 0.001,
-            preserveExactTimes: preserveExactSyncTimes,
-            silencePeriods: globalSilencePeriods,
-            audioDurationSec: pageDuration
-          };
-          const smilContent = EpubGenerator.generateFxlSmil({
-            xhtmlFileName,
-            audioFileName: `audio/${audioFileName}`,
-            jobId,
-            pageNum
-          }, guardedFragments, smilOptions);
-          await fs.writeFile(path.join(epubDir, smilFileName), smilContent);
           if (guardedFragments.length > 0) {
+            if (!globalAlignmentJsonWritten) {
+              pushSegmentsForSyncStudio(guardedFragments);
+            }
+            const smilOptions = {
+              minDurationSec: 0.001,
+              preserveExactTimes: preserveExactSyncTimes,
+              silencePeriods: globalSilencePeriods,
+              audioDurationSec: pageDuration
+            };
+            const smilContent = EpubGenerator.generateFxlSmil({
+              xhtmlFileName,
+              audioFileName: `audio/${audioFileName}`,
+              jobId,
+              pageNum
+            }, guardedFragments, smilOptions);
+            await fs.writeFile(path.join(epubDir, smilFileName), smilContent);
             console.log(`[KitabooFXL] Page ${pageNum}: SMIL written with ${guardedFragments.length} fragments → ${xhtmlFileName}#${guardedFragments[0]?.id}…`);
+            manifest.push({ id: `smil${pageNum}`, href: smilFileName, mediaType: 'application/smil+xml' });
+            if (!addedGlobalAudioToManifest) {
+              manifest.push({ id: 'audio_narration', href: `audio/${sharedAudioFileName}`, mediaType: 'audio/mpeg' });
+              addedGlobalAudioToManifest = true;
+            }
+            totalDuration += pageDuration;
+          } else {
+            console.warn(`[KitabooFXL] Page ${pageNum}: human/global alignment produced 0 SMIL fragments; will try TTS fallback.`);
+            smilFragments = [];
           }
-          manifest.push({ id: `smil${pageNum}`, href: smilFileName, mediaType: 'application/smil+xml' });
-          if (!addedGlobalAudioToManifest) {
-            manifest.push({ id: 'audio_narration', href: `audio/${sharedAudioFileName}`, mediaType: 'audio/mpeg' });
-            addedGlobalAudioToManifest = true;
-          }
-          totalDuration += pageDuration;
         } else {
           // Per-page alignment: only when this page has its own SHORT clip (one clip per page).
           // When we have global audio (one long file for the book), NEVER run Aeneas per-page with that file —
@@ -7067,14 +7215,13 @@ Return ONLY the JSON array.
             let alignmentResult = (perPageAlignmentFromSyncStudio[pageNum] || []).slice();
             if (alignmentResult.length > 0) {
               console.log(`[KitabooFXL] Page ${pageNum}: using Sync Studio alignment (${alignmentResult.length} segments).`);
+            } else if (hasAnySyncStudioAlignment) {
+              console.log(`[KitabooFXL] Page ${pageNum}: no alignment.json segments for this page; auto-aligning per-page audio.`);
             }
-            if (alignmentResult.length === 0 && hasAnySyncStudioAlignment) {
-              console.log(`[KitabooFXL] Page ${pageNum}: no Sync Studio alignment; skipping (no auto-align, no TTS).`);
-            } else {
-              const epubAudioPath = path.join(audioDir, audioFileName);
-              await fs.copyFile(humanAudioPath, epubAudioPath).catch(() => { });
-              try {
-                if (alignmentResult.length === 0) {
+            const epubAudioPath = path.join(audioDir, audioFileName);
+            await fs.copyFile(humanAudioPath, epubAudioPath).catch(() => { });
+            try {
+              if (alignmentResult.length === 0) {
                   const syntheticXhtml = this.buildSyntheticXhtmlForAlignment(textZones);
                   try {
                     const autoSyncResult = await aeneasService.autoSync(humanAudioPath, syntheticXhtml, {
@@ -7239,6 +7386,7 @@ Return ONLY the JSON array.
                 });
                 // Align fragment IDs to expanded XHTML zone IDs so player highlighting works
                 smilFragments = KitabooFxlService.alignSmilFragmentsToExpandedZones(smilFragments, zonesForXhtmlPre);
+                smilFragments = KitabooFxlService.sortSmilFragmentsByReadingOrder(smilFragments, zonesForSmilGroup);
                 // SMIL order = reading order (no sort by startTime)
                 let guardedFragments = preserveExactSyncTimes
                   ? roundFragmentTimes(smilFragments)
@@ -7265,40 +7413,43 @@ Return ONLY the JSON array.
                   }
                 }
                 smilFragments = guardedFragments;
-                pushSegmentsForSyncStudio(guardedFragments);
-                const smilOptionsPerPage = {
-                  minDurationSec: 0.05,
-                  preserveExactTimes: preserveExactSyncTimes,
-                  audioDurationSec: audioDurationSec > 0 ? audioDurationSec : undefined
-                };
-                const smilContent = EpubGenerator.generateFxlSmil({
-                  xhtmlFileName,
-                  audioFileName: `audio/${audioFileName}`,
-                  jobId,
-                  pageNum
-                }, guardedFragments, smilOptionsPerPage);
-                await fs.writeFile(path.join(epubDir, smilFileName), smilContent);
                 if (guardedFragments.length > 0) {
+                  pushSegmentsForSyncStudio(guardedFragments);
+                  const smilOptionsPerPage = {
+                    minDurationSec: 0.05,
+                    preserveExactTimes: preserveExactSyncTimes,
+                    audioDurationSec: audioDurationSec > 0 ? audioDurationSec : undefined
+                  };
+                  const smilContent = EpubGenerator.generateFxlSmil({
+                    xhtmlFileName,
+                    audioFileName: `audio/${audioFileName}`,
+                    jobId,
+                    pageNum
+                  }, guardedFragments, smilOptionsPerPage);
+                  await fs.writeFile(path.join(epubDir, smilFileName), smilContent);
                   console.log(`[KitabooFXL] Page ${pageNum}: SMIL (per-page) written with ${guardedFragments.length} fragments → ${xhtmlFileName}#${guardedFragments[0]?.id}…`);
+                  manifest.push({ id: `smil${pageNum}`, href: smilFileName, mediaType: 'application/smil+xml' });
+                  manifest.push({ id: `audio${pageNum}`, href: `audio/${audioFileName}`, mediaType: 'audio/mpeg' });
+                  totalDuration += pageDuration;
+                } else {
+                  console.warn(`[KitabooFXL] Page ${pageNum}: per-page human alignment produced 0 SMIL fragments; will try TTS fallback.`);
+                  smilFragments = [];
                 }
-                manifest.push({ id: `smil${pageNum}`, href: smilFileName, mediaType: 'application/smil+xml' });
-                manifest.push({ id: `audio${pageNum}`, href: `audio/${audioFileName}`, mediaType: 'audio/mpeg' });
-                totalDuration += pageDuration;
               } catch (alignErr) {
                 console.warn(`[KitabooFXL] Page ${pageNum} human alignment failed, falling back to TTS:`, alignErr.message);
+                smilFragments = [];
               }
-            }
           }
         }
       }
 
-      if (pageText.trim() && !useHumanNarration && !hasAnySyncStudioAlignment) {
-        // TTS only when no page has Sync Studio alignment; if any page has human sync, unsynced pages get no read-aloud
+      if (pageText.trim() && smilFragments.length === 0) {
+        // TTS when no SMIL was produced (no human audio, stale alignment.json, or id mismatch after zone edits).
         // TTS drift fix: build allZoneGroups FIRST, then pageText from it so TTS receives
         // text in the exact order we consume timings (prevents word-index drift)
         const lineFragmentGroups = {};
         const regularZones = [];
-        textZones.forEach(zone => {
+        zonesForSmilGroup.forEach(zone => {
           if (zone.isLineFragment && zone.baseZoneId) {
             if (!lineFragmentGroups[zone.baseZoneId]) lineFragmentGroups[zone.baseZoneId] = [];
             lineFragmentGroups[zone.baseZoneId].push(zone);
@@ -7463,6 +7614,7 @@ Return ONLY the JSON array.
               fragmentIds.add(id);
             }
           }
+          smilFragments = KitabooFxlService.sortSmilFragmentsByReadingOrder(smilFragments, zonesForSmilGroup);
           // SMIL order = reading order (no sort by startTime)
           let guardedFragments = enforceMonotonic(smilFragments, 0.001);
           guardedFragments = guardedFragments.filter(f => renderedIdsTts.has(String(f.id || '')));
@@ -7802,7 +7954,10 @@ ${encEntries}
             return nn.startsWith(contentPrefix) && n.endsWith('.xhtml') && !/nav\.xhtml$/i.test(nn);
           }).length;
 
-      const smilCount = names.filter(n => (norm(n).includes('/smil/') || n.includes('\\smil\\')) && n.endsWith('.smil')).length;
+      const smilCount = names.filter(n => {
+        const nn = norm(n);
+        return n.endsWith('.smil') && nn.startsWith(contentPrefix) && !nn.includes('/smil/');
+      }).length + names.filter(n => (norm(n).includes('/smil/') || n.includes('\\smil\\')) && n.endsWith('.smil')).length;
       const audioCount = names.filter(n => (norm(n).includes('/audio/') || n.includes('\\audio\\')) && /\.(mp3|m4a|wav)$/i.test(n)).length;
 
       if (pageXhtml < 1) return { ok: false, error: 'no XHTML documents in package' };

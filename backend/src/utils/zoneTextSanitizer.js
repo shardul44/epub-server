@@ -59,15 +59,57 @@ function escapeRegex(s) {
 }
 
 /**
+ * Collapse PDF outline/shadow duplicate layers in zone text.
+ * Examples: "HorsesHorses" -> "Horses", "CC" -> "C", "CClloossee" -> "Close".
+ * @param {string} text
+ * @returns {string}
+ */
+export function dedupeDuplicateLayerText(text) {
+  if (text == null || typeof text !== 'string') return text;
+  const original = text;
+  let s = text.trim();
+  if (s.length < 2) return original;
+
+  if (s.length % 2 === 0) {
+    const half = s.length / 2;
+    const first = s.slice(0, half);
+    const second = s.slice(half);
+    if (first === second || first.toLowerCase() === second.toLowerCase()) {
+      return first;
+    }
+  }
+
+  if (s.length % 2 === 0) {
+    let allDoubled = true;
+    for (let i = 0; i < s.length; i += 2) {
+      if (s[i] !== s[i + 1]) {
+        allDoubled = false;
+        break;
+      }
+    }
+    if (allDoubled) {
+      let out = '';
+      for (let i = 0; i < s.length; i += 2) out += s[i];
+      return out;
+    }
+  }
+
+  const wordDeduped = s.replace(/\b(\S+)(?:\s+\1\b)+/gi, '$1');
+  if (wordDeduped !== s) return wordDeduped;
+
+  return original;
+}
+
+/**
  * Sanitize zone segments before alignment.
  * @param {Array<{id: string, text: string}>} segments
  * @returns {Promise<Array<{id: string, text: string}>>} Segments with sanitized text
  */
 export async function sanitizeZoneText(segments) {
   const rules = await loadRules();
-  if (rules.length === 0) return segments;
-  return segments.map(s => ({
-    ...s,
-    text: applyRules(s.text, rules)
-  }));
+  return segments.map((s) => {
+    let text = dedupeDuplicateLayerText(s.text);
+    if (rules.length > 0) text = applyRules(text, rules);
+    return { ...s, text };
+  });
 }
