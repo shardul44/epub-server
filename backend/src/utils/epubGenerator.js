@@ -318,6 +318,90 @@ function getClipPointsForZone(zone) {
   return null;
 }
 
+/** Active read-aloud highlight color — text/fill only, no background boxes. */
+export const FXL_HIGHLIGHT_BLUE = '#2196F3';
+
+/**
+ * Shared Media Overlay CSS: blue text-color-only highlight for word + sentence sync.
+ * Suppresses Thorium/Readium yellow bbox/polygon fallback highlights.
+ */
+export function generateFxlMediaOverlayHighlightCss() {
+  const blue = FXL_HIGHLIGHT_BLUE;
+  return `/* FXL Media Overlay — text-color-only highlight, no background boxes */
+:root, html {
+  -epub-media-overlay-active-color: transparent !important;
+}
+.word-wrapper, .sentence-wrapper, .word-target, .sentence-target,
+.smil-target, .visible-word, .t, .glyph,
+text.smil-target, tspan.smil-target {
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+  border-color: transparent !important;
+}
+.word-target, .sentence-target { display: contents; }
+.smil-target.-epub-media-overlay-active,
+.smil-target.smilActive,
+.smil-target.readium-smil-active,
+.-epub-media-overlay-active.smil-target,
+.epub-media-overlay-active.smil-target,
+.-epub-media-overlay-playing.smil-target,
+.epub-media-overlay-playing.smil-target,
+.word-target.-epub-media-overlay-active,
+.word-target.smilActive,
+.word-target.readium-smil-active,
+.sentence-target.-epub-media-overlay-active,
+.sentence-target.smilActive,
+.sentence-target.readium-smil-active,
+.word-wrapper .smil-target.-epub-media-overlay-active,
+.sentence-wrapper .smil-target.-epub-media-overlay-active,
+.t.-epub-media-overlay-active,
+.t.smilActive,
+.t.readium-smil-active,
+.-epub-media-overlay-active,
+.epub-media-overlay-active,
+.-epub-media-overlay-playing,
+.epub-media-overlay-playing,
+[class*='epub-media-overlay-active'],
+[class*='epub-media-overlay-playing'],
+.smilActive,
+.readium-smil-active,
+.active,
+.highlight,
+.sync-active,
+.mo-active,
+.mo-playing,
+.tts_on {
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+  border-color: transparent !important;
+  fill: ${blue} !important;
+  color: ${blue} !important;
+  -webkit-text-fill-color: ${blue} !important;
+  opacity: 1 !important;
+}
+.smil-target.-epub-media-overlay-active tspan,
+.smil-target.-epub-media-overlay-active .glyph,
+.smil-target.-epub-media-overlay-active .t,
+.word-target.-epub-media-overlay-active .t,
+.word-target.-epub-media-overlay-active .glyph,
+.sentence-target.-epub-media-overlay-active .t,
+.sentence-target.-epub-media-overlay-active .glyph,
+.-epub-media-overlay-active tspan,
+.-epub-media-overlay-active .glyph,
+.-epub-media-overlay-active .t {
+  fill: ${blue} !important;
+  color: ${blue} !important;
+  -webkit-text-fill-color: ${blue} !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+}`;
+}
+
 /**
  * Generate CSS for zone-based FXL (smil-target + visible-word highlighting).
  * Used when using AI zoning and word/sentence sync.
@@ -382,19 +466,7 @@ ${forceFontRule}
   object-fit: contain;
   z-index: 0;
 }
-/* Reset Thorium default overlay so we control highlight */
-:root {
-  -epub-media-overlay-active-color: transparent !important;
-}
-.smil-target.-epub-media-overlay-active,
-.smil-target.smilActive,
-.smil-target.readium-smil-active {
-  fill: #2196F3 !important;
-  color: #2196F3 !important;
-  opacity: 1 !important;
-}
-/* Optional: Background highlight for SVG text using a filter if needed, 
-   but 'fill' change is the most robust across all readers. */
+${generateFxlMediaOverlayHighlightCss()}
 .text-content {
   position: absolute;
   left: 0;
@@ -464,8 +536,7 @@ export function generateFxlCssClassic(coordinateMap, embeddedFonts = [], fxlBody
     '.page-container img.page-bg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: contain; z-index: 0; }',
     '.text-content { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; text-align: left; text-align-last: left; white-space: normal; word-spacing: normal; letter-spacing: normal; }',
     '.text-content .t { position: absolute; white-space: nowrap; margin: 0; padding: 0; text-align: left; text-align-last: left; word-spacing: normal; letter-spacing: normal; }',
-    '/* Highlight for media overlay — blue fill */',
-    '.t.-epub-media-overlay-active { color: #2196F3 !important; background: transparent !important; background-color: transparent !important; fill: #2196F3 !important; box-shadow: none !important; }'
+    generateFxlMediaOverlayHighlightCss()
   ];
   (coordinateMap.left || []).forEach((px, i) => {
     lines.push(`.x${i} { left: ${Math.round(px)}px; }`);
@@ -495,13 +566,7 @@ img { border: 0; }
 .bi { position: absolute; border: none !important; outline: none !important; margin: 0; left: 0; top: 0; width: 100%; height: 100%; object-fit: contain; z-index: 0; }
 .t { position: absolute; white-space: nowrap; overflow: visible; margin: 0; padding: 0; z-index: 1; text-align: left; text-align-last: left; word-spacing: normal; letter-spacing: normal; }
 .pi { display: none; }
-.-epub-media-overlay-active, .active, .highlight, .smilActive, .readium-smil-active { 
-  background: transparent !important;
-  background-color: transparent !important;
-  fill: #2196F3 !important;
-  color: #2196F3 !important;
-  box-shadow: none !important;
-}
+${generateFxlMediaOverlayHighlightCss()}
 .w0 { width: 100%; }
 .h0 { height: 100%; }
 `;
@@ -807,18 +872,15 @@ export function generateFxlPage(pageData, zonesOrFragments, options = {}) {
     // line-height: 1 so glyph top aligns with div top (no extra gap that would shift highlight vs text).
     const pageCssLines = [
       '.t { position: absolute; white-space: nowrap; overflow: visible; transform-origin: 0 0; margin: 0; padding: 0; z-index: 1; line-height: 1; text-rendering: geometricPrecision; -moz-font-feature-settings: "liga" 0; font-feature-settings: "liga" 0; font-kerning: none; letter-spacing: normal; word-spacing: normal; text-align: left; text-align-last: left; }',
-      '.t.-epub-media-overlay-active, .t.smilActive, .t.readium-smil-active, .smil-target.-epub-media-overlay-active, .smil-target.smilActive, .smil-target.readium-smil-active { color: #2196F3 !important; fill: #2196F3 !important; }'
+      generateFxlMediaOverlayHighlightCss()
     ];
     if (isGlyphMode) {
-      pageCssLines.push('.word-wrapper, .sentence-wrapper { position: absolute; pointer-events: none; z-index: 2; box-sizing: border-box; text-align: left; text-align-last: left; word-spacing: normal; letter-spacing: normal; }');
+      pageCssLines.push('.word-wrapper, .sentence-wrapper { position: absolute; pointer-events: none; z-index: 2; box-sizing: border-box; text-align: left; text-align-last: left; word-spacing: normal; letter-spacing: normal; background: transparent; }');
       pageCssLines.push('.word-wrapper .glyph, .sentence-wrapper .glyph { display: inline; }');
-      // Blue text highlight when active (like reference: word turns blue, no background box)
-      pageCssLines.push('.word-wrapper.-epub-media-overlay-active .t, .word-wrapper.smilActive .t, .word-wrapper.readium-smil-active .t, .sentence-wrapper.-epub-media-overlay-active .t, .sentence-wrapper.smilActive .t, .sentence-wrapper.readium-smil-active .t { color: #2196F3 !important; fill: #2196F3 !important; }');
     } else {
-      // Sentence-level (zone-based) also uses .sentence-wrapper so SMIL targets the whole sentence.
-      pageCssLines.push('.sentence-wrapper { position: absolute; pointer-events: none; z-index: 2; box-sizing: border-box; text-align: left; text-align-last: left; word-spacing: normal; letter-spacing: normal; }');
+      // Sentence-level (zone-based): bbox wrapper is layout-only; SMIL id lives on inner .sentence-target.
+      pageCssLines.push('.sentence-wrapper { position: absolute; pointer-events: none; z-index: 2; box-sizing: border-box; text-align: left; text-align-last: left; word-spacing: normal; letter-spacing: normal; background: transparent; }');
       pageCssLines.push('.sentence-wrapper .t { position: absolute; }');
-      pageCssLines.push('.sentence-wrapper.-epub-media-overlay-active .t, .sentence-wrapper.smilActive .t, .sentence-wrapper.readium-smil-active .t { color: #2196F3 !important; fill: #2196F3 !important; }');
     }
     [...leftSet].sort((a, b) => a - b).forEach(px => {
       pageCssLines.push(`.x${coordToClassSuffix(px)} { left: ${Number(px).toFixed(2)}px; }`);
@@ -922,8 +984,9 @@ export function generateFxlPage(pageData, zonesOrFragments, options = {}) {
           })
           .filter(Boolean)
           .join('\n');
-        bodyBlocks.push(`      <span id="${prefix}${wordIdx}" class="smil-target word-wrapper" style="left:${Number(x0).toFixed(2)}px;top:${Number(y0).toFixed(2)}px;width:${Number(w).toFixed(2)}px;height:${Number(h).toFixed(2)}px;">
-${inner}
+        bodyBlocks.push(`      <span class="word-wrapper" style="left:${Number(x0).toFixed(2)}px;top:${Number(y0).toFixed(2)}px;width:${Number(w).toFixed(2)}px;height:${Number(h).toFixed(2)}px;">
+      <span id="${prefix}${wordIdx}" class="smil-target word-target">${inner}
+      </span>
       </span>`);
       });
     } else {
@@ -1004,8 +1067,9 @@ ${inner}
             });
             return `        <div class="t ${ffClass} ${fsClass}" style="left:${Number(relX).toFixed(2)}px;top:${Number(relY).toFixed(2)}px;${inlineStyle}"><span class="glyph">${escapeXml(text)}</span></div>`;
           }).filter(Boolean).join('');
-          return `      <span id="${zoneId}" class="smil-target sentence-wrapper" style="left:${Number(x0).toFixed(2)}px;top:${Number(y0).toFixed(2)}px;width:${Number(w).toFixed(2)}px;height:${Number(h).toFixed(2)}px;">
-${inner}
+          return `      <span class="sentence-wrapper" style="left:${Number(x0).toFixed(2)}px;top:${Number(y0).toFixed(2)}px;width:${Number(w).toFixed(2)}px;height:${Number(h).toFixed(2)}px;">
+      <span id="${zoneId}" class="smil-target sentence-target">${inner}
+      </span>
       </span>`;
         }).filter(Boolean);
       } else {
@@ -1917,20 +1981,7 @@ ${xhtmlBody}`;
       overflow: visible; 
     }
     .text-layer { overflow: visible; }
-    /* EPUB standard and Kitaboo-specific highlighting — apply to element with id and all descendants so whole block highlights */
-    .smil-target.-epub-media-overlay-active,
-    .smil-target.smilActive,
-    .smil-target.readium-smil-active,
-    .smil-target.-epub-media-overlay-active tspan,
-    .smil-target.smilActive tspan,
-    .smil-target.readium-smil-active tspan,
-    .-epub-media-overlay-active, .active, .highlight, .smilActive, .readium-smil-active { 
-       fill: #2196F3 !important;
-       color: #2196F3 !important;
-       background: transparent !important;
-       background-color: transparent !important;
-       box-shadow: none !important;
-    }
+    ${generateFxlMediaOverlayHighlightCss()}
     .smil-target { cursor: pointer; }
   </style>
 </head>

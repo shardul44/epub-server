@@ -6,6 +6,7 @@ import api from '../services/api';
 import { useQueryClient } from '@tanstack/react-query';
 import { queryKeys } from '../lib/queryKeys';
 import { useConversionsQuery } from '../hooks/queries/useConversionsQuery';
+import { editorPath } from '../hooks/useWorkflowNavigation';
 import { useListScope } from '../context/ListScopeContext';
 import {
   Download,
@@ -166,11 +167,7 @@ const Exports = () => {
   const handleViewDetails = (job) => {
     const jobId = job.id ?? job.jobId;
     if (job.status === 'COMPLETED') {
-      if (job.jobType === 'FXL') {
-        navigate(`/conversions/fxl-editor/${jobId}`);
-      } else {
-        navigate(`/image-editor/${jobId}`);
-      }
+      navigate(editorPath(job));
       return;
     }
     navigate('/conversions', { state: { focusJobId: jobId } });

@@ -1,0 +1,91 @@
+/**
+ * Shared CKEditor toolbar/dropdown fixes. Wrap editors in `.ck-rich-editor` (and `.h5p-ckeditor` in H5P).
+ */
+
+.ck-rich-editor .ck-editor__editable,
+.h5p-ckeditor.ck-rich-editor .ck-editor__editable {
+  width: 100%;
+}
+
+.ck-rich-editor .ck.ck-editor,
+.h5p-ckeditor.ck-rich-editor .ck.ck-editor {
+  width: 100%;
+}
+
+/* Toolbar dropdowns must not be clipped by the editor chrome. */
+.ck-rich-editor,
+.ck-rich-editor .ck.ck-editor,
+.ck-rich-editor .ck.ck-editor__top,
+.ck-rich-editor .ck.ck-toolbar,
+.h5p-ckeditor.ck-rich-editor,
+.h5p-ckeditor.ck-rich-editor .ck.ck-editor,
+.h5p-ckeditor.ck-rich-editor .ck.ck-editor__top,
+.h5p-ckeditor.ck-rich-editor .ck.ck-toolbar {
+  overflow: visible;
+}
+
+.ck-rich-editor .ck.ck-dropdown__panel,
+.h5p-ckeditor.ck-rich-editor .ck.ck-dropdown__panel {
+  z-index: 1400;
+  max-height: min(280px, 50vh);
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.ck-rich-editor .ck-font-size-dropdown .ck-dropdown__panel,
+.h5p-ckeditor.ck-rich-editor .ck-font-size-dropdown .ck-dropdown__panel {
+  min-width: 5.75rem;
+}
+
+.ck-rich-editor .ck-font-size-dropdown .ck-list__item .ck-button,
+.h5p-ckeditor.ck-rich-editor .ck-font-size-dropdown .ck-list__item .ck-button {
+  min-height: 2.125rem;
+  padding-inline: 0.75rem;
+}
+
+.ck-rich-editor .ck-font-size-dropdown .ck-list__item .ck-button .ck-button__label,
+.ck-rich-editor .ck-font-size-dropdown .ck-list__item .ck-button.ck-fontsize-option,
+.h5p-ckeditor.ck-rich-editor .ck-font-size-dropdown .ck-list__item .ck-button .ck-button__label,
+.h5p-ckeditor.ck-rich-editor .ck-font-size-dropdown .ck-list__item .ck-button.ck-fontsize-option {
+  font-size: 0.8125rem !important;
+  line-height: 1.35 !important;
+  white-space: nowrap;
+}
+
+.ck-rich-editor .ck-font-family-dropdown .ck-dropdown__panel,
+.h5p-ckeditor.ck-rich-editor .ck-font-family-dropdown .ck-dropdown__panel {
+  min-width: 13rem;
+  max-height: min(320px, 55vh);
+}
+
+.ck-rich-editor .ck-font-family-dropdown .ck-list__item .ck-button,
+.h5p-ckeditor.ck-rich-editor .ck-font-family-dropdown .ck-list__item .ck-button {
+  min-height: 2.125rem;
+  padding-inline: 0.75rem;
+}
+
+.ck-rich-editor .ck-font-family-dropdown .ck-list__item .ck-button .ck-button__label,
+.h5p-ckeditor.ck-rich-editor .ck-font-family-dropdown .ck-list__item .ck-button .ck-button__label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.ck-rich-editor .ck-font-color-dropdown .ck-dropdown__panel,
+.ck-rich-editor .ck-font-background-color-dropdown .ck-dropdown__panel,
+.h5p-ckeditor.ck-rich-editor .ck-font-color-dropdown .ck-dropdown__panel,
+.h5p-ckeditor.ck-rich-editor .ck-font-background-color-dropdown .ck-dropdown__panel {
+  min-width: 11rem;
+  max-height: min(280px, 50vh);
+  z-index: 1400;
+}
+
+.ck-rich-editor .ck-special-characters-dropdown .ck-dropdown__panel,
+.h5p-ckeditor.ck-rich-editor .ck-special-characters-dropdown .ck-dropdown__panel {
+  min-width: 16rem;
+  max-height: min(320px, 55vh);
+  overflow-y: auto;
+  z-index: 1400;
+}

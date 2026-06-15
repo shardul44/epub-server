@@ -598,22 +598,28 @@ router.post('/sync-studio/:jobId/align', async (req, res) => {
           .sort((a, b) => (a.sectionIndex - b.sectionIndex) || ((a.pageNumber ?? 0) - (b.pageNumber ?? 0)));
 
         // Helper: build ordered segment list for a single logical page
-        const buildPageSegments = (pageXhtml, logicalPage, isFirstPage, intermediateData, currentSidebarOrder) => {
-          const { textLines, idMap } = aeneasService.extractTextFragments(pageXhtml, granularity, {
+        const buildPageSegments = (pageXhtml, logicalPage, isFirstPage, intermediateData, currentSidebarOrder, sectionIdx = null) => {
+          const { textLines, idMap, extractionSource } = aeneasService.extractTextFragments(pageXhtml, granularity, {
             excludeIds: excludedIds,
             disableDefaultExclusions: true,
-            excludePatterns: [...(aeneasOptions.excludePatterns || []), /footer/i]
+            excludePatterns: [...(aeneasOptions.excludePatterns || []), /footer/i],
+            sectionIndex: sectionIdx
           });
           const pagePattern = new RegExp(`_page${logicalPage}_|_page${logicalPage}$`);
+          const blockPagePattern = new RegExp(`^block_${logicalPage}_`, 'i');
           const hasPageInId = /_page\d+_|_page\d+$/;
           const filtered = (idMap || []).map((entry, i) => ({ entry, text: (textLines || [])[i] }))
             .filter(({ entry }) => {
               if (!entry || !entry.id) return false;
               const id = entry.id;
               if (pagePattern.test(id)) return true;
-              if (isFirstPage && !hasPageInId.test(id) && !/footer/i.test(id)) return true;
+              if (blockPagePattern.test(id)) return true;
+              if (isFirstPage && !hasPageInId.test(id) && !/^block_\d+_/i.test(id) && !/footer/i.test(id)) return true;
               return false;
             });
+          if (sectionIdx != null) {
+            console.log(`[SyncStudio align] Section ${sectionIdx} page ${logicalPage}: ${filtered.length} fragment(s) via ${extractionSource || 'unknown'}`);
+          }
           let segs = filtered.map(({ entry, text }) => ({ id: entry.id, text: (text || '').replace(/\s+/g, ' ').trim(), pageNumber: logicalPage })).filter(s => s.text.length > 0);
           if (segs.length === 0) return segs;
           // Apply reading order
@@ -682,15 +688,17 @@ router.post('/sync-studio/:jobId/align', async (req, res) => {
                 const b = pagesWithLogicalPage[pi];
                 const logicalPage = Number(b.pageNumber);
                 const isFirstPage = pi === 0;
-                const pageSegs = buildPageSegments(pageXhtml, logicalPage, isFirstPage, intermediateData, currentSidebarOrder);
+                const pageSegs = buildPageSegments(pageXhtml, logicalPage, isFirstPage, intermediateData, currentSidebarOrder, idx);
                 allSectionSegments.push(...pageSegs);
               }
             } else {
               // No logical pages — use full section XHTML
-              const { textLines, idMap } = aeneasService.extractTextFragments(pageXhtml, granularity, {
+              const { textLines, idMap, extractionSource } = aeneasService.extractTextFragments(pageXhtml, granularity, {
                 excludeIds: excludedIds, disableDefaultExclusions: true,
-                excludePatterns: [...(aeneasOptions.excludePatterns || []), /footer/i]
+                excludePatterns: [...(aeneasOptions.excludePatterns || []), /footer/i],
+                sectionIndex: idx
               });
+              console.log(`[SyncStudio align] Section ${idx} (full XHTML): ${(idMap || []).length} fragment(s) via ${extractionSource || 'unknown'}`);
               (idMap || []).forEach((entry, i) => {
                 if (entry?.id) {
                   const text = ((textLines || [])[i] || '').replace(/\s+/g, ' ').trim();
@@ -829,9 +837,11 @@ router.post('/sync-studio/:jobId/align', async (req, res) => {
           }
           const pageNumber = section.pageNumber != null ? section.pageNumber : idx + 1;
           try {
-            const { textLines, idMap } = aeneasService.extractTextFragments(pageXhtml, granularity, {
-              excludeIds: excludedIds, disableDefaultExclusions: true, excludePatterns: [/footer/i]
+            const { textLines, idMap, extractionSource } = aeneasService.extractTextFragments(pageXhtml, granularity, {
+              excludeIds: excludedIds, disableDefaultExclusions: true, excludePatterns: [/footer/i],
+              sectionIndex: idx
             });
+            console.log(`[SyncStudio align] Per-section auto-align section ${idx}: ${(idMap || []).length} fragment(s) via ${extractionSource || 'unknown'}`);
             const segmentsForSection = (idMap || []).map((entry, i) => ({
               id: entry.id, text: (textLines[i] || entry.text || '').replace(/\s+/g, ' ').trim()
             })).filter(s => (s.text || '').length > 0);

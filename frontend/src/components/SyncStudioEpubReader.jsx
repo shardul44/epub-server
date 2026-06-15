@@ -257,6 +257,8 @@ function getPageNumFromZoneIdReflow(zoneId) {
   if (!zoneId || typeof zoneId !== 'string') return 1;
   const m = zoneId.match(/^p(\d+)_/);
   if (m) return parseInt(m[1], 10);
+  const blockPage = zoneId.match(/^block_(\d+)_/i);
+  if (blockPage) return parseInt(blockPage[1], 10);
   const chapterPage = zoneId.match(/chapter\d+_page(\d+)(?:_|$)/i);
   if (chapterPage) return parseInt(chapterPage[1], 10);
   const pageInId = zoneId.match(/(?:^|_)page(\d+)_/i);

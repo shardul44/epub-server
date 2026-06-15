@@ -37,10 +37,7 @@ function buildStepPaths(jobId, job) {
   return WORKFLOW_STEPS.map((step) => {
     switch (step.key) {
       case 'editor':
-        // If we know the type, go directly; otherwise fall back to selector
-        if (fxl === true)  return { ...step, path: `/conversions/fxl-editor/${jobId}` };
-        if (fxl === false) return { ...step, path: `/conversions/image-editor/${jobId}` };
-        return { ...step, path: `/conversions/fxl-editor/${jobId}` }; // best guess
+        return { ...step, path: `/conversions/fxl-editor/${jobId}` };
 
       case 'audio':
         if (fxl === true)  return { ...step, path: `/fxl-sync-studio/${jobId}` };

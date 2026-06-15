@@ -1,0 +1,31 @@
+{
+  "documentId": 163,
+  "chapters": [
+    {
+      "title": "Chapter 1",
+      "startPage": 1,
+      "endPage": 1,
+      "pageType": "cover"
+    },
+    {
+      "title": "Chapter 2",
+      "startPage": 2,
+      "endPage": 2,
+      "pageType": "back"
+    },
+    {
+      "title": "Chapter 3",
+      "startPage": 4,
+      "endPage": 5,
+      "pageType": "toc"
+    },
+    {
+      "title": "Chapter 4",
+      "startPage": 6,
+      "endPage": 30,
+      "pageType": "regular"
+    }
+  ],
+  "createdAt": "2026-06-08T10:05:04.091Z",
+  "updatedAt": "2026-06-08T10:05:04.091Z"
+}

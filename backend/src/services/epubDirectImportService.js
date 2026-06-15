@@ -63,14 +63,14 @@ function zonesFromHtmlSmilTargets(doc, pageNum) {
   const push = (el) => {
     const id = el.id || el.getAttribute('id');
     const cls = el.getAttribute('class') || '';
-    if (!id && !cls.includes('smil-target') && !cls.includes('sentence-wrapper') && !cls.includes('word-wrapper')) return;
+    if (!id && !cls.includes('smil-target') && !cls.includes('sentence-wrapper') && !cls.includes('word-wrapper') && !cls.includes('sentence-target') && !cls.includes('word-target')) return;
     const key = el;
     if (seen.has(key)) return;
     seen.add(key);
     candidates.push(el);
   };
 
-  doc.querySelectorAll('.sentence-wrapper, .word-wrapper, span.smil-target, div.smil-target').forEach(push);
+  doc.querySelectorAll('.sentence-wrapper, .word-wrapper, .sentence-target, .word-target, span.smil-target, div.smil-target').forEach(push);
   if (candidates.length === 0) {
     doc.querySelectorAll('[id*="p"][id*="_z"]').forEach(push);
   }

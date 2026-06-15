@@ -5605,7 +5605,7 @@ const SyncStudio = () => {
       {/* Header */}
       <header className="studio-header">
         <div className="header-left">
-          <button onClick={() => navigate(`/epub-image-editor/${jobId}`)} className="btn-back">
+          <button onClick={() => navigate(`/conversions/fxl-editor/${jobId}`)} className="btn-back">
             <ChevronLeft size={16} style={{ marginRight: '4px', verticalAlign: 'middle' }} /> Back
           </button>
           <h1>Sync Studio</h1>

@@ -2625,8 +2625,8 @@ ${xhtmlPages.map((p, i) => `    <li><a href="${p.xhtmlFileName}">Page ${p.pageNu
       const trimmedContent = xhtmlContent.trim();
       const hasDoctype = trimmedContent.startsWith('<!DOCTYPE') || trimmedContent.startsWith('<?xml');
       const hasHtmlTag = xhtmlContent.includes('<html');
-      const hasHeadTag = xhtmlContent.includes('<head>');
-      const hasBodyTag = xhtmlContent.includes('<body>');
+      const hasHeadTag = ConversionService._hasXhtmlOpenTag(xhtmlContent, 'head');
+      const hasBodyTag = ConversionService._hasXhtmlOpenTag(xhtmlContent, 'body');
 
       if (!hasDoctype || !hasHtmlTag || !hasHeadTag || !hasBodyTag) {
         console.log(`[Regenerate EPUB] Page ${page.pageNumber} missing document structure, fixing...`);
@@ -2803,6 +2803,9 @@ ${bodyContent}
         return `<hr ${attrs.trim()}/>`;
       });
 
+      // Rename duplicate text-content ids that collide with .text-block zone targets (legacy pages).
+      xhtmlContent = ConversionService._fixDuplicateTextContentIds(xhtmlContent);
+
       // Re-serialize as XML so unescaped "<" in body text and void elements become well‑formed XHTML.
       xhtmlContent = ConversionService._serializeReflowableXhtmlStrict(xhtmlContent);
       // Cheerio can rewrite tags; re-apply BR fix so </br> never leaves invalid paragraph nesting.
@@ -2810,8 +2813,15 @@ ${bodyContent}
 
       try {
         const { sanitizeXhtml } = await import('../utils/sanitizeXhtml.js');
+        const hadTextLayer = /\btext-layer\b/i.test(xhtmlContent);
+        const beforeSanitize = xhtmlContent;
         const { xhtml: san, warnings } = sanitizeXhtml(xhtmlContent, { title: `Page ${page.pageNumber}` });
-        xhtmlContent = san;
+        if (hadTextLayer && !/\btext-layer\b/i.test(san)) {
+          console.warn(`[Job ${jobId}] sanitizeXhtml dropped text-layer on page ${page.pageNumber}; keeping pre-sanitize XHTML`);
+          xhtmlContent = beforeSanitize;
+        } else {
+          xhtmlContent = san;
+        }
         if (warnings?.length) {
           console.log(`[Job ${jobId}] sanitizeXhtml warnings (page ${page.pageNumber}):`, warnings.slice(0, 3).join('; '));
         }
@@ -5102,7 +5112,7 @@ ${xhtmlFiles.map(p => `    <li><a href="${p.xhtmlFileName}">Page ${p.pageNumber}
           const blockId = block.id || `block_${pageNumber}_${i}`;
           const escapedText = this.escapeHtml(block.text.trim());
           html += `
-    <p id="${blockId}" lang="en" xml:lang="en" aria-hidden="false">${escapedText}</p>`;
+    <p id="${blockId}_tts" lang="en" xml:lang="en" aria-hidden="false">${escapedText}</p>`;
         }
       }
     } else if (allTextForTTS.length > 0) {
@@ -5110,7 +5120,7 @@ ${xhtmlFiles.map(p => `    <li><a href="${p.xhtmlFileName}">Page ${p.pageNumber}
       const ttsText = allTextForTTS.join(' ').replace(/\s+/g, ' ').trim();
       const escapedText = this.escapeHtml(ttsText);
       html += `
-    <p id="block_${pageNumber}_0" lang="en" xml:lang="en" aria-hidden="false">${escapedText}</p>`;
+    <p id="block_${pageNumber}_0_tts" lang="en" xml:lang="en" aria-hidden="false">${escapedText}</p>`;
     }
 
     html += `
@@ -6086,16 +6096,66 @@ img.page-bg {
     return xhtml.slice(0, closeIdx) + mediaOverlayCss + xhtml.slice(closeIdx);
   }
 
+  /** True when XHTML already has `<tag` or `<tag>` (attributes allowed). */
+  static _hasXhtmlOpenTag(xhtml, localName) {
+    if (!xhtml || !localName) return false;
+    return new RegExp(`<${localName}[\\s>]`, 'i').test(xhtml);
+  }
+
+  /**
+   * `.text-layer .text-block` and `.text-content` used the same id on legacy pages — invalid XML
+   * and xmldom/cheerio drop the positioned zone layer. Keep zone ids; suffix TTS flow ids.
+   */
+  static _fixDuplicateTextContentIds(xhtml) {
+    if (!xhtml || typeof xhtml !== 'string') return xhtml;
+    if (!/\btext-layer\b/i.test(xhtml) || !/\btext-content\b/i.test(xhtml)) return xhtml;
+    try {
+      const dom = new JSDOM(xhtml, { contentType: 'text/html' });
+      const doc = dom.window.document;
+      const zoneIds = new Set();
+      doc.querySelectorAll('.text-layer .text-block[id], .text-layer [id].text-block').forEach((el) => {
+        const id = el.getAttribute('id');
+        if (id) zoneIds.add(id);
+      });
+      if (zoneIds.size === 0) return xhtml;
+      let changed = false;
+      doc.querySelectorAll('.text-content [id]').forEach((el) => {
+        const id = el.getAttribute('id');
+        if (!id || !zoneIds.has(id) || id.endsWith('_tts')) return;
+        el.setAttribute('id', `${id}_tts`);
+        changed = true;
+      });
+      if (!changed) return xhtml;
+      const serialized = dom.serialize();
+      return serialized && serialized.length > 100 ? serialized : xhtml;
+    } catch (e) {
+      console.warn('[Regenerate EPUB] _fixDuplicateTextContentIds skipped:', e.message);
+      return xhtml;
+    }
+  }
+
   /**
    * Produce well-formed XHTML for EPUB: (1) HTML parser escapes raw "<" in text (xmlMode alone does not).
    * (2) XML pass emits self-closing void elements (meta, link, br, img, …) required by XML.
    */
   static _serializeReflowableXhtmlStrict(xhtml) {
+    if (!xhtml || typeof xhtml !== 'string') return xhtml;
+    const hadTextLayer = /\btext-layer\b/i.test(xhtml);
     try {
+      const xmlDirect = cheerio.load(xhtml, { xmlMode: true, decodeEntities: false });
+      const directOut = xmlDirect.xml();
+      if (directOut && (!hadTextLayer || /\btext-layer\b/i.test(directOut))) {
+        return directOut;
+      }
       const htmlPass = cheerio.load(xhtml, { xmlMode: false, decodeEntities: false });
       const asHtml = htmlPass.html();
       const xmlPass = cheerio.load(asHtml, { xmlMode: true, decodeEntities: false });
-      return xmlPass.xml() || xhtml;
+      const out = xmlPass.xml() || xhtml;
+      if (hadTextLayer && !/\btext-layer\b/i.test(out)) {
+        console.warn('[Regenerate EPUB] cheerio serialize dropped text-layer; keeping pre-serialize XHTML');
+        return xhtml;
+      }
+      return out;
     } catch (e) {
       console.warn('[Regenerate EPUB] cheerio serialize failed:', e.message);
       return xhtml;

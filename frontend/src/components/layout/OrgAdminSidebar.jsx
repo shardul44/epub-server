@@ -202,9 +202,7 @@ const OrgAdminSidebar = ({ onCollapse, pdfCount = 0, conversionCount = 0 }) => {
         path.startsWith('/sync-studio') ||
         path.startsWith('/fxl-sync-studio') ||
         path.startsWith('/kitaboo-studio') ||
-        path.startsWith('/fxl-studio') ||
-        path.startsWith('/image-editor') ||
-        path.startsWith('/epub-image-editor'),
+        path.startsWith('/fxl-studio'),
       convJobs:       path === '/conversions' || path === '/conversions/',
       convFxl:        path.startsWith('/conversions/fxl-editor'),
       convAudio:

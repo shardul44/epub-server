@@ -5,8 +5,7 @@
  * Always uses jobId (never pdfId) for editor/audio-sync/download routes.
  *
  * Route map:
- *   FXL  editor  → /conversions/fxl-editor/:jobId
- *   REFLOW editor → /conversions/image-editor/:jobId
+ *   FXL / REFLOW editor → /conversions/fxl-editor/:jobId (view chosen by job type)
  *   FXL  audio    → /fxl-sync-studio/:jobId (canonical; /audio-sync/fxl/:id redirects)
  *   REFLOW audio  → /sync-studio/:jobId (canonical; /audio-sync/reflow/:id redirects)
  *   download     → /conversions/download/:jobId
@@ -38,12 +37,10 @@ export function isFixedLayout(job) {
   return resolveConversionType(job) === 'FXL';
 }
 
-/** Build the correct editor path for a job. */
+/** Build the FXL Editor workspace path for a job (FXL or Reflow). */
 export function editorPath(job) {
   const jobId = job?.id ?? job?.jobId;
-  return isFixedLayout(job)
-    ? `/conversions/fxl-editor/${jobId}`
-    : `/conversions/image-editor/${jobId}`;
+  return `/conversions/fxl-editor/${jobId}`;
 }
 
 /** Build the correct audio-sync path for a job. */

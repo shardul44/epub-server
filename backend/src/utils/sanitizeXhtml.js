@@ -56,13 +56,12 @@ export function sanitizeXhtml(input, opts = {}) {
 
   const tryXmldom = () => {
     const parser = new DOMParser({
-      locator: {},
-      errorHandler: {
-        warning: (m) => warnings.push(String(m)),
-        error: (m) => warnings.push(String(m)),
-        fatalError: (m) => {
-          throw new Error(String(m));
+      onError: (level, msg) => {
+        const text = String(msg);
+        if (level === 'fatalError') {
+          throw new Error(text);
         }
+        warnings.push(text);
       }
     });
     const doc = parser.parseFromString(raw, 'application/xhtml+xml');
@@ -74,9 +73,14 @@ export function sanitizeXhtml(input, opts = {}) {
     return out;
   };
 
+  const inputHadTextLayer = /\btext-layer\b/i.test(raw);
+
   let xhtml;
   try {
     xhtml = tryXmldom();
+    if (inputHadTextLayer && !/\btext-layer\b/i.test(xhtml)) {
+      throw new Error('xmldom dropped text-layer');
+    }
   } catch (e) {
     warnings.push(`xmldom: ${e.message}; using cheerio XML repair`);
     const $ = cheerioLoad(raw, { xml: { xmlMode: true, decodeEntities: false } }, /<html[\s>]/i.test(raw));
@@ -98,6 +102,10 @@ export function sanitizeXhtml(input, opts = {}) {
       }
       enforceVoidElements($);
       xhtml = $.xml();
+    }
+    if (inputHadTextLayer && !/\btext-layer\b/i.test(xhtml)) {
+      warnings.push('cheerio repair dropped text-layer; keeping pre-repair XHTML');
+      xhtml = raw;
     }
   }
 

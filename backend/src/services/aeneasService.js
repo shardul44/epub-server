@@ -45,7 +45,7 @@
  * =============================================================================
  *
  * - normalizeAudio(): VBR → CBR WAV (PCM 16-bit, mono, 16kHz).
- * - extractTextFragments(): data-read-aloud="true" only; exclusion patterns/attrs.
+ * - extractTextFragments(): data-read-aloud="true" first; FXL/heuristic fallback when absent.
  * - detectSilencePeriods() / snapToNearestSilence() / adjustForElevenLabsPauses().
  * - propagateWordTimings(): weighted chars, MIN_WORD_DURATION, WORD_PADDING.
  * - mapFragmentsToIds(): sliding window, score-based matching, no jump-ahead.
@@ -281,169 +281,190 @@ class AeneasService {
    * @param {Array<string>} options.excludeIds - Array of IDs to exclude from sync
    * @param {Array<string>} options.excludePatterns - Array of regex patterns to exclude
    * @param {boolean} options.disableDefaultExclusions - If true, disable default exclusion patterns (headers, TOC, etc.)
-   * @returns {Object} { textLines: string[], idMap: Array<{id, text, type, order}> }
+   * @param {number} [options.sectionIndex] - Optional section index for logging
+   * @returns {Object} { textLines: string[], idMap: Array<{id, text, type, order}>, extractionSource?: string }
    */
   extractTextFragments(xhtmlContent, granularity = 'sentence', options = {}) {
-    const { excludeIds = [], excludePatterns = [], disableDefaultExclusions = false } = options;
-    
+    const { excludeIds = [], excludePatterns = [], disableDefaultExclusions = false, sectionIndex = null } = options;
+
     const dom = new JSDOM(xhtmlContent);
     const doc = dom.window.document;
 
     const textLines = [];
     const idMap = [];
 
-    // Kitaboo critical fix #2: Exclude unspoken content (TOC, headers, etc.) so timeline stays accurate
     const defaultExcludePatterns = disableDefaultExclusions ? [] : [
-      /toc/i,                    // Table of Contents
-      /table-of-contents/i,      // Table of Contents (hyphenated)
-      /contents/i,               // Contents page
-      /chapter-index/i,          // Chapter index
-      /chapter-idx/i,            // Chapter index (abbreviated)
-      /^nav/i,                   // Navigation elements
-      /^header/i,                // Headers
-      /^footer/i,                // Footers
-      /^sidebar/i,               // Sidebars
-      /^menu/i,                  // Menus
-      /page-number/i,            // Page numbers
-      /page-num/i,               // Page numbers (abbreviated)
-      /^skip/i,                  // Skip links
-      /^metadata/i               // Metadata
+      /toc/i,
+      /table-of-contents/i,
+      /contents/i,
+      /chapter-index/i,
+      /chapter-idx/i,
+      /^nav/i,
+      /^header/i,
+      /^footer/i,
+      /^sidebar/i,
+      /^menu/i,
+      /page-number/i,
+      /page-num/i,
+      /^skip/i,
+      /^metadata/i
     ];
-    
-    // Combine default and user-provided exclusion patterns
+
     const allExcludePatterns = [...defaultExcludePatterns, ...excludePatterns];
 
-    // Helper function to check if an element should be excluded
     const shouldExclude = (id, text) => {
-      if (!id) return true; // Exclude elements without IDs
-      
-      // Check against explicit exclusion list
-      if (excludeIds.includes(id)) {
-        return true;
-      }
-      
-      // Check against exclusion patterns
+      if (!id) return true;
+      if (excludeIds.includes(id)) return true;
       for (const pattern of allExcludePatterns) {
-        if (pattern.test(id) || pattern.test(text)) {
-          return true;
-        }
+        if (pattern.test(id) || pattern.test(text)) return true;
       }
-      
-      // Check for data-should-sync="false" attribute
       const element = doc.getElementById(id);
-      if (element && element.getAttribute('data-should-sync') === 'false') {
-        return true;
-      }
-      
-      // Check for data-read-aloud="false" attribute (explicit exclusion)
-      if (element && element.getAttribute('data-read-aloud') === 'false') {
-        return true;
-      }
-      
+      if (element?.getAttribute('data-should-sync') === 'false') return true;
+      if (element?.getAttribute('data-read-aloud') === 'false') return true;
       return false;
     };
 
-    // CRITICAL FIX: Match frontend extraction logic
-    // Strategy: Find elements with data-read-aloud="true" and extract nested words
-    // This matches the frontend parseXhtmlElements approach
-    const readAloudElements = doc.querySelectorAll('[data-read-aloud="true"]');
-    
-    // Convert NodeList to Array for processing
-    const elementsArray = Array.from(readAloudElements);
-    
-    if (elementsArray.length === 0) {
-      console.warn(`[AeneasService] No elements with data-read-aloud="true" found`);
+    const determineElementType = (el, id, tagName, classList, imgAlt, { fromFallback = false } = {}) => {
+      if (classList.includes('sync-word') || (tagName === 'span' && id.includes('_w'))) return 'word';
+      if (classList.includes('sync-sentence') || /_s\d+$/i.test(id)) return 'sentence';
+      if (tagName === 'img' && imgAlt) return 'sentence';
+      if (fromFallback) {
+        if (classList.includes('text-block')) return 'sentence';
+        if (/^h[1-6]$/i.test(tagName)) return 'sentence';
+        if (id.endsWith('_tts')) return 'sentence';
+        if (typeof el.closest === 'function' && el.closest('.text-content')) return 'sentence';
+        if (classList.includes('t') || /^t\d+_/i.test(id)) return 'sentence';
+        if (/^sml/i.test(id)) return 'word';
+        if (tagName === 'p' || tagName === 'div') return 'paragraph';
+        return 'sentence';
+      }
+      return 'paragraph';
+    };
+
+    const collectFallbackElements = (seenIds) => {
+      const results = [];
+      const sourcesUsed = new Set();
+
+      const shouldSkipElement = (el) => {
+        if (!el?.getAttribute) return true;
+        if (el.getAttribute('data-read-aloud') === 'true') return true;
+        if (el.closest?.('script, style, svg, head, nav, [role="doc-toc"]')) return true;
+        const role = (el.getAttribute('role') || '').toLowerCase();
+        const ariaHidden = (el.getAttribute('aria-hidden') || '').toLowerCase();
+        if (role === 'presentation' || role === 'none' || ariaHidden === 'true') return true;
+        return false;
+      };
+
+      const addFromSelector = (selector, source) => {
+        doc.querySelectorAll(selector).forEach((el) => {
+          if (shouldSkipElement(el)) return;
+          const id = (el.getAttribute('id') || '').trim();
+          if (!id || id.includes('div') || seenIds.has(id)) return;
+          if (id.endsWith('_tts')) {
+            const baseId = id.replace(/_tts$/, '');
+            if (seenIds.has(baseId)) return;
+          }
+          const text = (el.textContent || '').replace(/\s+/g, ' ').trim();
+          if (text.length < 2) return;
+
+          seenIds.add(id);
+          sourcesUsed.add(source);
+          results.push({ el, source });
+        });
+      };
+
+      addFromSelector('.text-block[id]', 'fallback:text-block');
+      addFromSelector('.text-content p[id]', 'fallback:text-content-p');
+      addFromSelector('[id$="_tts"]', 'fallback:tts-id');
+
+      const HEURISTIC_SELECTOR = [
+        'p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
+        'li', 'blockquote', 'figcaption',
+        'span.text', 'span[id]', 'div[role="doc-text"]',
+        '.t', 'span[id^="SML"]', 'span[id^="sml"]', 'div[id^="t"]'
+      ].join(', ');
+      addFromSelector(HEURISTIC_SELECTOR, 'fallback:heuristic');
+
+      return { results, sourcesUsed };
+    };
+
+    const readAloudElements = Array.from(doc.querySelectorAll('[data-read-aloud="true"]'));
+    let extractionSource = 'read-aloud';
+    let elementsToProcess = readAloudElements.map((el) => ({ el, source: 'read-aloud' }));
+
+    if (elementsToProcess.length === 0) {
+      const seenIds = new Set();
+      const { results, sourcesUsed } = collectFallbackElements(seenIds);
+      elementsToProcess = results;
+      extractionSource = sourcesUsed.size > 0
+        ? Array.from(sourcesUsed).join('+')
+        : 'fallback:none';
+      const sectionLabel = sectionIndex != null ? `section ${sectionIndex}` : 'page';
+      if (elementsToProcess.length === 0) {
+        console.warn(`[AeneasService] No elements with data-read-aloud="true" found (${sectionLabel}); fallback selectors also found nothing`);
+      } else {
+        console.log(`[AeneasService] No data-read-aloud markers (${sectionLabel}); using ${extractionSource}: ${elementsToProcess.length} candidate element(s)`);
+      }
     }
 
     let excludedCount = 0;
     const processedIds = new Set();
-    
-    // Process elements with data-read-aloud="true" and extract nested words (matching frontend logic)
-    elementsArray.forEach((el, index) => {
-      const id = el.getAttribute('id');
-      if (!id || processedIds.has(id)) return;
 
-      // Skip elements whose id contains "div"
-      if (id.includes('div')) {
-        return;
-      }
+    elementsToProcess.forEach(({ el, source }, index) => {
+      const fromFallback = source !== 'read-aloud';
+      const id = el.getAttribute('id');
+      if (!id || processedIds.has(id) || id.includes('div')) return;
 
       const tagName = el.tagName.toLowerCase();
       const imgAlt = tagName === 'img' ? (el.getAttribute('alt') || '').trim() : '';
       const text = tagName === 'img' ? imgAlt : el.textContent?.trim() || '';
       if (!text) return;
 
-      // CRITICAL FIX: Exclude unspoken content (TOC, headers, etc.)
       if (shouldExclude(id, text)) {
         excludedCount++;
         console.log(`[AeneasService] Excluding unspoken content: ${id} (${text.substring(0, 30)}...)`);
-        return; // Skip this element
+        return;
       }
 
       const classList = el.className || '';
+      const type = determineElementType(el, id, tagName, classList, imgAlt, { fromFallback });
 
-      // Determine element type (matching frontend logic)
-      let type = 'paragraph';
-      if (classList.includes('sync-word') || tagName === 'span' && id.includes('_w')) {
-        type = 'word';
-      } else if (classList.includes('sync-sentence') || id.includes('_s')) {
-        type = 'sentence';
-      } else if (tagName === 'img' && imgAlt) {
-        type = 'sentence';
-      }
-
-      // Filter based on granularity
       if (granularity === 'word' && type !== 'word') {
-        // For word granularity, also extract nested word elements from this parent
         const wordElements = el.querySelectorAll('.sync-word[id], span[id*="_w"]');
         wordElements.forEach((wordEl) => {
           const wordId = wordEl.getAttribute('id');
           if (!wordId || wordId.includes('div') || processedIds.has(wordId)) return;
-          
           const wordText = wordEl.textContent?.trim() || '';
           if (!wordText) return;
-
-          // Extract parentId for word elements
           const wordParentMatch = wordId.match(/^((?:(?:chapter\d+_)?page\d+_)?p\d+_s\d+)_w\d+$/);
           const wordParentId = wordParentMatch ? wordParentMatch[1] : wordId.replace(/_w\d+$/, '');
-
           processedIds.add(wordId);
           textLines.push(wordText);
-          idMap.push({
-            id: wordId,
-            text: wordText,
-            type: 'word',
-            order: idMap.length
-          });
+          idMap.push({ id: wordId, text: wordText, type: 'word', order: idMap.length, source });
         });
-        return; // Don't add the parent element for word granularity
+        return;
       }
-      
+
       if (granularity === 'sentence' && type !== 'sentence') return;
-      // Paragraph export level still includes image descriptions (no _s/_w in id)
       if (granularity === 'paragraph' && type !== 'paragraph' && !(tagName === 'img' && imgAlt)) return;
 
       processedIds.add(id);
       textLines.push(text);
-      idMap.push({
-        id,
-        text,
-        type,
-        order: index
-      });
+      idMap.push({ id, text, type, order: index, source });
     });
 
     if (excludedCount > 0) {
       console.log(`[AeneasService] Excluded ${excludedCount} unspoken elements (TOC, headers, etc.)`);
     }
 
+    const sectionLabel = sectionIndex != null ? `section ${sectionIndex}` : 'page';
     if (textLines.length === 0) {
-      console.warn(`[AeneasService] No ${granularity}-level elements found in XHTML. Check ID patterns.`);
+      console.warn(`[AeneasService] No ${granularity}-level elements found in XHTML (${sectionLabel}, source: ${extractionSource}). Check ID patterns.`);
     } else {
-      console.log(`[AeneasService] Extracted ${textLines.length} syncable ${granularity} segments (excluded ${excludedCount} unspoken)`);
+      console.log(`[AeneasService] Extracted ${textLines.length} syncable ${granularity} segment(s) (${sectionLabel}, source: ${extractionSource}, excluded ${excludedCount})`);
     }
 
-    return { textLines, idMap };
+    return { textLines, idMap, extractionSource };
   }
 
   /**

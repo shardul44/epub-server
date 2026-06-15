@@ -63,6 +63,37 @@ function rowToZone(row) {
 
 let _hasStyleRunsColumn = null;
 
+const SAVE_ZONES_CONNECTION_RETRY_ATTEMPTS = 3;
+
+function isConnectionRelatedDbError(error) {
+  if (!error) return false;
+  const code = error.code;
+  const fatal = error.fatal === true;
+  const msg = String(error.message || '').toLowerCase();
+  return (
+    fatal ||
+    code === 'ECONNRESET' ||
+    code === 'PROTOCOL_CONNECTION_LOST' ||
+    code === 'PROTOCOL_ENQUEUE_AFTER_FATAL_ERROR' ||
+    code === 'ETIMEDOUT' ||
+    code === 'EPIPE' ||
+    code === 'ECONNREFUSED' ||
+    error.errno === -4077 ||
+    msg.includes('connection lost') ||
+    msg.includes('server has gone away') ||
+    msg.includes('connection is in closed state')
+  );
+}
+
+async function safeRollback(connection) {
+  if (!connection) return;
+  try {
+    await connection.rollback();
+  } catch (_) {
+    // Ignore rollback failures on dead/stale connections.
+  }
+}
+
 export class KitabooZoneModel {
   static async _hasStyleRunsColumn(connection) {
     if (_hasStyleRunsColumn !== null) return _hasStyleRunsColumn;
@@ -71,11 +102,9 @@ export class KitabooZoneModel {
     return _hasStyleRunsColumn;
   }
 
-  /** Save zones for a job (job-scoped). Use this for studio when URL is by jobId. */
-  static async saveZonesForJob(jobId, pdfId, pageNumber, zones) {
-    const connection = await pool.getConnection();
+  static async _saveZonesForJobOnce(connection, jobId, pdfId, pageNumber, zones) {
+    await connection.beginTransaction();
     try {
-      await connection.beginTransaction();
       await connection.execute(
         'DELETE FROM kitaboo_zones WHERE job_id = ? AND page_number = ?',
         [String(jobId), pageNumber]
@@ -128,11 +157,32 @@ export class KitabooZoneModel {
       }
       await connection.commit();
     } catch (error) {
-      await connection.rollback();
+      await safeRollback(connection);
       throw error;
-    } finally {
-      connection.release();
     }
+  }
+
+  /** Save zones for a job (job-scoped). Use this for studio when URL is by jobId. */
+  static async saveZonesForJob(jobId, pdfId, pageNumber, zones) {
+    let lastError;
+    for (let attempt = 1; attempt <= SAVE_ZONES_CONNECTION_RETRY_ATTEMPTS; attempt++) {
+      let connection;
+      try {
+        connection = await pool.getConnection();
+        await KitabooZoneModel._saveZonesForJobOnce(connection, jobId, pdfId, pageNumber, zones);
+        return;
+      } catch (error) {
+        lastError = error;
+        if (attempt < SAVE_ZONES_CONNECTION_RETRY_ATTEMPTS && isConnectionRelatedDbError(error)) {
+          await new Promise((resolve) => setTimeout(resolve, 250 * attempt));
+          continue;
+        }
+        throw error;
+      } finally {
+        if (connection) connection.release();
+      }
+    }
+    throw lastError;
   }
 
   static async saveZones(pdfId, pageNumber, zones) {

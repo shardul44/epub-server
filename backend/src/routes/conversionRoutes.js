@@ -1020,8 +1020,8 @@ router.put('/:jobId/xhtml/:pageNumber', async (req, res) => {
     // Check if XHTML has proper document structure
     const hasDoctype = xhtml.trim().startsWith('<!DOCTYPE');
     const hasHtmlTag = xhtml.includes('<html');
-    const hasHeadTag = xhtml.includes('<head>');
-    const hasBodyTag = xhtml.includes('<body>');
+    const hasHeadTag = /<head[\s>]/i.test(xhtml);
+    const hasBodyTag = /<body[\s>]/i.test(xhtml);
     
     // If missing proper structure, wrap content in proper XHTML document
     if (!hasDoctype || !hasHtmlTag || !hasHeadTag || !hasBodyTag) {

@@ -18,8 +18,9 @@
  *     classic-fxl/:jobId, media-overlay-sync/… (no org sidebar)
  *
  *   Job studios under RootLayout (sidebar + workflow chrome on each page):
- *     conversions/fxl-editor/:jobId, image-editor/:jobId, kitaboo-studio/:jobId,
- *     epub-image-editor/:jobId, fxl-studio/:jobId, audio-sync/fxl and reflow :jobId,
+ *     conversions/fxl-editor/:jobId (FXL + Reflow editors), kitaboo-studio/:jobId,
+ *     fxl-studio/:jobId, audio-sync/fxl and reflow :jobId,
+ *     legacy image-editor / epub-image-editor → redirect to fxl-editor/:jobId
  *     fxl-sync-studio/:jobId, sync-studio/:jobId (legacy /audio-sync/fxl|reflow/:jobId → Navigate)
  *
  * Heavy studio pages are lazy-loaded so the initial bundle stays small.
@@ -55,7 +56,7 @@ const DownloadEpub            = lazy(() => import('../pages/org/DownloadEpub'));
 const SyncStudio              = lazy(() => import('../pages/SyncStudio'));
 const MediaOverlaySyncEditor  = lazy(() => import('../pages/MediaOverlaySyncEditor'));
 const AudioScript             = lazy(() => import('../pages/AudioScript'));
-const EpubImageEditorPage     = lazy(() => import('../pages/EpubImageEditorPage'));
+const FxlEditorJobWorkspace   = lazy(() => import('../pages/FxlEditorJobWorkspace'));
 const KitabooZoningStudio     = lazy(() => import('../pages/KitabooZoningStudio'));
 const FxlSyncStudio           = lazy(() => import('../pages/FxlSyncStudio'));
 const ClassicFxlStudio        = lazy(() => import('../pages/ClassicFxlStudio'));
@@ -106,6 +107,13 @@ function LegacyFxlSyncRedirect() {
   return <Navigate to={`/fxl-sync-studio/${jobId}`} replace />;
 }
 
+/** Legacy image-editor URLs → canonical /conversions/fxl-editor/:jobId */
+function LegacyImageEditorRedirect() {
+  const { jobId } = useParams();
+  if (jobId == null || jobId === '') return <Navigate to="/conversions/fxl-editor" replace />;
+  return <Navigate to={`/conversions/fxl-editor/${jobId}`} replace />;
+}
+
 export default function AppRouter() {
   return (
     <Routes>
@@ -131,8 +139,8 @@ export default function AppRouter() {
             <Route path="pdfs/upload"         element={lazyEl(PdfUpload)} />
             <Route path="chapter-plan/:pdfId" element={lazyEl(ChapterSelector)} />
             <Route path="conversions"                          element={lazyEl(ConversionJobs)} />
-            <Route path="conversions/image-editor/:jobId" element={lazyEl(EpubImageEditorPage)} />
-            <Route path="image-editor/:jobId"             element={lazyEl(EpubImageEditorPage)} />
+            <Route path="conversions/image-editor/:jobId" element={<LegacyImageEditorRedirect />} />
+            <Route path="image-editor/:jobId"             element={<LegacyImageEditorRedirect />} />
             <Route path="reader/epub/:jobId" element={lazyEl(EpubReaderPage)} />
           </Route>
 
@@ -167,12 +175,22 @@ export default function AppRouter() {
             <Route path="exports"                              element={lazyEl(Exports)} />
           </Route>
 
-          {/* Kitaboo / FXL import & studios */}
+          {/* FXL Editor workspace — selector (kitaboo) + job view (conversion or kitaboo) */}
           <Route element={<RequireFeature featureKey="kitaboo.import" />}>
-            <Route path="conversions/fxl-editor"               element={lazyEl(ImageFxlEditor)} />
-            <Route path="conversions/fxl-editor/:jobId"   element={lazyEl(KitabooZoningStudio)} />
-            <Route path="fxl-studio/:jobId"               element={lazyEl(KitabooZoningStudio)} />
-            <Route path="kitaboo-studio/:jobId"           element={lazyEl(KitabooZoningStudio)} />
+            <Route path="conversions/fxl-editor" element={lazyEl(ImageFxlEditor)} />
+          </Route>
+          <Route
+            element={
+              <RequireAnyFeature featureKeys={['conversion.basic', 'kitaboo.import']} />
+            }
+          >
+            <Route path="conversions/fxl-editor/:jobId" element={lazyEl(FxlEditorJobWorkspace)} />
+          </Route>
+
+          {/* Kitaboo / FXL import & studios (legacy direct URLs) */}
+          <Route element={<RequireFeature featureKey="kitaboo.import" />}>
+            <Route path="fxl-studio/:jobId"     element={lazyEl(KitabooZoningStudio)} />
+            <Route path="kitaboo-studio/:jobId" element={lazyEl(KitabooZoningStudio)} />
           </Route>
 
           {/* EPUB import -> audio sync (reflowable/fxl) */}
@@ -203,7 +221,7 @@ export default function AppRouter() {
 
           <Route element={<RequireFeature featureKey="epub_tools" />}>
             <Route path="epub-checker"     element={lazyEl(EpubCheckerPage)} />
-            <Route path="epub-image-editor/:jobId"        element={lazyEl(EpubImageEditorPage)} />
+            <Route path="epub-image-editor/:jobId"        element={<LegacyImageEditorRedirect />} />
           </Route>
 
           <Route element={<RequireFeature featureKey="accessibility_tools" />}>

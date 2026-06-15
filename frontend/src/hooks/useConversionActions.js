@@ -158,7 +158,7 @@ export function useConversionActions() {
     if (!job) return;
 
     // Editor step
-    if (path === '/conversions/fxl-editor' || path === '/conversions/image-editor') {
+    if (path === '/conversions/fxl-editor') {
       goToEditor(job);
       return;
     }

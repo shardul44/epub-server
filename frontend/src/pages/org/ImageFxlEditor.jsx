@@ -1,9 +1,8 @@
 /**
  * ImageFxlEditor — job selector page at /conversions/fxl-editor
  *
- * Clicking a card navigates to the dedicated editor:
- *   FXL   → /conversions/fxl-editor/:jobId  → KitabooZoningStudio
- *   Reflow → /conversions/image-editor/:jobId → EpubImageEditorPage
+ * Clicking a card opens the job in /conversions/fxl-editor/:jobId.
+ * FxlEditorJobWorkspace dispatches to KitabooZoningStudio (FXL) or EpubImageEditorPage (Reflow).
  */
 import { useMemo, memo, useState, useCallback, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';

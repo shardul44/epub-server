@@ -1,0 +1,111 @@
+/* Legacy interactive editor — minimal responsive layout */
+
+.ie-root {
+  padding: 16px;
+  max-width: 1200px;
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.ie-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.ie-header h2 {
+  margin: 0;
+}
+
+.ie-back-link {
+  color: #666;
+  margin-top: 4px;
+}
+
+.ie-error {
+  margin-top: 12px;
+  background: #fee;
+  border: 1px solid #fbb;
+  padding: 10px;
+  border-radius: 6px;
+}
+
+.ie-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.ie-chapters-panel,
+.ie-blocks-panel {
+  border: 1px solid #eee;
+  border-radius: 8px;
+  padding: 12px;
+  background: #fff;
+  min-width: 0;
+}
+
+.ie-chapters-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.ie-chapters-head-title {
+  font-weight: 700;
+}
+
+.ie-new-chapter-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ie-new-chapter-row input {
+  flex: 1;
+  min-width: 0;
+}
+
+.ie-block-type-select {
+  width: 100%;
+  max-width: 140px;
+}
+
+@media (max-width: 768px) {
+  .ie-root {
+    padding: 14px;
+  }
+
+  .ie-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .ie-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ie-header .btn {
+    width: 100%;
+    text-align: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .ie-root {
+    padding: 12px;
+  }
+
+  .ie-new-chapter-row {
+    flex-direction: column;
+  }
+
+  .ie-new-chapter-row .btn {
+    width: 100%;
+  }
+}
