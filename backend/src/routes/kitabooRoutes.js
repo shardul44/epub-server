@@ -215,7 +215,9 @@ router.get('/ready/:jobId', async (req, res) => {
         )
         : KitabooFxlService.normalizeZoneIdsForPage(
           pageNum,
-          KitabooFxlService.applyWordZoneReorderForPage(rawZones, pageNum, wordReorderOpts)
+          KitabooFxlService.applyDuplicateLayerTextFixToZones(
+            KitabooFxlService.applyWordZoneReorderForPage(rawZones, pageNum, wordReorderOpts)
+          )
         );
       const relativeDir = isHighFi ? 'high_fidelity_render' : 'webp';
 
@@ -444,7 +446,9 @@ router.get('/job/:jobId', async (req, res) => {
             if (!fileName) continue;
             const filePath = path.join(assetDir, fileName);
             const metadata = await sharp(filePath).metadata().catch(() => ({}));
-            const zones = (zonesByPage[pageNum] || []).sort((a, b) => (a.readingOrder ?? 0) - (b.readingOrder ?? 0));
+            const zones = KitabooFxlService.applyDuplicateLayerTextFixToZones(
+              (zonesByPage[pageNum] || []).sort((a, b) => (a.readingOrder ?? 0) - (b.readingOrder ?? 0))
+            );
             pages.push({
               pageNumber: pageNum,
               imagePath: `${basePath}/${fileName}`,
@@ -728,6 +732,21 @@ router.post('/auto-fix-zones/:jobId/:pageNumber', async (req, res) => {
 });
 
 /**
+ * POST /api/kitaboo/dedupe-zone-text/:jobId
+ * Collapse duplicate PDF layer text (e.g. HorsesHorses -> Horses) across all saved pages.
+ */
+router.post('/dedupe-zone-text/:jobId', async (req, res) => {
+  try {
+    const { jobId } = req.params;
+    const result = await KitabooFxlService.dedupeZoneTextForJob(jobId);
+    return successResponse(res, result);
+  } catch (error) {
+    console.error('[KitabooRoute] Dedupe zone text error:', error);
+    return errorResponse(res, error.message, error.statusCode || 500);
+  }
+});
+
+/**
  * POST /api/kitaboo/save-zones/:jobId/:pageNumber
  * Save manual zone adjustments for a specific page (job-scoped).
  * If job not in memory (e.g. recovered job), restore from DB so save succeeds.
@@ -988,15 +1007,6 @@ router.post('/publish/:jobId', async (req, res) => {
       const p = jobMeta?.pagesMetadata?.find(m => m.pageNumber === pageNum);
       return p?.dimensions ? { width: p.dimensions.width, height: p.dimensions.height } : null;
     };
-    let coordsPagesForPublish = null;
-    if (jobMeta?.extractionLevel === 'glyph' && jobMeta?.zoneLevel === 'word') {
-      try {
-        coordsPagesForPublish = JSON.parse(
-          await fs.readFile(path.join(highFiDir, 'coords.json'), 'utf8')
-        );
-      } catch (_) { /* no coords */ }
-    }
-    const wordReorderOpts = KitabooFxlService.wordZoneReorderOptsFromJobMetadata(jobMeta, coordsPagesForPublish);
 
     if (useClassicLayout) {
       const layoutPath = path.join(intermediateDir, 'layout_fragments.json');
@@ -1038,7 +1048,8 @@ router.post('/publish/:jobId', async (req, res) => {
           }
           return z;
         });
-        zones = KitabooFxlService.applyWordZoneReorderForPage(zones, pageNum, wordReorderOpts);
+        // Trust reading order saved in Zoning Studio — do not re-run stream/column reorder at publish.
+        zones = KitabooFxlService.applyDuplicateLayerTextFixToZones(zones);
         zones = KitabooFxlService.normalizeZoneIdsForPage(pageNum, zones);
         const jobPage = jobPages.find(p => p.pageNumber === pageNum);
         pagesData.push({
@@ -1077,8 +1088,8 @@ router.post('/publish/:jobId', async (req, res) => {
           }
           return z;
         });
-        zones = KitabooFxlService.applyWordZoneReorderForPage(zones, pageNum, wordReorderOpts);
-        // Normalize IDs and order by readingOrder so EPUB/SMIL match Studio (including manual reading-order edits)
+        // Trust reading order saved in Zoning Studio — do not re-run stream/column reorder at publish.
+        zones = KitabooFxlService.applyDuplicateLayerTextFixToZones(zones);
         zones = KitabooFxlService.normalizeZoneIdsForPage(pageNum, zones);
         pagesData.push({
           pageNumber: pageNum,
