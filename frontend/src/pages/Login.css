@@ -79,11 +79,11 @@
   width: 44px;
   height: 44px;
   border-radius: 10px;
-  background: linear-gradient(145deg, var(--login-blue) 0%, var(--login-blue-dark) 100%);
+  background: transparent;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35);
+  overflow: visible;
 }
 
 .login-brand-p {

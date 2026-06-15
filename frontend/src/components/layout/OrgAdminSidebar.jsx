@@ -35,6 +35,7 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import useLogout from '../../hooks/useLogout';
 import { hasAnyFeature, hasFeature } from '../../utils/features';
+import AppLogo from '../AppLogo';
 
 import './Layout.css';
 import '../AdminSidebar.css';
@@ -238,7 +239,7 @@ const OrgAdminSidebar = ({ onCollapse, pdfCount = 0, conversionCount = 0 }) => {
         {/* ── Brand block ── */}
         <div className="admin-sidebar-brand">
           <div className="admin-sidebar-brand-mark" aria-hidden>
-            <FileText size={22} strokeWidth={2} />
+            <AppLogo size={40} />
           </div>
           <div className="navbar-brand-text">
             <span className="navbar-brand-title">PDF to EPUB</span>

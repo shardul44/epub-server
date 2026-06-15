@@ -29,6 +29,7 @@ import { useAuth } from '../context/AuthContext';
 import useLogout from '../hooks/useLogout';
 import { useAppBootstrap } from '../hooks/queries/useAppBootstrap';
 import { adminService } from '../services/adminService';
+import AppLogo from './AppLogo';
 
 import './layout/Layout.css';
 import './AdminSidebar.css';
@@ -123,7 +124,7 @@ const AdminSidebar = ({ onCollapse }) => {
       <aside className={`sidebar${mobileOpen ? ' sidebar--mobile-open' : ''}`}>
         <div className="admin-sidebar-brand">
           <div className="admin-sidebar-brand-mark" aria-hidden>
-            <FileText size={22} strokeWidth={2} />
+            <AppLogo size={40} />
           </div>
           <div className="navbar-brand-text">
             <span className="navbar-brand-title">PDF to EPUB</span>
