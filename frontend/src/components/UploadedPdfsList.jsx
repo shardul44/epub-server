@@ -219,10 +219,10 @@ const PdfTableRow = memo(({
             type="button"
             className="upl-convert-btn"
             onClick={() => onHifi?.(pdf)}
-            title="Start Hi-Fi FXL conversion"
+            title="Start FXL Studio conversion"
           >
             <Sparkles size={15} />
-            Hi-Fi FXL
+            FXL Studio
           </button>
         ) : null}
         {(epubOnly || isEpubStub) && (
@@ -374,7 +374,7 @@ export default function UploadedPdfsList({
 
   const handleHifi = (pdf) => {
     if (!canFxlConvert) {
-      setError('Current plan does not include Hi-fi FXL PDF to EPUB conversion.');
+      setError('Current plan does not include FXL Studio PDF to EPUB conversion.');
       setTimeout(() => setError(''), 6000);
       return;
     }
@@ -692,7 +692,7 @@ export default function UploadedPdfsList({
                 <Sparkles size={22} strokeWidth={2} />
               </div>
               <div className="hifi-modal-header-text">
-                <h4 id="upl-hifi-title">Hi-Fi FXL</h4>
+                <h4 id="upl-hifi-title">FXL Studio</h4>
                 <p className="hifi-modal-tagline">Glyph-level extraction · Zoning Studio zones</p>
               </div>
               <button
@@ -717,7 +717,7 @@ export default function UploadedPdfsList({
             </div>
             <p className="hifi-hint">
               <Info size={14} aria-hidden />
-              <span>If this is not the file you just uploaded, close and use Hi-Fi FXL on the correct row.</span>
+              <span>If this is not the file you just uploaded, close and use FXL Studio on the correct row.</span>
             </p>
             <p className="hifi-desc">How should zones appear in Zoning Studio?</p>
             <div className="hifi-zone-options" role="group" aria-label="Zone granularity">
@@ -803,7 +803,7 @@ export default function UploadedPdfsList({
                       setError('No job ID returned');
                     }
                   } catch (err) {
-                    setError(err.response?.data?.message || err.message || 'Failed to start High-Fidelity FXL');
+                    setError(err.response?.data?.message || err.message || 'Failed to start FXL Studio');
                   } finally {
                     setHifiSubmitting(false);
                   }

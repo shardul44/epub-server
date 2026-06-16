@@ -20,8 +20,8 @@ export function isEpubImportStubDocument(pdfDoc) {
 
 export function epubImportStubMessage() {
   return (
-    'This document is an imported EPUB, not a PDF. Hi-Fi and PDF rendering require a .pdf source file. ' +
-    'Use EPUB Sync import (FXL mode) and open FXL Sync Studio, or upload a PDF for Hi-Fi FXL.'
+    'This document is an imported EPUB, not a PDF. FXL Studio and PDF rendering require a .pdf source file. ' +
+    'Use EPUB Sync import (FXL mode) and open FXL Sync Studio, or upload a PDF for FXL Studio.'
   );
 }
 

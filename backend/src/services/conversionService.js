@@ -1713,7 +1713,7 @@ ${xhtmlPages.map((p, i) => `    <li><a href="${p.xhtmlFileName}">Page ${p.pageNu
       const hasAny = (...keys) => features.includes('*') || keys.some((k) => features.includes(k));
       const isFixedLayout = String(pdf.layout_type || pdf.layoutType || '').toUpperCase() === 'FIXED_LAYOUT';
       if (isFixedLayout && !hasAny('kitaboo.import', 'hifi_fxl.pdf_to_epub')) {
-        const err = new Error('Current plan does not include Hi-fi FXL PDF to EPUB conversion');
+        const err = new Error('Current plan does not include FXL Studio PDF to EPUB conversion');
         err.code = 'PLAN_FEATURE_REQUIRED';
         throw err;
       }

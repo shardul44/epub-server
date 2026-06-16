@@ -4,7 +4,6 @@ import {
   Check,
   X,
   ArrowUp,
-  ShoppingCart,
   Loader2,
   Building2,
   MoreVertical,
@@ -12,6 +11,13 @@ import {
   ChevronDown,
   CircleCheck,
   CircleX,
+  Calendar,
+  Star,
+  Clock,
+  Package,
+  User,
+  Shield,
+  Settings,
 } from 'lucide-react';
 import { adminService } from '../../services/adminService';
 import { planRequestService } from '../../services/planRequestService';
@@ -29,6 +35,20 @@ function fmtDate(d) {
   });
 }
 
+function fmtDateShort(d) {
+  if (!d) return '—';
+  return new Date(d).toLocaleString('en-US', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+}
+
+function statusLabel(status) {
+  if (!status) return '—';
+  return String(status).replace(/_/g, ' ');
+}
+
 function startOfMonth(d = new Date()) {
   return new Date(d.getFullYear(), d.getMonth(), 1);
 }
@@ -40,14 +60,157 @@ function isInCurrentMonth(iso) {
   return t >= startOfMonth();
 }
 
-function requesterInitial(name, email) {
-  const s = (name || email || '?').trim();
-  return s.charAt(0).toUpperCase();
+function roleIconMeta(role) {
+  if (role === 'platform_admin') {
+    return { Icon: Settings, className: 'apr-avatar--platform', label: 'Platform Admin' };
+  }
+  if (role === 'org_admin') {
+    return { Icon: Shield, className: 'apr-avatar--org', label: 'Org Admin' };
+  }
+  return { Icon: User, className: 'apr-avatar--member', label: 'Member' };
+}
+
+function RequesterRoleIcon({ role, small = false }) {
+  const { Icon, className, label } = roleIconMeta(role);
+  return (
+    <span
+      className={`apr-avatar ${className}${small ? ' apr-avatar--sm' : ''}`}
+      title={label}
+      aria-label={label}
+    >
+      <Icon size={small ? 12 : 14} strokeWidth={2} aria-hidden />
+    </span>
+  );
 }
 
 function targetTag(req) {
   if (req.requestType === 'upgrade') return req.planName || 'Plan upgrade';
-  return req.addonKey || req.requestLabel;
+  return reqQuotaKey(req) || req.requestLabel;
+}
+
+function reqQuotaKey(req) {
+  return req?.quotaKey ?? req?.addonKey ?? null;
+}
+
+function isQuotaRequest(req) {
+  return req?.requestType === 'quota' || req?.requestType === 'addon';
+}
+
+const QUOTA_DEFAULT_QUANTITY = {
+  'pages-2000': 2000,
+  'seats-5': 5,
+  'pages-and-seats': { pages: 2000, seats: 5 },
+};
+
+function parseRequestedQuantity(memberNote) {
+  if (!memberNote) return null;
+  const m = String(memberNote).match(/requested\s+quantity\s*:\s*(\d+)/i);
+  if (!m) return null;
+  const n = Number(m[1]);
+  if (!Number.isFinite(n) || n <= 0) return null;
+  return Math.floor(n);
+}
+
+function parseCombinedRequestedQuantities(memberNote) {
+  if (!memberNote) return null;
+  const text = String(memberNote);
+  const pagesMatch = text.match(/requested\s+pages\s*:\s*(\d+)/i);
+  const seatsMatch = text.match(/requested\s+seats\s*:\s*(\d+)/i);
+  if (!pagesMatch || !seatsMatch) return null;
+  const pages = Number(pagesMatch[1]);
+  const seats = Number(seatsMatch[1]);
+  if (!Number.isFinite(pages) || pages <= 0 || !Number.isFinite(seats) || seats <= 0) {
+    return null;
+  }
+  return { pages: Math.floor(pages), seats: Math.floor(seats) };
+}
+
+function quotaQuantityMeta(quotaKey) {
+  if (quotaKey === 'pages-2000') {
+    return { kind: 'single', label: 'Pages to add', unit: 'pages', hint: 'Extra PDF pages applied to the organization quota' };
+  }
+  if (quotaKey === 'seats-5') {
+    return { kind: 'single', label: 'Seats to add', unit: 'seats', hint: 'Extra member seats applied to the organization limit' };
+  }
+  if (quotaKey === 'pages-and-seats') {
+    return {
+      kind: 'combined',
+      pages: {
+        label: 'Pages to add',
+        unit: 'pages',
+        hint: 'Extra PDF pages applied to the organization quota',
+      },
+      seats: {
+        label: 'Seats to add',
+        unit: 'seats',
+        hint: 'Extra member seats applied to the organization limit',
+      },
+    };
+  }
+  return null;
+}
+
+function defaultQuotaQuantity(req) {
+  const quotaKey = reqQuotaKey(req);
+  if (quotaKey === 'pages-and-seats') {
+    const parsed = parseCombinedRequestedQuantities(req.memberNote);
+    if (parsed) return parsed;
+    return QUOTA_DEFAULT_QUANTITY['pages-and-seats'];
+  }
+  const parsed = parseRequestedQuantity(req.memberNote);
+  if (parsed) return parsed;
+  return QUOTA_DEFAULT_QUANTITY[quotaKey] ?? '';
+}
+
+function parseAppliedFromLabel(requestLabel, quotaKey) {
+  const label = String(requestLabel || '').trim();
+  if (!label) return null;
+
+  if (quotaKey === 'pages-and-seats') {
+    const combined = label.match(/^([\d,]+)\s+Extra Pages\s+\+\s+([\d,]+)\s+Extra Seats$/i);
+    if (combined) {
+      const pages = Number(combined[1].replace(/,/g, ''));
+      const seats = Number(combined[2].replace(/,/g, ''));
+      if (Number.isFinite(pages) && Number.isFinite(seats)) {
+        return {
+          pages,
+          seats,
+          text: `Applied pages: ${pages.toLocaleString('en-US')}, Applied seats: ${seats.toLocaleString('en-US')}`,
+        };
+      }
+    }
+  }
+
+  const pagesOnly = label.match(/^([\d,]+)\s+Extra Pages$/i);
+  if (pagesOnly) {
+    const pages = Number(pagesOnly[1].replace(/,/g, ''));
+    if (Number.isFinite(pages)) {
+      return { pages, text: `Applied pages: ${pages.toLocaleString('en-US')}` };
+    }
+  }
+
+  const seatsOnly = label.match(/^([\d,]+)\s+Extra Seats$/i);
+  if (seatsOnly) {
+    const seats = Number(seatsOnly[1].replace(/,/g, ''));
+    if (Number.isFinite(seats)) {
+      return { seats, text: `Applied seats: ${seats.toLocaleString('en-US')}` };
+    }
+  }
+
+  return { text: `Applied: ${label}` };
+}
+
+function cardHeadline(req) {
+  return req.requestLabel || '—';
+}
+
+function quotaCalloutText(req) {
+  if (req.status === 'pending') return req.memberNote || null;
+  if (req.status === 'approved' && isQuotaRequest(req)) {
+    const applied = parseAppliedFromLabel(req.requestLabel, reqQuotaKey(req));
+    return applied?.text ?? req.requestLabel ?? null;
+  }
+  return req.memberNote || null;
 }
 
 export default function AdminPlanRequests() {
@@ -58,6 +221,7 @@ export default function AdminPlanRequests() {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [actingId, setActingId] = useState(null);
   const [noteById, setNoteById] = useState({});
+  const [quantityById, setQuantityById] = useState({});
   const [menuOpenId, setMenuOpenId] = useState(null);
   const [actionError, setActionError] = useState('');
 
@@ -109,7 +273,7 @@ export default function AdminPlanRequests() {
     let arr = [...(Array.isArray(allRequests) ? allRequests : [])];
     if (filter !== 'all') arr = arr.filter((r) => r.status === filter);
     if (typeFilter === 'upgrade') arr = arr.filter((r) => r.requestType === 'upgrade');
-    if (typeFilter === 'addon') arr = arr.filter((r) => r.requestType === 'addon');
+    if (typeFilter === 'quota') arr = arr.filter((r) => isQuotaRequest(r));
     arr.sort((a, b) => {
       const ta = new Date(a.createdAt || 0).getTime();
       const tb = new Date(b.createdAt || 0).getTime();
@@ -124,11 +288,64 @@ export default function AdminPlanRequests() {
     queryClient.invalidateQueries({ queryKey: ['admin', 'organizations'] });
   };
 
+  const resolveQuantity = (req) => {
+    if (Object.prototype.hasOwnProperty.call(quantityById, req.id)) {
+      return quantityById[req.id];
+    }
+    const d = defaultQuotaQuantity(req);
+    return d === '' ? '' : String(d);
+  };
+
+  const resolveCombinedQuantity = (req, field) => {
+    const key = `${req.id}-${field}`;
+    if (Object.prototype.hasOwnProperty.call(quantityById, key)) {
+      return quantityById[key];
+    }
+    const defaults = defaultQuotaQuantity(req);
+    if (defaults && typeof defaults === 'object') {
+      return String(defaults[field] ?? '');
+    }
+    return '';
+  };
+
   const handleApprove = async (req) => {
     setActingId(req.id);
     setActionError('');
+    const quotaMeta = isQuotaRequest(req) ? quotaQuantityMeta(reqQuotaKey(req)) : null;
+    let approvedQuantity;
+    let approvedPages;
+    let approvedSeats;
+    if (quotaMeta?.kind === 'combined') {
+      const pages = parseInt(String(resolveCombinedQuantity(req, 'pages')).trim(), 10);
+      const seats = parseInt(String(resolveCombinedQuantity(req, 'seats')).trim(), 10);
+      if (!Number.isFinite(pages) || pages < 1) {
+        setActionError('Enter a valid pages quantity before approving.');
+        setActingId(null);
+        return;
+      }
+      if (!Number.isFinite(seats) || seats < 1) {
+        setActionError('Enter a valid seats quantity before approving.');
+        setActingId(null);
+        return;
+      }
+      approvedPages = pages;
+      approvedSeats = seats;
+    } else if (quotaMeta?.kind === 'single') {
+      const q = parseInt(String(resolveQuantity(req)).trim(), 10);
+      if (!Number.isFinite(q) || q < 1) {
+        setActionError(`Enter a valid ${quotaMeta.unit} quantity before approving.`);
+        setActingId(null);
+        return;
+      }
+      approvedQuantity = q;
+    }
     try {
-      await planRequestService.approve(req.id, noteById[req.id] || '');
+      await planRequestService.approve(req.id, {
+        adminNote: noteById[req.id] || '',
+        approvedQuantity,
+        approvedPages,
+        approvedSeats,
+      });
       invalidateCaches();
       await refetch();
     } catch (e) {
@@ -176,7 +393,7 @@ export default function AdminPlanRequests() {
       <header className="apr-head">
         <h1 className="apr-title">Plan requests</h1>
         <p className="apr-sub">
-          Review upgrade and add-on requests from organization members. Approving applies the
+          Review upgrade and quota requests from organization members. Approving applies the
           change to the organization&apos;s subscription and quotas.
         </p>
       </header>
@@ -229,7 +446,7 @@ export default function AdminPlanRequests() {
                 {[
                   { key: 'all', label: 'All types' },
                   { key: 'upgrade', label: 'Upgrades only' },
-                  { key: 'addon', label: 'Add-ons only' },
+                  { key: 'quota', label: 'Quotas only' },
                 ].map((opt) => (
                   <button
                     key={opt.key}
@@ -254,7 +471,7 @@ export default function AdminPlanRequests() {
       <div className="apr-stats">
         <div className="apr-stat-card">
           <span className="apr-stat-icon apr-stat-icon--amber" aria-hidden>
-            <ShoppingCart size={20} />
+            <Package size={20} />
           </span>
           <div className="apr-stat-body">
             <span className="apr-stat-label">Pending requests</span>
@@ -311,138 +528,236 @@ export default function AdminPlanRequests() {
             const busy = actingId === req.id;
             const isPending = req.status === 'pending';
             const menuOpen = menuOpenId === req.id;
+            const quotaMeta = isQuotaRequest(req) ? quotaQuantityMeta(reqQuotaKey(req)) : null;
+            const requestedQty = parseRequestedQuantity(req.memberNote);
+            const requestedCombined = parseCombinedRequestedQuantities(req.memberNote);
+            const calloutText = quotaCalloutText(req);
 
             return (
               <article key={req.id} className="apr-card">
-                <div className="apr-card-head">
-                  <div className="apr-card-head-left">
-                    <span className={`apr-badge apr-badge--${req.status}`}>{req.status}</span>
-                    <span className="apr-type-pill">
-                      {req.requestType === 'upgrade' ? (
-                        <>
-                          <ArrowUp size={14} aria-hidden />
-                          Upgrade
-                        </>
-                      ) : (
-                        <>
-                          <ShoppingCart size={14} aria-hidden />
-                          Add-on
-                        </>
-                      )}
-                    </span>
-                  </div>
-                  <div className="apr-card-head-right">
-                    <time className="apr-card-date" dateTime={req.createdAt}>
-                      {fmtDate(req.createdAt)}
-                    </time>
-                    <div className="apr-menu-wrap" onMouseDown={(e) => e.stopPropagation()}>
-                      <button
-                        type="button"
-                        className="apr-menu-btn"
-                        aria-label="More actions"
-                        aria-expanded={menuOpen}
-                        onClick={() => setMenuOpenId(menuOpen ? null : req.id)}
-                      >
-                        <MoreVertical size={18} />
-                      </button>
-                      {menuOpen && (
-                        <div className="apr-menu-dropdown" role="menu">
-                          {isPending && (
-                            <>
-                              <button
-                                type="button"
-                                role="menuitem"
-                                className="apr-menu-item apr-menu-item--approve"
-                                onClick={() => {
-                                  setMenuOpenId(null);
-                                  void handleApprove(req);
-                                }}
-                              >
-                                Approve &amp; apply
-                              </button>
-                              <button
-                                type="button"
-                                role="menuitem"
-                                className="apr-menu-item apr-menu-item--reject"
-                                onClick={() => {
-                                  setMenuOpenId(null);
-                                  void handleReject(req);
-                                }}
-                              >
-                                Reject
-                              </button>
-                            </>
-                          )}
-                          <button
-                            type="button"
-                            role="menuitem"
-                            className="apr-menu-item"
-                            onClick={() => {
-                              setMenuOpenId(null);
-                              navigator.clipboard?.writeText(String(req.id));
-                            }}
-                          >
-                            Copy request ID
-                          </button>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </div>
-
-                <h2 className="apr-card-title">{req.requestLabel}</h2>
-
-                <div className="apr-info-grid">
-                  <div className="apr-info-cell">
-                    <span className="apr-info-label">Organization</span>
-                    <span className="apr-info-value">
-                      <Building2 size={16} className="apr-info-icon" aria-hidden />
-                      {req.organizationName || `Org #${req.organizationId}`}
-                    </span>
-                  </div>
-                  <div className="apr-info-cell">
-                    <span className="apr-info-label">Requested by</span>
-                    <span className="apr-info-value apr-info-value--user">
-                      <span className="apr-avatar" aria-hidden>
-                        {requesterInitial(req.requesterName, req.requesterEmail)}
-                      </span>
-                      <span className="apr-user-text">
-                        <span className="apr-user-name">{req.requesterName || '—'}</span>
-                        {req.requesterEmail && (
-                          <span className="apr-user-email">{req.requesterEmail}</span>
+                <div className="apr-card-top">
+                  <span
+                    className={`apr-type-badge${req.requestType === 'upgrade' ? ' apr-type-badge--upgrade' : ' apr-type-badge--addon'}`}
+                  >
+                    {req.requestType === 'upgrade' ? (
+                      <>
+                        <ArrowUp size={13} aria-hidden />
+                        Upgrade
+                      </>
+                    ) : (
+                      <>
+                        <Package size={13} aria-hidden />
+                        Org Request
+                      </>
+                    )}
+                  </span>
+                  <div className="apr-card-meta">
+                    <span className="apr-card-id">ID: REQ-{req.id}</span>
+                    {isPending && (
+                      <div className="apr-menu-wrap" onMouseDown={(e) => e.stopPropagation()}>
+                        <button
+                          type="button"
+                          className="apr-menu-btn"
+                          aria-label="More actions"
+                          aria-expanded={menuOpen}
+                          onClick={() => setMenuOpenId(menuOpen ? null : req.id)}
+                        >
+                          <MoreVertical size={18} />
+                        </button>
+                        {menuOpen && (
+                          <div className="apr-menu-dropdown" role="menu">
+                            <button
+                              type="button"
+                              role="menuitem"
+                              className="apr-menu-item apr-menu-item--approve"
+                              onClick={() => {
+                                setMenuOpenId(null);
+                                void handleApprove(req);
+                              }}
+                            >
+                              Approve &amp; apply
+                            </button>
+                            <button
+                              type="button"
+                              role="menuitem"
+                              className="apr-menu-item apr-menu-item--reject"
+                              onClick={() => {
+                                setMenuOpenId(null);
+                                void handleReject(req);
+                              }}
+                            >
+                              Reject
+                            </button>
+                          </div>
                         )}
-                      </span>
-                    </span>
-                  </div>
-                  <div className="apr-info-cell">
-                    <span className="apr-info-label">
-                      {req.requestType === 'upgrade' ? 'Target plan' : 'Add-on key'}
-                    </span>
-                    <span className="apr-tag">{targetTag(req)}</span>
+                      </div>
+                    )}
                   </div>
                 </div>
 
-                {req.memberNote && (
-                  <p className="apr-member-note">
-                    <strong>Member note:</strong> {req.memberNote}
-                  </p>
-                )}
-                {req.adminNote && !isPending && (
-                  <p className="apr-admin-note">
-                    <strong>Admin note:</strong> {req.adminNote}
-                  </p>
+                <div className="apr-org-row">
+                  <Building2 size={16} className="apr-org-icon" aria-hidden />
+                  <span className="apr-org-name">
+                    {req.organizationName || `Org #${req.organizationId}`}
+                  </span>
+                </div>
+
+                <h2 className="apr-card-headline">{cardHeadline(req)}</h2>
+
+                <div className="apr-meta-grid">
+                  <div className="apr-meta-item">
+                    <Calendar size={15} className="apr-meta-icon" aria-hidden />
+                    <time dateTime={req.createdAt}>{fmtDateShort(req.createdAt)}</time>
+                  </div>
+                  <div className="apr-meta-item apr-meta-item--user">
+                    <RequesterRoleIcon role={req.requesterRole} />
+                    <span className="apr-user-name">{req.requesterName || '—'}</span>
+                  </div>
+                  <div className="apr-meta-item">
+                    {req.requestType === 'upgrade' ? (
+                      <Star size={15} className="apr-meta-icon" aria-hidden />
+                    ) : (
+                      <Package size={15} className="apr-meta-icon" aria-hidden />
+                    )}
+                    <span>{targetTag(req)}</span>
+                  </div>
+                  <div className="apr-meta-item apr-meta-item--status">
+                    <span className={`apr-badge apr-badge--${req.status}`}>
+                      {statusLabel(req.status)}
+                    </span>
+                  </div>
+                </div>
+
+                {(calloutText || (req.adminNote && !isPending)) && !(isPending && quotaMeta) && (
+                  <div className={`apr-callout apr-callout--${req.status}`}>
+                    {calloutText && <p className="apr-callout-text">{calloutText}</p>}
+                    {req.adminNote && !isPending && (
+                      <p className="apr-callout-text apr-callout-text--admin">{req.adminNote}</p>
+                    )}
+                  </div>
                 )}
 
-                {isPending ? (
-                  <div className="apr-card-foot">
+                {req.reviewedAt && (
+                  <div className="apr-expiry">
+                    <Clock size={14} aria-hidden />
+                    <span>
+                      Reviewed on: <time dateTime={req.reviewedAt}>{fmtDate(req.reviewedAt)}</time>
+                    </span>
+                  </div>
+                )}
+
+                {!isPending && (
+                  <div className="apr-details-panel">
+                    <div className="apr-details-row">
+                      <Calendar size={14} aria-hidden />
+                      <span>Requested {fmtDate(req.createdAt)}</span>
+                    </div>
+                    {req.requesterEmail && (
+                      <div className="apr-details-row">
+                        <RequesterRoleIcon role={req.requesterRole} small />
+                        <span>{req.requesterEmail}</span>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {isPending && (
+                  <div className="apr-review-panel">
+                    {quotaMeta?.kind === 'combined' && (
+                      <div className="apr-quantity-grid">
+                        <div className="apr-quantity-block">
+                          <label className="apr-note-label" htmlFor={`qty-${req.id}-pages`}>
+                            {quotaMeta.pages.label}
+                            {requestedCombined?.pages != null && (
+                              <span className="apr-quantity-hint-inline">
+                                {' '}
+                                ({requestedCombined.pages.toLocaleString('en-US')} requested)
+                              </span>
+                            )}
+                          </label>
+                          <input
+                            id={`qty-${req.id}-pages`}
+                            type="text"
+                            className="apr-quantity-input"
+                            inputMode="numeric"
+                            autoComplete="off"
+                            aria-label={quotaMeta.pages.label}
+                            title={quotaMeta.pages.hint}
+                            value={resolveCombinedQuantity(req, 'pages')}
+                            onChange={(e) =>
+                              setQuantityById((prev) => ({
+                                ...prev,
+                                [`${req.id}-pages`]: e.target.value.replace(/[^\d]/g, ''),
+                              }))
+                            }
+                          />
+                        </div>
+                        <div className="apr-quantity-block">
+                          <label className="apr-note-label" htmlFor={`qty-${req.id}-seats`}>
+                            {quotaMeta.seats.label}
+                            {requestedCombined?.seats != null && (
+                              <span className="apr-quantity-hint-inline">
+                                {' '}
+                                ({requestedCombined.seats.toLocaleString('en-US')} requested)
+                              </span>
+                            )}
+                          </label>
+                          <input
+                            id={`qty-${req.id}-seats`}
+                            type="text"
+                            className="apr-quantity-input"
+                            inputMode="numeric"
+                            autoComplete="off"
+                            aria-label={quotaMeta.seats.label}
+                            title={quotaMeta.seats.hint}
+                            value={resolveCombinedQuantity(req, 'seats')}
+                            onChange={(e) =>
+                              setQuantityById((prev) => ({
+                                ...prev,
+                                [`${req.id}-seats`]: e.target.value.replace(/[^\d]/g, ''),
+                              }))
+                            }
+                          />
+                        </div>
+                      </div>
+                    )}
+                    {quotaMeta?.kind === 'single' && (
+                      <div className="apr-quantity-block">
+                        <label className="apr-note-label" htmlFor={`qty-${req.id}`}>
+                          {quotaMeta.label}
+                          {requestedQty != null && (
+                            <span className="apr-quantity-hint-inline">
+                              {' '}
+                              ({requestedQty.toLocaleString('en-US')} {quotaMeta.unit} requested)
+                            </span>
+                          )}
+                        </label>
+                        <input
+                          id={`qty-${req.id}`}
+                          type="text"
+                          className="apr-quantity-input"
+                          inputMode="numeric"
+                          autoComplete="off"
+                          aria-label={quotaMeta.label}
+                          title={quotaMeta.hint}
+                          value={resolveQuantity(req)}
+                          onChange={(e) =>
+                            setQuantityById((prev) => ({
+                              ...prev,
+                              [req.id]: e.target.value.replace(/[^\d]/g, ''),
+                            }))
+                          }
+                        />
+                      </div>
+                    )}
                     <div className="apr-note-block">
                       <label className="apr-note-label" htmlFor={`note-${req.id}`}>
                         Admin note (optional)
                       </label>
                       <textarea
                         id={`note-${req.id}`}
-                        className="apr-note-input"
-                        rows={2}
+                        className="apr-note-input apr-note-input--compact"
+                        rows={1}
                         placeholder="Visible after approve/reject"
                         value={noteById[req.id] || ''}
                         onChange={(e) =>
@@ -475,12 +790,6 @@ export default function AdminPlanRequests() {
                       </button>
                     </div>
                   </div>
-                ) : (
-                  req.reviewedAt && (
-                    <p className="apr-reviewed">
-                      Reviewed {fmtDate(req.reviewedAt)}
-                    </p>
-                  )
                 )}
               </article>
             );

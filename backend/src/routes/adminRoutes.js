@@ -619,7 +619,7 @@ router.put('/organizations/:id/subscription', async (req, res) => {
   }
 });
 
-// --- Plan requests (member upgrade / add-on → platform admin) ---
+// --- Plan requests (member upgrade / quota → platform admin) ---
 router.get('/plan-requests/pending-count', async (_req, res) => {
   try {
     const count = await PlanRequestService.pendingCount();
@@ -659,15 +659,23 @@ router.post('/plan-requests/:id/approve', async (req, res) => {
   try {
     const id = parseInt(req.params.id, 10);
     if (!id || Number.isNaN(id)) return badRequestResponse(res, 'Invalid request id');
-    const { adminNote } = req.body || {};
+    const { adminNote, approvedQuantity, approvedPages, approvedSeats } = req.body || {};
     const dto = await PlanRequestService.approve(id, {
       reviewerUserId: req.user.id,
       adminNote: adminNote ? String(adminNote).slice(0, 2000) : null,
+      approvedQuantity:
+        approvedQuantity != null && approvedQuantity !== ''
+          ? Number(approvedQuantity)
+          : undefined,
+      approvedPages:
+        approvedPages != null && approvedPages !== '' ? Number(approvedPages) : undefined,
+      approvedSeats:
+        approvedSeats != null && approvedSeats !== '' ? Number(approvedSeats) : undefined,
     });
     return successResponse(res, dto);
   } catch (e) {
     if (e.code === 'NOT_FOUND') return notFoundResponse(res, e.message);
-    if (e.code === 'INVALID_STATE' || e.code === 'INVALID_ADDON') {
+    if (e.code === 'INVALID_STATE' || e.code === 'INVALID_QUOTA' || e.code === 'INVALID_ADDON' || e.code === 'INVALID_QUANTITY') {
       return badRequestResponse(res, e.message);
     }
     const msg = e?.message || String(e);

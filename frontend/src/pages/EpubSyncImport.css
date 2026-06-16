@@ -287,12 +287,6 @@
   margin: 0;
 }
 
-.esi-dropzone-sub {
-  font-size: 13px;
-  color: #9ca3af;
-  margin: 0;
-}
-
 .esi-choose-btn {
   display: inline-flex;
   align-items: center;
@@ -742,11 +736,6 @@
   .esi-dropzone {
     padding: 32px 16px;
   }
-
-  .esi-dropzone-sub {
-    font-size: 12px;
-  }
-
   .esi-file-preview {
     flex-wrap: wrap;
   }

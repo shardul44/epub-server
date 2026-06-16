@@ -26,10 +26,10 @@ import './AdminPlans.css';
 const FEATURE_TAXONOMY = [
   { id: 'reflowable_pdf_to_epub', label: 'Reflowable Pdf to EPub', category: 'Reflowable', keys: ['reflowable.pdf_to_epub', 'conversion.basic'] },
   { id: 'reflowable_audio_sync', label: 'Reflowable Audio Sync', category: 'Reflowable', keys: ['reflowable.audio_sync', 'sync_studio'] },
-  { id: 'hifi_fxl_pdf_to_epub', label: 'Hi-fi FXL Pdf to EPub', category: 'Hi-fi FXL', keys: ['hifi_fxl.pdf_to_epub', 'kitaboo.import'] },
-  { id: 'hifi_fxl_audio_sync', label: 'Hi-fi FXL Audio Sync', category: 'Hi-fi FXL', keys: ['hifi_fxl.audio_sync'] },
+  { id: 'hifi_fxl_pdf_to_epub', label: 'FXL Pdf to EPub', category: 'FXL', keys: ['hifi_fxl.pdf_to_epub', 'kitaboo.import'] },
+  { id: 'hifi_fxl_audio_sync', label: 'FXL Audio Sync', category: 'FXL', keys: ['hifi_fxl.audio_sync'] },
   { id: 'reflowable_epub_audio_sync', label: 'Reflowable EPUB to Audio Sync', category: 'Reflowable', keys: ['reflowable_epub.audio_sync'] },
-  { id: 'hifi_fxl_epub_audio_sync', label: 'Hi-fi FXL EPUB to Audio Sync', category: 'Hi-fi FXL', keys: ['hifi_fxl_epub.audio_sync'] },
+  { id: 'hifi_fxl_epub_audio_sync', label: 'FXL EPUB to Audio Sync', category: 'FXL', keys: ['hifi_fxl_epub.audio_sync'] },
   { id: 'accessibility', label: 'Accessibility', category: 'Tools', keys: ['accessibility', 'accessibility_tools'] },
   { id: 'epub_checker', label: 'Epub Checker', category: 'Tools', keys: ['epub_checker', 'epub_tools'] },
   { id: 'interactive_books', label: 'Interactive Books', category: 'Tools', keys: ['interactive_books', 'interactive.content'] },
@@ -121,20 +121,20 @@ function planListIcon(count, catalogLen, isSelected, planName) {
 function PlansHeaderArt() {
   return (
     <svg className="apl-head-art" viewBox="0 0 120 100" fill="none" aria-hidden>
-      <rect x="28" y="12" width="64" height="76" rx="10" fill="#EFF6FF" stroke="#BFDBFE" strokeWidth="2" />
-      <path d="M40 32h40M40 44h32M40 56h36M40 68h24" stroke="#93C5FD" strokeWidth="3" strokeLinecap="round" />
-      <circle cx="88" cy="24" r="10" fill="#DBEAFE" stroke="#60A5FA" strokeWidth="2" />
-      <path d="M84 24l3 3 6-7" stroke="#2563EB" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      <rect x="28" y="12" width="64" height="76" rx="10" fill="#F5F3FF" stroke="#DDD6FE" strokeWidth="2" />
+      <path d="M40 32h40M40 44h32M40 56h36M40 68h24" stroke="#C4B5FD" strokeWidth="3" strokeLinecap="round" />
+      <circle cx="88" cy="24" r="10" fill="#EDE9FE" stroke="#A78BFA" strokeWidth="2" />
+      <path d="M84 24l3 3 6-7" stroke="#7C3AED" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
       <path
         d="M14 70l6-14 6 8 8-18 8 24"
-        stroke="#60A5FA"
+        stroke="#A78BFA"
         strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"
         opacity="0.7"
       />
       <circle cx="18" cy="28" r="4" fill="#FCD34D" />
-      <circle cx="102" cy="72" r="5" fill="#BFDBFE" />
+      <circle cx="102" cy="72" r="5" fill="#DDD6FE" />
     </svg>
   );
 }

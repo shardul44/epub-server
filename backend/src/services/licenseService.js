@@ -86,6 +86,7 @@ export class LicenseService {
     if (!orgs.length) {
       return {
         isActive: false,
+        planName: null,
         seats: { used: 0, limit: null, available: null },
         usage: { used: 0, limit: null, remaining: null },
         validity: { validFrom: null, validUntil: null, isExpired: true }
@@ -95,9 +96,10 @@ export class LicenseService {
     const orgRow = orgs[0];
     const orgActive = Boolean(orgRow.active);
     const [subs] = await pool.execute(
-      `SELECT valid_from, valid_until, status
-       FROM organization_subscriptions
-       WHERE organization_id = ?
+      `SELECT os.valid_from, os.valid_until, os.status, os.plan_id, p.name AS plan_name
+       FROM organization_subscriptions os
+       LEFT JOIN plans p ON p.id = os.plan_id
+       WHERE os.organization_id = ?
        LIMIT 1`,
       [organizationId]
     );
@@ -115,6 +117,7 @@ export class LicenseService {
 
     return {
       isActive,
+      planName: sub?.plan_name ?? null,
       seats: {
         used: usedSeats,
         limit: seatLimit,

@@ -158,7 +158,7 @@ const EpubSyncImport = () => {
       return;
     }
     if (mode === 'fxl' && !canFxlSync) {
-      setError('Hi-fi FXL EPUB to Audio Sync is not enabled in your plan.');
+      setError('FXL Studio EPUB to Audio Sync is not enabled in your plan.');
       return;
     }
 
@@ -269,9 +269,6 @@ const EpubSyncImport = () => {
                     <Upload size={28} />
                   </div>
                   <p className="esi-dropzone-title">Drop your EPUB here</p>
-                  <p className="esi-dropzone-sub">
-                    or click to browse · .epub up to 200 MB
-                  </p>
                   <button
                     type="button"
                     className="esi-choose-btn"
@@ -338,9 +335,6 @@ const EpubSyncImport = () => {
               {/* ── Footer ── */}
               <div className="esi-section-divider" />
               <div className="esi-section-footer">
-                <Link to="/conversions" className="esi-back-link-footer">
-                  ← Back to conversions
-                </Link>
                 <button type="submit" className="esi-submit-btn" disabled={busy || !file}>
                   {busy ? (
                     <><span className="esi-spinner" aria-hidden="true" />Importing…</>

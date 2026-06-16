@@ -21,6 +21,7 @@ import {
   List,
 } from 'lucide-react';
 import ExportCard, { ExportGrid, ExportCardSkeleton } from '../components/ExportCard';
+import ConfirmModal from '../components/Loadingmodal';
 import { formatFileSize } from '../components/PdfCard';
 import './Exports.css';
 
@@ -88,6 +89,7 @@ const Exports = () => {
   const [searchFieldOpen, setSearchFieldOpen] = useState(false);
   const [sortBy, setSortBy] = useState('latest');
   const [viewMode, setViewMode] = useState('grid');
+  const [deleteModal, setDeleteModal] = useState({ open: false, job: null, loading: false });
 
   const stats = useMemo(() => ({
     total: jobs.length,
@@ -173,8 +175,16 @@ const Exports = () => {
     navigate('/conversions', { state: { focusJobId: jobId } });
   };
 
-  const handleDelete = async (job) => {
+  const handleDelete = useCallback((job) => {
+    setDeleteModal({ open: true, job, loading: false });
+  }, []);
+
+  const confirmDelete = useCallback(async () => {
+    const job = deleteModal.job;
+    if (!job) return;
+
     const jobId = job.id ?? job.jobId;
+    setDeleteModal((prev) => ({ ...prev, loading: true }));
     try {
       if (job.jobType === 'FXL') {
         try {
@@ -186,10 +196,12 @@ const Exports = () => {
         await conversionService.deleteConversionJob(jobId);
       }
       queryClient.invalidateQueries({ queryKey: queryKeys.conversions.all() });
+      setDeleteModal({ open: false, job: null, loading: false });
     } catch (err) {
+      setDeleteModal((prev) => ({ ...prev, loading: false }));
       setError(err.message || 'Failed to delete export');
     }
-  };
+  }, [deleteModal.job, queryClient]);
 
   const handleCardClick = (job) => {
     if (job.status === 'COMPLETED') {
@@ -488,6 +500,23 @@ const Exports = () => {
         </div>
 
       </div>
+
+      <ConfirmModal
+        isOpen={deleteModal.open}
+        onClose={() => setDeleteModal({ open: false, job: null, loading: false })}
+        onConfirm={confirmDelete}
+        title="Delete export?"
+        subtitle="This action cannot be undone."
+        message={
+          deleteModal.job
+            ? `Delete job #${deleteModal.job.id ?? deleteModal.job.jobId}? The EPUB export will be permanently removed.`
+            : ''
+        }
+        confirmLabel="Delete"
+        cancelLabel="Cancel"
+        variant="danger"
+        loading={deleteModal.loading}
+      />
     </div>
   );
 };

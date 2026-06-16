@@ -12,10 +12,9 @@ import { queryKeys } from '../lib/queryKeys';
 import { fetchAllJobs, CONVERSIONS_STALE_TIME_MS } from '../hooks/queries/useConversionsQuery';
 import { pdfService } from '../services/pdfService';
 import { listScopeQueryParams } from '../utils/listScope';
-import { hasAnyFeature, hasFeature, WORKFLOW_LIBRARY_FEATURES } from '../utils/features';
+import { hasFeature } from '../utils/features';
 import { useAppSelector } from '../store/hooks';
 import { selectUser } from '../features/auth/authSlice';
-import api from '../services/api';
 import '../components/layout/Layout.css';
 import './UserAppLayout.css';
 
@@ -47,21 +46,6 @@ export default function DefaultLayout() {
             return data ?? [];
           },
           staleTime: 0,
-        });
-      }
-    }
-
-    if (hasAnyFeature(user, WORKFLOW_LIBRARY_FEATURES)) {
-      const mediaKey = queryKeys.media.list(MEMBER_SCOPE);
-      if (queryClient.getQueryData(mediaKey) == null) {
-        void queryClient.prefetchQuery({
-          queryKey: mediaKey,
-          queryFn: async () => {
-            const res = await api.get('/media');
-            const data = res.data?.data ?? res.data ?? [];
-            return Array.isArray(data) ? data : [];
-          },
-          staleTime: 5 * 60 * 1000,
         });
       }
     }

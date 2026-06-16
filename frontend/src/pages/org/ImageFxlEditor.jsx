@@ -109,7 +109,7 @@ const JobSelector = ({ jobs, onSelect, onDelete, loading, listScope }) => {
           <FileText size={40} />
           <p>
             {tab === 'FXL'
-              ? 'No completed FXL jobs yet. Run a Hi-Fi FXL conversion first.'
+              ? 'No completed FXL jobs yet. Run a FXL Studio conversion first.'
               : 'No completed Reflow jobs yet.'}
           </p>
         </div>

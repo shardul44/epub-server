@@ -6,7 +6,7 @@
  * Server data (license, plans) lives in React Query (useUsageQuery).
  * This slice owns only UI state:
  *   - showUpgrade  — whether the Upgrade Plan modal is open
- *   - showAddOns   — whether the Buy Add-Ons modal is open
+ *   - showAddOns   — whether the Buy Quota modal is open
  */
 
 import { createSlice } from '@reduxjs/toolkit';

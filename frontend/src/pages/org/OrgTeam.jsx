@@ -1,9 +1,9 @@
 import { useMemo, useRef, useState, useCallback, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import {
-  RefreshCw, Users, ShieldCheck, CheckCircle, Mail, Search, Pencil,
+  RefreshCw, Users, User, ShieldCheck, CheckCircle, Mail, Search, Pencil,
   Trash2, MoreVertical, X, UserPlus, Key, Eye, EyeOff, Sparkles, LogIn,
-  FilePlus, Download, Upload, Settings, ClipboardList, Lock, AlertCircle,
+  FilePlus, Download, Upload, Settings, ClipboardList, AlertCircle,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useOrgTeamQuery } from '../../hooks/queries/useOrgTeamQuery';
@@ -142,8 +142,24 @@ const StatCard = ({ icon, label, value, accent, subtitle }) => (
 
 /* ─── Role badge ──────────────────────────────────────────── */
 const ROLE_META = {
-  org_admin: { label: 'Org Admin', bg: '#fff7ed', color: '#ea580c', border: '#fed7aa', Icon: ShieldCheck },
-  member:    { label: 'Member',    bg: '#f0fdf4', color: '#16a34a', border: '#bbf7d0', Icon: Users },
+  org_admin:       { label: 'Org Admin',       bg: '#fff7ed', color: '#ea580c', border: '#fed7aa', Icon: ShieldCheck },
+  member:          { label: 'Member',          bg: '#f0fdf4', color: '#16a34a', border: '#bbf7d0', Icon: Users },
+  platform_admin:  { label: 'Platform Admin',  bg: '#eff6ff', color: '#2563eb', border: '#bfdbfe', Icon: Settings },
+};
+
+const AVATAR_ROLE_META = {
+  org_admin:      { bg: '#f59e0b', Icon: ShieldCheck },
+  member:         { bg: '#10b981', Icon: User },
+  platform_admin: { bg: '#6366f1', Icon: Settings },
+};
+
+const UserAvatar = ({ role }) => {
+  const { bg, Icon } = AVATAR_ROLE_META[role] || AVATAR_ROLE_META.member;
+  return (
+    <div className="ot-user-avatar" style={{ background: bg }}>
+      <Icon size={16} aria-hidden />
+    </div>
+  );
 };
 
 const RoleBadge = ({ role }) => {
@@ -642,125 +658,6 @@ function AuditLogModal({ onClose }) {
   );
 }
 
-/* ─── SSO Setup Modal ─────────────────────────────────────── */
-function SSOModal({ onClose }) {
-  const [tab, setTab] = useState('saml');
-  return (
-    <ModalBackdrop onClose={onClose} wide>
-      <ModalHeader icon={<Key size={18} />} title="SSO Setup" onClose={onClose} />
-      <div className="qa-modal-body">
-        <div className="qa-sso-tabs">
-          {['saml', 'oidc'].map((t) => (
-            <button key={t} className={`qa-sso-tab${tab === t ? ' qa-sso-tab--active' : ''}`} onClick={() => setTab(t)}>
-              {t.toUpperCase()}
-            </button>
-          ))}
-        </div>
-
-        {tab === 'saml' && (
-          <div className="qa-sso-section">
-            <div className="qa-sso-info">
-              <AlertCircle size={16} className="qa-sso-info-icon" />
-              SSO via SAML 2.0 requires a custom integration. Contact your account manager to enable it.
-            </div>
-            <div className="qa-form-group">
-              <label className="qa-label">Identity Provider (IdP) SSO URL</label>
-              <input className="qa-input" placeholder="https://idp.example.com/sso/saml" disabled />
-            </div>
-            <div className="qa-form-group">
-              <label className="qa-label">IdP Entity ID</label>
-              <input className="qa-input" placeholder="https://idp.example.com/entity" disabled />
-            </div>
-            <div className="qa-form-group">
-              <label className="qa-label">X.509 Certificate</label>
-              <textarea className="qa-textarea" rows={4} placeholder="-----BEGIN CERTIFICATE-----&#10;…&#10;-----END CERTIFICATE-----" disabled />
-            </div>
-          </div>
-        )}
-
-        {tab === 'oidc' && (
-          <div className="qa-sso-section">
-            <div className="qa-sso-info">
-              <AlertCircle size={16} className="qa-sso-info-icon" />
-              SSO via OpenID Connect requires a custom integration. Contact your account manager to enable it.
-            </div>
-            <div className="qa-form-group">
-              <label className="qa-label">Client ID</label>
-              <input className="qa-input" placeholder="your-client-id" disabled />
-            </div>
-            <div className="qa-form-group">
-              <label className="qa-label">Client Secret</label>
-              <input className="qa-input" type="password" placeholder="••••••••••••" disabled />
-            </div>
-            <div className="qa-form-group">
-              <label className="qa-label">Discovery URL</label>
-              <input className="qa-input" placeholder="https://accounts.example.com/.well-known/openid-configuration" disabled />
-            </div>
-          </div>
-        )}
-
-        <div className="qa-modal-footer">
-          <a href="mailto:support@kodeit.digital?subject=SSO Setup Request" className="qa-btn qa-btn--primary" style={{ textDecoration: 'none' }}>
-            Contact us to enable SSO
-          </a>
-         
-        </div>
-      </div>
-    </ModalBackdrop>
-  );
-}
-
-/* ─── Permissions Modal ───────────────────────────────────── */
-const PERM_MATRIX = [
-  { action: 'Upload PDFs',          org_admin: true,  member: true  },
-  { action: 'Start conversions',    org_admin: true,  member: true  },
-  { action: 'Edit EPUB / FXL',      org_admin: true,  member: true  },
-  { action: 'Audio sync',           org_admin: true,  member: true  },
-  { action: 'Download EPUB',        org_admin: true,  member: true  },
-  { action: 'View conversions',     org_admin: true,  member: true  },
-  { action: 'Manage team members',  org_admin: true,  member: false },
-  { action: 'View usage & billing', org_admin: true,  member: false },
-  { action: 'Configure AI / TTS',   org_admin: true,  member: false },
-  { action: 'Delete PDFs',          org_admin: true,  member: false },
-];
-
-function PermissionsModal({ onClose }) {
-  return (
-    <ModalBackdrop onClose={onClose} wide>
-      <ModalHeader icon={<Lock size={18} />} title="Role Permissions" onClose={onClose} />
-      <div className="qa-modal-body">
-        <p className="qa-modal-hint">Overview of what each role can do in your workspace.</p>
-        <div className="qa-perm-table-wrap">
-          <table className="qa-perm-table">
-            <thead>
-              <tr>
-                <th>Action</th>
-                <th><span className="qa-perm-role qa-perm-role--admin">Org Admin</span></th>
-                <th><span className="qa-perm-role qa-perm-role--member">Member</span></th>
-              </tr>
-            </thead>
-            <tbody>
-              {PERM_MATRIX.map((row) => (
-                <tr key={row.action}>
-                  <td className="qa-perm-action">{row.action}</td>
-                  {['org_admin', 'member'].map((r) => (
-                    <td key={r} className="qa-perm-cell">
-                      {row[r]
-                        ? <CheckCircle size={18} className="qa-perm-yes" />
-                        : <X size={16} className="qa-perm-no" />}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        
-      </div>
-    </ModalBackdrop>
-  );
-}
-
 /* ═══════════════════════════════════════════════════════════
    MAIN PAGE
 ═══════════════════════════════════════════════════════════ */
@@ -937,7 +834,7 @@ export default function OrgTeam() {
           <div>
             <div className="ot-header-label">ORGANIZATION</div>
             <h1 className="ot-title">Team</h1>
-            <p className="ot-subtitle">Add users, assign roles and manage permissions.</p>
+            <p className="ot-subtitle">Add users and assign roles.</p>
           </div>
         </div>
         <div className="ot-header-actions">
@@ -1153,13 +1050,11 @@ export default function OrgTeam() {
                   {filtered.map((m) => {
                     const isBusy = busyId === m.id;
                     const isSelf = m.id === user?.id;
-                    const initial = (m.name || '?').charAt(0).toUpperCase();
-                    const avatarBg = avatarColor(m.name || m.email);
                     return (
                       <tr key={m.id} className={isBusy ? 'ot-row--busy' : ''}>
                         <td className="ot-td-user">
                           <div className="ot-user-cell">
-                            <div className="ot-user-avatar" style={{ background: avatarBg }}>{initial}</div>
+                            <UserAvatar role={m.role} />
                             <div className="ot-user-info">
                               <div className="ot-user-name">
                                 {m.name}
@@ -1295,8 +1190,6 @@ export default function OrgTeam() {
               {[
                 { Icon: Mail,        iconBg: '#eff6ff', iconColor: '#3b82f6', label: 'Bulk invite',  desc: 'Upload CSV',      onClick: () => dispatch(openModal('bulkInvite')) },
                 { Icon: ShieldCheck, iconBg: '#fff7ed', iconColor: '#f97316', label: 'Audit log',    desc: 'Last 30 days',    onClick: () => dispatch(openModal('auditLog')) },
-                { Icon: Key,         iconBg: '#f0fdf4', iconColor: '#10b981', label: 'SSO setup',    desc: 'SAML / OIDC',     onClick: () => dispatch(openModal('sso')) },
-                { Icon: Users,       iconBg: '#f5f3ff', iconColor: '#8b5cf6', label: 'Permissions',  desc: 'Configure',       onClick: () => dispatch(openModal('permissions')) },
               ].map(({ Icon, iconBg, iconColor, label, desc, onClick }) => (
                 <button key={label} className="ot-qa-item" onClick={onClick} type="button">
                   <div className="ot-qa-icon" style={{ background: iconBg }}><Icon size={20} style={{ color: iconColor }} /></div>
@@ -1325,8 +1218,6 @@ export default function OrgTeam() {
       )}
       {activeModal === 'bulkInvite' && <BulkInviteModal  onClose={() => dispatch(closeModal())}  onDone={load} />}
       {activeModal === 'auditLog'   && <AuditLogModal    onClose={() => dispatch(closeModal())} />}
-      {activeModal === 'sso'        && <SSOModal         onClose={() => dispatch(closeModal())} />}
-      {activeModal === 'permissions' && <PermissionsModal onClose={() => dispatch(closeModal())} />}
 
       {/* ── Remove member confirmation modal ── */}
       <ConfirmModal

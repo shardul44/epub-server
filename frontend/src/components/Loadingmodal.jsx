@@ -170,8 +170,11 @@ export const UploadLoadingModal = ({
           {isSuccess && (
             <>
               <p className="ulm-hint ulm-hint--success">
-                Your PDF is in My PDFs. Start conversion from there when you are ready.
+              Upload successful! Your PDF is now available in your library.
               </p>
+              <button className="cm-btn ulm-ok-btn" onClick={onClose}>
+                OK
+              </button>
             </>
           )}
 

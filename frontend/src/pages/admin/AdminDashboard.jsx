@@ -15,7 +15,6 @@ import {
 import {
   Briefcase,
   Package,
-  Activity,
   UserCog,
   Inbox,
   Users,
@@ -271,12 +270,6 @@ export default function AdminDashboard() {
             <span className="adm-nav-badge">{pendingPlanRequests > 99 ? '99+' : pendingPlanRequests}</span>
           )}
         </Link>
-        <Link to="/admin/activity" className="adm-nav-card">
-          <span className="adm-nav-icon" aria-hidden>
-            <Activity size={22} />
-          </span>
-          View activity
-        </Link>
         <Link to="/admin/users" className="adm-nav-card">
           <span className="adm-nav-icon" aria-hidden>
             <UserCog size={22} />
@@ -495,9 +488,6 @@ export default function AdminDashboard() {
               <h2 className="adm-panel-title">Recent activity</h2>
               <p className="adm-panel-sub">Latest events across all organizations</p>
             </div>
-            <Link to="/admin/activity" className="adm-link-btn">
-              View all
-            </Link>
           </div>
           <div className="adm-table-wrap">
             <table className="adm-table">

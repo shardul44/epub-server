@@ -1,4 +1,4 @@
--- Member/org plan upgrade and add-on requests for platform admin review.
+-- Member/org plan upgrade and quota requests for platform admin review.
 -- Run: mysql -u user -p epub_db < migrations/014_plan_requests.sql
 
 USE epub_db;
@@ -7,10 +7,10 @@ CREATE TABLE IF NOT EXISTS plan_requests (
   id BIGINT AUTO_INCREMENT PRIMARY KEY,
   organization_id BIGINT NOT NULL,
   requested_by_user_id BIGINT NOT NULL,
-  request_type ENUM('upgrade', 'addon') NOT NULL,
+  request_type ENUM('upgrade', 'quota') NOT NULL,
   status ENUM('pending', 'approved', 'rejected') NOT NULL DEFAULT 'pending',
   plan_id BIGINT NULL COMMENT 'Target plan when request_type = upgrade',
-  addon_key VARCHAR(64) NULL COMMENT 'e.g. pages-500, seats-5',
+  quota_key VARCHAR(64) NULL COMMENT 'e.g. pages-500, seats-5',
   request_label VARCHAR(255) NOT NULL COMMENT 'Human-readable summary',
   member_note TEXT NULL,
   admin_note TEXT NULL,

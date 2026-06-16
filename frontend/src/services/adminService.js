@@ -5,8 +5,15 @@ export const adminService = {
     api.get('/admin/plan-requests', { params }).then((r) => r.data.data),
   getPlanRequestsPendingCount: () =>
     api.get('/admin/plan-requests/pending-count').then((r) => r.data.data?.count ?? 0),
-  approvePlanRequest: (id, adminNote) =>
-    api.post(`/admin/plan-requests/${id}/approve`, { adminNote }).then((r) => r.data.data),
+  approvePlanRequest: (id, adminNote, approvedQuantity) =>
+    api
+      .post(`/admin/plan-requests/${id}/approve`, {
+        adminNote,
+        ...(approvedQuantity != null && approvedQuantity !== ''
+          ? { approvedQuantity: Number(approvedQuantity) }
+          : {}),
+      })
+      .then((r) => r.data.data),
   rejectPlanRequest: (id, adminNote) =>
     api.post(`/admin/plan-requests/${id}/reject`, { adminNote }).then((r) => r.data.data),
 

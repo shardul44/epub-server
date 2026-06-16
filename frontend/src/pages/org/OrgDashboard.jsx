@@ -230,9 +230,6 @@ const OrgDashboard = () => {
             <strong>{stats.totalPdfs} queued</strong>. Pick up where you left off or start a new conversion.
           </p>
           <div className="ds-welcome-actions">
-            <Link to="/conversions" className="wb-btn wb-btn--primary">
-              Resume work <ArrowRight size={16} />
-            </Link>
             <Link to="/pdfs/upload" className="wb-btn wb-btn--secondary">
               <FileText size={16} /> Upload PDF
             </Link>

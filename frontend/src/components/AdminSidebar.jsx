@@ -10,7 +10,6 @@ import { useQuery } from '@tanstack/react-query';
 import { Link, useLocation } from 'react-router-dom';
 import {
   Home,
-  Activity,
   BarChart3,
   Briefcase,
   Package,
@@ -56,7 +55,7 @@ const AdminSidebar = ({ onCollapse }) => {
   const location = useLocation();
   const { user } = useAuth();
   const onLogout = useLogout();
-  const { activities, users } = useAppBootstrap();
+  const { users } = useAppBootstrap();
 
   const { data: organizations = [] } = useQuery({
     queryKey: ['admin', 'organizations', 'sidebar'],
@@ -97,7 +96,6 @@ const AdminSidebar = ({ onCollapse }) => {
   const active = useMemo(
     () => ({
       home: path === '/' || path === '',
-      activity: path.startsWith('/admin/activity') || path.startsWith('/activity'),
       analytics: path.startsWith('/admin/analytics'),
       orgs: path.startsWith('/admin/organizations'),
       planRequests: path.startsWith('/admin/plan-requests'),
@@ -111,7 +109,6 @@ const AdminSidebar = ({ onCollapse }) => {
     [path],
   );
 
-  const activityCount = Array.isArray(activities) ? activities.length : 0;
   const userCount = Array.isArray(users) ? users.length : 0;
   const orgCount = Array.isArray(organizations) ? organizations.length : 0;
 
@@ -194,15 +191,6 @@ const AdminSidebar = ({ onCollapse }) => {
             onClick={closeMobile}
           />
           <span className="admin-sidebar-section-label">Configuration</span>
-          <NavRow
-            to="/admin/activity"
-            icon={Activity}
-            label="Activity"
-            isActive={active.activity}
-            end={<CountBadge count={activityCount} tone="mint" />}
-            onClick={closeMobile}
-          />
-
           <NavRow
             to="/admin/billing"
             icon={CreditCard}

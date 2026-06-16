@@ -1,10 +1,9 @@
 import { useState, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Bell, CircleHelp, ArrowUp, ShoppingCart, Inbox } from 'lucide-react';
+import { Bell, ArrowUp, ShoppingCart, Inbox } from 'lucide-react';
 import { adminService } from '../services/adminService';
 import AdminGlobalSearch from '../components/admin/AdminGlobalSearch';
-import HelpCenterPanel from '../components/admin/HelpCenterPanel';
 import './PlatformAdminHeader.css';
 
 function fmtTimeAgo(d) {
@@ -24,7 +23,6 @@ function fmtTimeAgo(d) {
  */
 export default function PlatformAdminHeader() {
   const [notifOpen, setNotifOpen] = useState(false);
-  const [helpOpen, setHelpOpen] = useState(false);
   const notifWrapRef = useRef(null);
 
   const { data: pendingCount = 0 } = useQuery({
@@ -78,16 +76,10 @@ export default function PlatformAdminHeader() {
   }, [notifOpen]);
 
   const toggleNotifs = () => {
-    setHelpOpen(false);
     setNotifOpen((o) => {
       if (!o) void refetchNotifs();
       return !o;
     });
-  };
-
-  const openHelp = () => {
-    setNotifOpen(false);
-    setHelpOpen(true);
   };
 
   const badge = pendingCount > 0 ? (pendingCount > 99 ? '99+' : String(pendingCount)) : null;
@@ -142,11 +134,13 @@ export default function PlatformAdminHeader() {
                       >
                         <span
                           className={`pah-notif-item-icon${
-                            req.requestType === 'addon' ? ' pah-notif-item-icon--addon' : ''
+                            req.requestType === 'quota' || req.requestType === 'addon'
+                              ? ' pah-notif-item-icon--addon'
+                              : ''
                           }`}
                           aria-hidden
                         >
-                          {req.requestType === 'addon' ? (
+                          {req.requestType === 'quota' || req.requestType === 'addon' ? (
                             <ShoppingCart size={16} />
                           ) : (
                             <ArrowUp size={16} />
@@ -161,7 +155,7 @@ export default function PlatformAdminHeader() {
                           <span className="pah-notif-item-desc">
                             {req.requestType === 'upgrade'
                               ? 'Plan upgrade request'
-                              : 'Quota add-on request'}
+                              : 'Quota requested'}
                           </span>
                         </span>
                         <span className="pah-notif-item-right">
@@ -189,20 +183,7 @@ export default function PlatformAdminHeader() {
             </div>
           )}
         </div>
-
-        <button
-          type="button"
-          className={`pah-icon-btn${helpOpen ? ' pah-icon-btn--active' : ''}`}
-          aria-label="Help center"
-          title="Help center"
-          aria-expanded={helpOpen}
-          onClick={openHelp}
-        >
-          <CircleHelp size={20} strokeWidth={2} />
-        </button>
       </div>
-
-      <HelpCenterPanel open={helpOpen} onClose={() => setHelpOpen(false)} />
     </header>
   );
 }

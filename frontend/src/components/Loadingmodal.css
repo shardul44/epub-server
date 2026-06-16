@@ -327,10 +327,25 @@
   line-height: 1.5;
 }
 
-.ulm-hint--success { color: #16a34a; }
+.ulm-hint--success { color: #2563eb; }
 .ulm-hint--error   { color: #dc2626; }
 
 .ulm-close-btn {
   margin-top: 4px;
   padding: 9px 28px;
+}
+
+.ulm-ok-btn {
+  margin-top: 8px;
+  padding: 9px 36px;
+  background: #2563eb;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ulm-ok-btn:hover {
+  background: #1d4ed8;
 }

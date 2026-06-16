@@ -64,7 +64,7 @@ router.get(
   }
 );
 
-// Plan upgrade / add-on requests → platform admin (members and org admins)
+// Plan upgrade / quota requests → platform admin (members and org admins)
 router.post(
   '/plan-requests',
   requireRole(ROLES.ORG_ADMIN, ROLES.MEMBER),
@@ -78,10 +78,9 @@ router.post(
         .trim()
         .toLowerCase();
       const planId = body.planId;
-      const addonKey =
-        body.addonKey != null && body.addonKey !== ''
-          ? String(body.addonKey).trim()
-          : '';
+      const quotaKeyRaw = body.quotaKey ?? body.addonKey;
+      const quotaKey =
+        quotaKeyRaw != null && quotaKeyRaw !== '' ? String(quotaKeyRaw).trim() : '';
       const memberNote = body.memberNote
         ? String(body.memberNote).slice(0, 2000)
         : null;
@@ -102,23 +101,28 @@ router.post(
         return successResponse(res, dto, 201);
       }
 
-      if (requestType === 'addon') {
-        if (!addonKey) {
-          return badRequestResponse(res, 'addonKey is required for add-on requests');
+      if (requestType === 'quota' || requestType === 'addon') {
+        if (!quotaKey) {
+          return badRequestResponse(res, 'quotaKey is required for quota requests');
         }
-        const dto = await PlanRequestService.createAddonRequest({
+        const dto = await PlanRequestService.createQuotaRequest({
           organizationId: orgId,
           userId,
-          addonKey: addonKey.slice(0, 64),
+          quotaKey: quotaKey.slice(0, 64),
           memberNote,
         });
         return successResponse(res, dto, 201);
       }
 
-      return badRequestResponse(res, 'requestType must be upgrade or addon');
+      return badRequestResponse(res, 'requestType must be upgrade or quota');
     } catch (error) {
       if (error.code === 'DUPLICATE') return badRequestResponse(res, error.message);
-      if (error.code === 'NOT_FOUND' || error.code === 'INVALID_ADDON') {
+      if (
+        error.code === 'NOT_FOUND' ||
+        error.code === 'INVALID_QUOTA' ||
+        error.code === 'INVALID_ADDON' ||
+        error.code === 'INVALID_QUANTITY'
+      ) {
         return badRequestResponse(res, error.message);
       }
       if (error?.errno === 1146 || /plan_requests/i.test(String(error?.message || ''))) {

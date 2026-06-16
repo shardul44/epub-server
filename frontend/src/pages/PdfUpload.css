@@ -217,16 +217,7 @@
   text-underline-offset: 2px;
 }
 
-.pu-dropzone-hints {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 6px;
-  font-size: 11.5px;
-  color: #9ca3af;
-  margin-top: 4px;
-}
+
 
 .pu-dot {
   color: #d1d5db;
@@ -704,11 +695,6 @@
   .pu-dropzone {
     padding: 32px 16px;
   }
-
-  .pu-dropzone-hints {
-    font-size: 11px;
-  }
-
   .pu-file-preview {
     flex-wrap: wrap;
   }

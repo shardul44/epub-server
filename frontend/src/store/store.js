@@ -9,7 +9,7 @@
  *
  * Convention:
  *   - Server data → React Query (lives in cache, not Redux)
- *   - Per-page UI state → its own slice (mediaLibrary, orgTeam, …)
+ *   - Per-page UI state → its own slice (orgTeam, …)
  *   - Cross-cutting UI (toasts, sidebar) → uiSlice
  *   - Authentication → authSlice (with thunks)
  *   - Active conversion workflow → conversionWorkflowSlice
@@ -21,7 +21,6 @@ import {
   epubReducer,
   pdfsReducer,
   conversionsReducer,
-  mediaLibraryReducer,
   orgTeamReducer,
   usageReducer,
   audioSyncReducer,
@@ -40,7 +39,6 @@ const store = configureStore({
 
     // ── Per-page UI state (server data lives in React Query) ──────
     conversions:        conversionsReducer,
-    mediaLibrary:       mediaLibraryReducer,
     orgTeam:            orgTeamReducer,
     usage:              usageReducer,
     audioSync:          audioSyncReducer,

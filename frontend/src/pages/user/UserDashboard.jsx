@@ -12,8 +12,6 @@ import {
   Image,
   Music,
   Download,
-  Bell,
-  Search,
   CloudUpload,
   BarChart2,
   HardDrive,
@@ -311,10 +309,6 @@ export default function UserDashboard() {
           <div className="ud-hero-actions">
             {showConversion && (
               <>
-                <Link to="/conversions" className="ud-btn ud-btn--solid">
-                  Resume work
-                  <ArrowRight size={16} strokeWidth={2.25} aria-hidden />
-                </Link>
                 <Link to="/pdfs/upload" className="ud-btn ud-btn--ghost">
                   <FileText size={16} strokeWidth={2} aria-hidden />
                   Upload PDF
@@ -322,16 +316,10 @@ export default function UserDashboard() {
               </>
             )}
             {!showConversion && (
-              <>
-                <Link to="/usage" className="ud-btn ud-btn--solid">
-                  View usage
-                  <ArrowRight size={16} strokeWidth={2.25} aria-hidden />
-                </Link>
-                <Link to="/activity" className="ud-btn ud-btn--ghost">
-                  <BarChart2 size={16} strokeWidth={2} aria-hidden />
-                  Activity
-                </Link>
-              </>
+              <Link to="/usage" className="ud-btn ud-btn--solid">
+                View usage
+                <ArrowRight size={16} strokeWidth={2.25} aria-hidden />
+              </Link>
             )}
           </div>
         </div>
@@ -419,25 +407,6 @@ export default function UserDashboard() {
                 <Link to="/usage" className="ud-btn ud-btn--solid">
                   View usage
                   <ArrowRight size={16} strokeWidth={2.25} aria-hidden />
-                </Link>
-              </div>
-            </div>
-
-            <div className="ud-insight-card">
-              <div className="ud-insight-head">
-                <div className="ud-insight-head-left">
-                  <span className="ud-insight-icon ud-insight-icon--amber">
-                    <Bell size={18} aria-hidden />
-                  </span>
-                  <div>
-                    <h2 className="ud-insight-title">Recent activity</h2>
-                    <p className="ud-insight-sub">Track account and workspace events</p>
-                  </div>
-                </div>
-              </div>
-              <div className="ud-insight-body">
-                <Link to="/activity" className="ud-btn ud-btn--ghost">
-                  Open activity
                 </Link>
               </div>
             </div>

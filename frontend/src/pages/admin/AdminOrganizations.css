@@ -108,6 +108,12 @@
   padding: clamp(14px, 2.5vw, 20px);
 }
 
+.aorg-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: clamp(16px, 2.5vw, 20px);
+}
+
 .aorg-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -244,12 +250,6 @@
 .aorg-name {
   font-weight: 700;
   color: var(--aorg-text);
-}
-
-.aorg-slug {
-  font-family: ui-monospace, 'Cascadia Code', monospace;
-  font-size: 0.8rem;
-  color: var(--aorg-muted);
 }
 
 .aorg-badge {
@@ -408,34 +408,60 @@
 
 .aorg-modal {
   width: 100%;
-  max-width: 520px;
+  max-width: 480px;
   max-height: calc(100vh - 40px);
   overflow-y: auto;
   background: #fff;
-  border-radius: 14px;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.18);
-  padding: 22px;
+  border-radius: 16px;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.18);
+  padding: 28px 28px 24px;
 }
 
 .aorg-modal-head {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 16px;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.aorg-modal-head-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  flex: 1;
+  min-width: 0;
+}
+
+.aorg-modal-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.aorg-modal-head-text {
+  min-width: 0;
 }
 
 .aorg-modal-head h3 {
-  margin: 0 0 4px;
-  font-size: 1.15rem;
+  margin: 0;
+  font-size: 1.125rem;
   font-weight: 700;
-  color: var(--aorg-text);
+  letter-spacing: -0.01em;
+  color: #0f172a;
 }
 
-.aorg-modal-meta {
-  margin: 0;
-  font-size: 0.875rem;
-  color: var(--aorg-muted);
+.aorg-modal-desc {
+  margin: 6px 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: #64748b;
 }
 
 .aorg-modal-close {
@@ -445,23 +471,31 @@
   width: 36px;
   height: 36px;
   padding: 0;
-  border: 1px solid var(--aorg-border);
-  border-radius: 8px;
-  background: #fff;
+  border: none;
+  border-radius: 50%;
+  background: #f8fafc;
   color: #64748b;
   cursor: pointer;
   flex-shrink: 0;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
 }
 
 .aorg-modal-close:hover {
-  background: #f8fafc;
-  color: var(--aorg-text);
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+.aorg-modal-close:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
 }
 
 .aorg-modal-error {
-  margin-bottom: 14px;
+  margin-bottom: 16px;
   padding: 10px 12px;
-  border-radius: 8px;
+  border-radius: 10px;
   background: #fef2f2;
   border: 1px solid #fecaca;
   color: #b91c1c;
@@ -473,35 +507,216 @@
   flex-direction: column;
   align-items: center;
   gap: 10px;
-  padding: 24px 0;
+  padding: 32px 0;
   color: var(--aorg-muted);
   font-size: 0.875rem;
-}
-
-.aorg-modal-section-title {
-  margin: 0 0 12px;
-  font-size: 0.875rem;
-  font-weight: 700;
-  color: var(--aorg-text);
 }
 
 .aorg-modal-form {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 18px;
 }
 
-.aorg-modal-form .aorg-input {
-  height: 40px;
+.aorg-modal-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
+.aorg-modal-label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.aorg-modal-req {
+  color: #dc2626;
+  margin-left: 2px;
+}
+
+.aorg-modal-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.aorg-modal-input-ic {
+  position: absolute;
+  left: 12px;
+  color: #94a3b8;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.aorg-modal-input {
+  width: 100%;
+  height: 44px;
+  padding: 0 12px 0 40px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  font-size: 0.875rem;
+  color: #0f172a;
+  background: #fff;
+  box-sizing: border-box;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.aorg-modal-input-wrap--password .aorg-modal-input {
+  padding-right: 44px;
+}
+
+.aorg-modal-input::placeholder {
+  color: #94a3b8;
+}
+
+.aorg-modal-input:focus {
+  outline: none;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.aorg-modal-input-toggle {
+  position: absolute;
+  right: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  color: #94a3b8;
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    background 0.15s ease;
+}
+
+.aorg-modal-input-toggle:hover {
+  color: #475569;
+  background: #f1f5f9;
+}
+
+.aorg-modal-input-toggle:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.aorg-modal-hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: #64748b;
+}
+
+.aorg-modal-hint svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: #2563eb;
+}
+
+.aorg-admin-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 20px;
+  padding: 12px 14px;
+  border: 1px solid #f1f5f9;
+  border-radius: 10px;
+  background: #f8fafc;
+}
+
+.aorg-admin-list-label {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #94a3b8;
+}
+
+.aorg-admin-list-value {
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: #475569;
+  word-break: break-word;
+}
 
 .aorg-modal-actions {
   display: flex;
   justify-content: flex-end;
-  margin-top: 20px;
-  padding-top: 16px;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 24px;
+  padding-top: 20px;
   border-top: 1px solid #f1f5f9;
+}
+
+.aorg-modal-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 0 16px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #fff;
+  color: #334155;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.aorg-modal-btn-ghost:hover {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+}
+
+.aorg-modal-btn-ghost:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.aorg-modal-btn-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 18px;
+  border: none;
+  border-radius: 10px;
+  background: #2563eb;
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.24);
+  transition: background 0.15s ease;
+}
+
+.aorg-modal-btn-submit:hover:not(:disabled) {
+  background: #1d4ed8;
+}
+
+.aorg-modal-btn-submit:focus-visible {
+  outline: none;
+  box-shadow:
+    0 2px 8px rgba(37, 99, 235, 0.24),
+    0 0 0 3px rgba(37, 99, 235, 0.2);
+}
+
+.aorg-modal-btn-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 .aorg-btn-primary-sm {
@@ -518,12 +733,6 @@
 
 .aorg-btn-primary-sm:hover:not(:disabled) {
   background: #1d4ed8;
-}
-
-.aorg-admin-list {
-  margin-top: 12px;
-  font-size: 0.8125rem;
-  color: var(--aorg-muted);
 }
 
 .aorg-loading {
@@ -561,12 +770,10 @@
     min-height: 44px;
   }
 
-  .aorg-table th:nth-child(2),
-  .aorg-table td:nth-child(2),
+  .aorg-table th:nth-child(3),
+  .aorg-table td:nth-child(3),
   .aorg-table th:nth-child(4),
-  .aorg-table td:nth-child(4),
-  .aorg-table th:nth-child(5),
-  .aorg-table td:nth-child(5) {
+  .aorg-table td:nth-child(4) {
     display: none;
   }
 
@@ -584,10 +791,10 @@
     padding: 0 16px 16px;
   }
 
-  .aorg-table th:nth-child(6),
-  .aorg-table td:nth-child(6),
-  .aorg-table th:nth-child(8),
-  .aorg-table td:nth-child(8) {
+  .aorg-table th:nth-child(5),
+  .aorg-table td:nth-child(5),
+  .aorg-table th:nth-child(7),
+  .aorg-table td:nth-child(7) {
     display: none;
   }
 
@@ -621,8 +828,8 @@
     min-height: 40px;
   }
 
-  .aorg-table th:nth-child(7),
-  .aorg-table td:nth-child(7) {
+  .aorg-table th:nth-child(6),
+  .aorg-table td:nth-child(6) {
     display: none;
   }
 
@@ -648,6 +855,29 @@
   .aorg-input,
   .aorg-select {
     font-size: 16px;
+  }
+
+  .aorg-modal {
+    padding: 22px 18px 18px;
+  }
+
+  .aorg-modal-head {
+    margin-bottom: 20px;
+  }
+
+  .aorg-modal-input {
+    font-size: 16px;
+  }
+
+  .aorg-modal-actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .aorg-modal-btn-ghost,
+  .aorg-modal-btn-submit {
+    width: 100%;
+    min-height: 44px;
   }
 
   .aorg-btn-primary-sm {

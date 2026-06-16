@@ -296,7 +296,7 @@ const PdfCard = memo(({ pdf, onConvert, onHifi, onOpenEpubImport, onDelete, onPr
                 title="High-Fidelity FXL (requires a PDF source file)"
               >
                 <Sparkles size={13} aria-hidden="true" />
-                Hi-Fi FXL
+                FXL Studio
               </button>
             )}
 

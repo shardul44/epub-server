@@ -1,5 +1,5 @@
 /**
- * Zone grouping modes for Hi-Fi FXL conversion.
+ * Zone grouping modes for FXL Studio conversion.
  * paragraph (default): merge wrapped lines into paragraph blocks within a column
  * sentence: one zone per sentence
  * word: one zone per word (no line/sentence merge)

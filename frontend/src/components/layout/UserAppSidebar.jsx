@@ -6,10 +6,8 @@ import {
   RefreshCw,
   ArrowLeftRight,
   Film,
-  FolderOpen,
   Accessibility,
   ClipboardCheck,
-  Activity,
   SlidersVertical,
   Menu,
   X,
@@ -17,10 +15,8 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import useLogout from '../../hooks/useLogout';
-import { hasAnyFeature, hasFeature, WORKFLOW_LIBRARY_FEATURES } from '../../utils/features';
+import { hasFeature } from '../../utils/features';
 import { useSidebarBadges } from '../../hooks/useSidebarBadges';
-import { useAppBootstrap } from '../../hooks/queries/useAppBootstrap';
-
 import './Layout.css';
 import './UserAppSidebar.css';
 
@@ -133,9 +129,6 @@ export default function UserAppSidebar({ onCollapse }) {
   const onLogout = useLogout();
   const [mobileOpen, setMobileOpen] = useState(false);
   const { conversionCount } = useSidebarBadges();
-  const { activities } = useAppBootstrap();
-
-  const activityCount = Array.isArray(activities) ? activities.length : 0;
 
   useEffect(() => {
     setMobileOpen(false);
@@ -180,11 +173,9 @@ export default function UserAppSidebar({ onCollapse }) {
         path.startsWith('/fxl-sync-studio'),
       convDownload: path.startsWith('/conversions/download'),
       exports: path.startsWith('/exports'),
-      mediaLibrary: path.startsWith('/media-library'),
       accessibility: path.startsWith('/accessibility'),
       epubChecker: path.startsWith('/epub-checker'),
       interactive: path.startsWith('/interactive'),
-      activity: path.startsWith('/activity'),
     }),
     [path],
   );
@@ -197,7 +188,6 @@ export default function UserAppSidebar({ onCollapse }) {
     planFeatures.includes('hifi_fxl_epub.audio_sync');
   const showSyncStudio = hasFeature(user, 'sync_studio');
   const showDownload = showConversion || showKitaboo || showEpubSyncImport || showSyncStudio;
-  const showLibrary = hasAnyFeature(user, WORKFLOW_LIBRARY_FEATURES);
   const showExports = showConversion || showEpubSyncImport;
   const showAccessibility = hasFeature(user, 'accessibility_tools');
   const showEpubTools = hasFeature(user, 'epub_tools');
@@ -316,19 +306,10 @@ export default function UserAppSidebar({ onCollapse }) {
             </ExpandableNav>
           )}
 
-          {showLibrary && <span className="user-sidebar-section-label">Library</span>}
+          {showExports && <span className="user-sidebar-section-label">Library</span>}
 
           {showExports && (
             <NavRow to="/exports" icon={Film} label="Exports" isActive={active.exports} onClick={closeMobile} />
-          )}
-          {showLibrary && (
-            <NavRow
-              to="/media-library"
-              icon={FolderOpen}
-              label="Media Library"
-              isActive={active.mediaLibrary}
-              onClick={closeMobile}
-            />
           )}
 
           {showToolsSection && (
@@ -362,17 +343,6 @@ export default function UserAppSidebar({ onCollapse }) {
               onClick={closeMobile}
             />
           )}
-
-          <span className="user-sidebar-section-label">Account</span>
-
-          <NavRow
-            to="/activity"
-            icon={Activity}
-            label="Activity"
-            isActive={active.activity}
-            end={<CountBadge count={activityCount} tone="rose" />}
-            onClick={closeMobile}
-          />
         </nav>
 
         <div className="user-sidebar-footer">

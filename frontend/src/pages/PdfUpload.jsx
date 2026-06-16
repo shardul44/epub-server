@@ -134,15 +134,6 @@ const PdfUpload = () => {
     clearFile();
   };
 
-  // Auto-close success modal after 1 seconds and return to upload view.
-  useEffect(() => {
-    if (!uploadModalOpen || uploadModalStatus !== 'success') return undefined;
-    const closeTimer = setTimeout(() => {
-      dismissUploadModal();
-    }, 1000);
-    return () => clearTimeout(closeTimer);
-  }, [uploadModalOpen, uploadModalStatus]);
-
   /* ── file helpers ── */
   const validateAndSet = (f) => {
     setLocalError('');
@@ -279,13 +270,7 @@ const PdfUpload = () => {
                   <p className="pu-dropzone-sub">
                     or <span className="pu-dropzone-link">browse from your computer</span>
                   </p>
-                  <div className="pu-dropzone-hints">
-                    <span>PDF only</span>
-                    <span className="pu-dot">·</span>
-                    <span>Up to 200 MB</span>
-                    <span className="pu-dot">·</span>
-                    <span>Max 1000 pages</span>
-                  </div>
+                 
                 </div>
               ) : (
                 <div className="pu-file-preview">
@@ -454,9 +439,6 @@ const PdfUpload = () => {
         status={uploadModalStatus}
         error={uploadError || ''}
         onClose={dismissUploadModal}
-        onDismiss={dismissUploadModal}
-        onSuccessAction={dismissUploadModal}
-        successActionLabel="Close"
       />
 
     </div>

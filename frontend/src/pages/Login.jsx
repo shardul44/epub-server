@@ -75,6 +75,26 @@ const IconTrustUptime = () => (
   </svg>
 );
 
+const IconTrustPackage = () => (
+  <svg className="login-trust-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z" />
+    <path d="M12 22V12" />
+    <path d="m3.29 7 8.71 5 8.71-5" />
+    <path d="M7.5 4.27 12 7.5l4.5-3.23" />
+  </svg>
+);
+
+const IconTrustAudioSync = () => (
+  <svg className="login-trust-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <path d="M2 10v4" />
+    <path d="M6 6v12" />
+    <path d="M10 8v8" />
+    <path d="M14 6v12" />
+    <path d="M18 8v8" />
+    <path d="M22 10v4" />
+  </svg>
+);
+
 const REMEMBER_EMAIL_KEY = 'loginRememberEmail';
 
 const Login = () => {
@@ -448,20 +468,20 @@ const Login = () => {
             </div>
             <div className="login-trust-item">
               <span className="login-trust-icon" aria-hidden>
-                <IconTrustLock />
+                <IconTrustPackage />
               </span>
               <span className="login-trust-copy">
-                <span className="login-trust-title">256-bit</span>
-                <span className="login-trust-desc">Encryption</span>
+                <span className="login-trust-title">PDF to EPUB</span>
+                <span className="login-trust-desc">Conversion</span>
               </span>
             </div>
             <div className="login-trust-item">
               <span className="login-trust-icon" aria-hidden>
-                <IconTrustUptime />
+                <IconTrustAudioSync />
               </span>
               <span className="login-trust-copy">
-                <span className="login-trust-title">99.9%</span>
-                <span className="login-trust-desc">Uptime</span>
+                <span className="login-trust-title">Audio sync</span>
+                <span className="login-trust-desc">audio</span>
               </span>
             </div>
           </motion.div>

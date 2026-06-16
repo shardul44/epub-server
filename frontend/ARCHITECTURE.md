@@ -111,7 +111,7 @@ frontend/src/
 {
   search:          '',      // member search string
   roleFilter:      'all',   // 'all' | 'org_admin' | 'member'
-  activeModal:     null,    // null | 'editUser' | 'bulkInvite' | 'auditLog' | 'sso' | 'permissions'
+  activeModal:     null,    // null | 'editUser' | 'bulkInvite' | 'auditLog'
   editingMemberId: null,    // ID of member being edited
 }
 ```
@@ -120,7 +120,7 @@ frontend/src/
 ```javascript
 {
   showUpgrade: false,       // Upgrade Plan modal open
-  showAddOns:  false,       // Buy Add-Ons modal open
+  showAddOns:  false,       // request modal open 
 }
 ```
 

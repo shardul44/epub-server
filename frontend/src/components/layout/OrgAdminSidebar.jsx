@@ -20,12 +20,10 @@ import {
   RefreshCw,
   ArrowLeftRight,
   Film,
-  FolderOpen,
   Gauge,
   Accessibility,
   ClipboardCheck,
   BookOpen,
-  Activity,
   Users,
   LogOut,
   Menu,
@@ -213,12 +211,10 @@ const OrgAdminSidebar = ({ onCollapse, pdfCount = 0, conversionCount = 0 }) => {
         path.startsWith('/fxl-sync-studio'),
       convDownload:   path.startsWith('/conversions/download'),
       exports:        path.startsWith('/exports'),
-      mediaLibrary:   path.startsWith('/media-library'),
       usage:          path.startsWith('/usage'),
       accessibility:  path.startsWith('/accessibility'),
       epubChecker:    path.startsWith('/epub-checker'),
       interactive:    path.startsWith('/interactive'),
-      activity:       path.startsWith('/activity'),
       orgTeam:        path.startsWith('/org/team'),
     }),
     [path],
@@ -364,13 +360,6 @@ const OrgAdminSidebar = ({ onCollapse, pdfCount = 0, conversionCount = 0 }) => {
             />
           )}
           <NavRow
-            to="/media-library"
-            icon={FolderOpen}
-            label="Media Library"
-            isActive={active.mediaLibrary}
-            onClick={closeMobile}
-          />
-          <NavRow
             to="/usage"
             icon={Gauge}
             label="Usage"
@@ -415,13 +404,6 @@ const OrgAdminSidebar = ({ onCollapse, pdfCount = 0, conversionCount = 0 }) => {
           {isOrgAdmin && (
             <>
               <span className="admin-sidebar-section-label">Org</span>
-              <NavRow
-                to="/activity"
-                icon={Activity}
-                label="Activity"
-                isActive={active.activity}
-                onClick={closeMobile}
-              />
               <NavRow
                 to="/org/team"
                 icon={Users}

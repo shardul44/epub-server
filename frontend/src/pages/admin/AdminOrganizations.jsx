@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Users, Trash2, X } from 'lucide-react';
+import { Users, Trash2, X, Eye, EyeOff, UserPlus, User, Mail, Lock, Info } from 'lucide-react';
 import { adminService } from '../../services/adminService';
 import ConfirmModal from '../../components/Loadingmodal';
 import useAppDispatch from '../../hooks/useAppDispatch';
@@ -26,6 +26,29 @@ function fmtNum(n) {
   return Number.isFinite(x) ? x.toLocaleString() : '—';
 }
 
+function todayIso() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function isCreateFormValid({ name, planId, memberSeatLimit, pdfPageQuota, validFrom, validUntil, todayMin }) {
+  if (!name.trim()) return false;
+  if (!planId) return false;
+  const seat = parseInt(String(memberSeatLimit).trim(), 10);
+  if (Number.isNaN(seat) || seat < 1) return false;
+  const pages = parseInt(String(pdfPageQuota).trim(), 10);
+  if (Number.isNaN(pages) || pages < 1) return false;
+  if (!validFrom || !String(validFrom).trim()) return false;
+  if (!validUntil || !String(validUntil).trim()) return false;
+  const vf = String(validFrom).trim().slice(0, 10);
+  const vu = String(validUntil).trim().slice(0, 10);
+  if (vf < todayMin || vu < todayMin || vu < vf) return false;
+  return true;
+}
+
 export default function AdminOrganizations() {
   const dispatch = useAppDispatch();
   const [list, setList] = useState([]);
@@ -50,6 +73,7 @@ export default function AdminOrganizations() {
   const [adminName, setAdminName] = useState('');
   const [adminEmail, setAdminEmail] = useState('');
   const [adminPassword, setAdminPassword] = useState('');
+  const [showAdminPassword, setShowAdminPassword] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
 
@@ -125,6 +149,7 @@ export default function AdminOrganizations() {
         validUntil: vu,
       };
       await adminService.createOrganization(payload);
+      dispatch(showToast({ type: 'success', message: 'Organization created successfully.' }));
       setName('');
       setSlug('');
       setMemberSeatLimit('');
@@ -170,6 +195,7 @@ export default function AdminOrganizations() {
     setAdminName('');
     setAdminEmail('');
     setAdminPassword('');
+    setShowAdminPassword(false);
   };
 
   const openManageUsers = async (org) => {
@@ -178,6 +204,7 @@ export default function AdminOrganizations() {
     setAdminName('');
     setAdminEmail('');
     setAdminPassword('');
+    setShowAdminPassword(false);
     setUsersLoading(true);
     try {
       const users = await adminService.getOrgUsers(org.id);
@@ -258,6 +285,18 @@ export default function AdminOrganizations() {
     );
   }
 
+  const todayMin = todayIso();
+  const validUntilMin = validFrom && validFrom > todayMin ? validFrom : todayMin;
+  const createFormValid = isCreateFormValid({
+    name,
+    planId,
+    memberSeatLimit,
+    pdfPageQuota,
+    validFrom,
+    validUntil,
+    todayMin,
+  });
+
   return (
     <div className="aorg-root">
       <div className="aorg-inner">
@@ -273,14 +312,6 @@ export default function AdminOrganizations() {
         <section className="aorg-card" aria-labelledby="aorg-new-title">
           <div className="aorg-card-head">
             <h2 id="aorg-new-title">New Organization</h2>
-            <button
-              type="submit"
-              form="aorg-create-form"
-              className="aorg-btn-create"
-              disabled={submitting}
-            >
-              + Create
-            </button>
           </div>
           <form id="aorg-create-form" className="aorg-form" onSubmit={create}>
             <div className="aorg-grid">
@@ -296,19 +327,6 @@ export default function AdminOrganizations() {
                   placeholder="e.g. Acme Corp"
                   required
                   autoComplete="organization"
-                />
-              </div>
-              <div className="aorg-field">
-                <label className="aorg-label" htmlFor="aorg-slug">
-                  Slug (optional)
-                </label>
-                <input
-                  id="aorg-slug"
-                  className="aorg-input"
-                  value={slug}
-                  onChange={(e) => setSlug(e.target.value)}
-                  placeholder="auto from name"
-                  autoComplete="off"
                 />
               </div>
               <div className="aorg-field">
@@ -356,6 +374,7 @@ export default function AdminOrganizations() {
                     type="date"
                     value={validFrom}
                     onChange={(e) => setValidFrom(e.target.value)}
+                    min={todayMin}
                     required
                   />
                 </div>
@@ -372,12 +391,13 @@ export default function AdminOrganizations() {
                     type="date"
                     value={validUntil}
                     onChange={(e) => setValidUntil(e.target.value)}
+                    min={validUntilMin}
                     required
                   />
                 </div>
                 <span className="aorg-hint">Must be on or after valid from.</span>
               </div>
-              <div className="aorg-field aorg-field--full">
+              <div className="aorg-field">
                 <label className="aorg-label" htmlFor="aorg-quota">
                   PDF page quota<span className="aorg-req">*</span>
                 </label>
@@ -392,10 +412,14 @@ export default function AdminOrganizations() {
                   required
                 />
                 <span className="aorg-hint">
-                  Total pages allowed for the subscription period. Create requires a positive number; unlimited-style
-                  quotas can be adjusted later via organization update APIs where supported.
+                Total PDF pages allowed for this subscription period. Enter a positive number. Quotas can be updated later if needed.
                 </span>
               </div>
+            </div>
+            <div className="aorg-form-actions">
+              <button type="submit" className="aorg-btn-create" disabled={submitting || !createFormValid}>
+                + Create
+              </button>
             </div>
           </form>
         </section>
@@ -412,7 +436,6 @@ export default function AdminOrganizations() {
               <thead>
                 <tr>
                   <th>Name</th>
-                  <th>Slug</th>
                   <th>Plan</th>
                   <th>Valid from</th>
                   <th>Valid until</th>
@@ -427,7 +450,6 @@ export default function AdminOrganizations() {
                 {list.map((o) => (
                   <tr key={o.id}>
                     <td className="aorg-name">{o.name}</td>
-                    <td className="aorg-slug">{o.slug || '—'}</td>
                     <td>
                       <span className={planBadgeClass(o.planName)}>{o.planName || '—'}</span>
                     </td>
@@ -494,9 +516,17 @@ export default function AdminOrganizations() {
               aria-labelledby="aorg-users-modal-title"
             >
               <div className="aorg-modal-head">
-                <div>
-                  <h3 id="aorg-users-modal-title">Organization users</h3>
-                  <p className="aorg-modal-meta">{usersModalOrg.name}</p>
+                <div className="aorg-modal-head-main">
+                  <div className="aorg-modal-icon" aria-hidden>
+                    <UserPlus size={20} strokeWidth={2} />
+                  </div>
+                  <div className="aorg-modal-head-text">
+                    <h3 id="aorg-users-modal-title">Create org admin</h3>
+                    <p className="aorg-modal-desc">
+                      Add an organization administrator for {usersModalOrg.name}. Password must be at
+                      least 6 characters.
+                    </p>
+                  </div>
                 </div>
                 <button
                   type="button"
@@ -517,58 +547,86 @@ export default function AdminOrganizations() {
                 </div>
               ) : (
                 <>
-                  <h4 className="aorg-modal-section-title">Create org admin</h4>
                   <div className="aorg-modal-form">
-                    <div className="aorg-field">
-                      <label className="aorg-label" htmlFor="aorg-admin-name">
-                        Name
+                    <div className="aorg-modal-field">
+                      <label className="aorg-modal-label" htmlFor="aorg-admin-name">
+                        Name<span className="aorg-modal-req">*</span>
                       </label>
-                      <input
-                        id="aorg-admin-name"
-                        className="aorg-input"
-                        placeholder="Name"
-                        value={adminName}
-                        onChange={(e) => setAdminName(e.target.value)}
-                      />
+                      <div className="aorg-modal-input-wrap">
+                        <User className="aorg-modal-input-ic" size={16} aria-hidden />
+                        <input
+                          id="aorg-admin-name"
+                          className="aorg-modal-input"
+                          placeholder="Name"
+                          value={adminName}
+                          onChange={(e) => setAdminName(e.target.value)}
+                        />
+                      </div>
                     </div>
-                    <div className="aorg-field">
-                      <label className="aorg-label" htmlFor="aorg-admin-email">
-                        Email
+                    <div className="aorg-modal-field">
+                      <label className="aorg-modal-label" htmlFor="aorg-admin-email">
+                        Email<span className="aorg-modal-req">*</span>
                       </label>
-                      <input
-                        id="aorg-admin-email"
-                        className="aorg-input"
-                        type="email"
-                        placeholder="Email"
-                        value={adminEmail}
-                        onChange={(e) => setAdminEmail(e.target.value)}
-                      />
+                      <div className="aorg-modal-input-wrap">
+                        <Mail className="aorg-modal-input-ic" size={16} aria-hidden />
+                        <input
+                          id="aorg-admin-email"
+                          className="aorg-modal-input"
+                          type="email"
+                          placeholder="Email"
+                          value={adminEmail}
+                          onChange={(e) => setAdminEmail(e.target.value)}
+                        />
+                      </div>
                     </div>
-                    <div className="aorg-field">
-                      <label className="aorg-label" htmlFor="aorg-admin-pass">
-                        Password
+                    <div className="aorg-modal-field">
+                      <label className="aorg-modal-label" htmlFor="aorg-admin-pass">
+                        Password<span className="aorg-modal-req">*</span>
                       </label>
-                      <input
-                        id="aorg-admin-pass"
-                        className="aorg-input"
-                        type="password"
-                        placeholder="Password"
-                        value={adminPassword}
-                        onChange={(e) => setAdminPassword(e.target.value)}
-                      />
+                      <div className="aorg-modal-input-wrap aorg-modal-input-wrap--password">
+                        <Lock className="aorg-modal-input-ic" size={16} aria-hidden />
+                        <input
+                          id="aorg-admin-pass"
+                          className="aorg-modal-input"
+                          type={showAdminPassword ? 'text' : 'password'}
+                          placeholder="Password"
+                          value={adminPassword}
+                          onChange={(e) => setAdminPassword(e.target.value)}
+                        />
+                        <button
+                          type="button"
+                          className="aorg-modal-input-toggle"
+                          onClick={() => setShowAdminPassword((v) => !v)}
+                          aria-label={showAdminPassword ? 'Hide password' : 'Show password'}
+                        >
+                          {showAdminPassword ? <EyeOff size={16} aria-hidden /> : <Eye size={16} aria-hidden />}
+                        </button>
+                      </div>
+                      <p className="aorg-modal-hint">
+                        <Info size={14} aria-hidden />
+                        <span>Password must be at least 6 characters.</span>
+                      </p>
                     </div>
-                    <button type="button" className="aorg-btn-primary-sm" onClick={createOrgAdmin}>
+                  </div>
+
+                  <div className="aorg-admin-list">
+                    <span className="aorg-admin-list-label">Existing org admins</span>
+                    <span className="aorg-admin-list-value">
+                      {orgAdmins.length ? orgAdmins.map((u) => u.email).join(', ') : 'none'}
+                    </span>
+                  </div>
+
+                  <div className="aorg-modal-actions">
+                    <button type="button" className="aorg-modal-btn-ghost" onClick={closeUsersModal}>
+                      Cancel
+                    </button>
+                    <button type="button" className="aorg-modal-btn-submit" onClick={createOrgAdmin}>
+                      <UserPlus size={16} aria-hidden />
                       Create org admin
                     </button>
                   </div>
-                  <div className="aorg-admin-list">
-                    Existing org admins:{' '}
-                    {orgAdmins.length ? orgAdmins.map((u) => u.email).join(', ') : 'none'}
-                  </div>
                 </>
               )}
-
-      
             </div>
           </div>
         )}

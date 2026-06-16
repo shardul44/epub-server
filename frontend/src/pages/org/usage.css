@@ -328,7 +328,7 @@
   font-weight: 600;
 }
 
-/* buy add-ons */
+/* buy quotas */
 .usage-section-actions {
   display: flex;
   flex-direction: column;
@@ -394,128 +394,6 @@
   box-shadow: none;
 }
 
-/* plan limits grid */
-.usage-limits-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
-  gap: 0;
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
-  border-radius: 14px;
-  overflow: hidden;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
-  width: 100%;
-  min-width: 0;
-}
-
-.plan-limit-item {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 18px 20px;
-  border-right: 1px solid #f0f0eb;
-  cursor: default;
-  transition: background 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
-  overflow: hidden;
-}
-
-.plan-limit-item::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(135deg, rgba(26,122,60,0.06) 0%, rgba(26,122,60,0) 60%);
-  opacity: 0;
-  transition: opacity 0.22s ease;
-  pointer-events: none;
-}
-
-.plan-limit-item:hover {
-  background: #f7fdf9;
-  transform: translateY(-1px);
-  box-shadow: 0 4px 14px rgba(26,122,60,0.08);
-  z-index: 1;
-}
-
-.plan-limit-item:hover::before {
-  opacity: 1;
-}
-
-.plan-limit-item:last-child {
-  border-right: none;
-}
-
-/* animated icon wrapper */
-.plan-limit-item__icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 9px;
-  background: #f3f4f6;
-  color: #aaa;
-  flex-shrink: 0;
-  transition: background 0.18s ease, color 0.18s ease, transform 0.22s ease;
-}
-
-.plan-limit-item:hover .plan-limit-item__icon {
-  background: #e8f5ee;
-  color: #2563eb;
-  transform: scale(1.12) rotate(-4deg);
-}
-
-.plan-limit-item__text {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  min-width: 0;
-}
-
-.plan-limit-item__label {
-  font-size: 11px;
-  color: #999;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  transition: color 0.18s ease;
-}
-
-.plan-limit-item:hover .plan-limit-item__label {
-  color: #666;
-}
-
-.plan-limit-item__value {
-  font-size: 15px;
-  font-weight: 700;
-  color: #1a1a1a;
-  transition: color 0.18s ease;
-  white-space: nowrap;
-}
-
-.plan-limit-item:hover .plan-limit-item__value {
-  color: #2563eb;
-}
-
-/* subtle bottom accent line on hover */
-.plan-limit-item::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 20px;
-  right: 20px;
-  height: 2px;
-  background: linear-gradient(90deg, #2563eb, #1d4ed8);
-  border-radius: 2px 2px 0 0;
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 0.22s ease;
-}
-
-.plan-limit-item:hover::after {
-  transform: scaleX(1);
-}
-
 /* ── Responsive ─────────────────────────────────────────────── */
 @media (max-width: 900px) {
   .usage-plan-banner {
@@ -548,19 +426,6 @@
 @media (max-width: 768px) {
   .usage-subheading {
     margin-top: -8px;
-  }
-
-  .usage-limits-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .plan-limit-item {
-    border-right: none;
-    border-bottom: 1px solid #f0f0eb;
-  }
-
-  .plan-limit-item:last-child {
-    border-bottom: none;
   }
 
   .usage-request-item {
@@ -984,7 +849,7 @@
   cursor: default;
 }
 
-/* ─── Add-on cards ────────────────────────────────────────────── */
+/* ─── Quota cards ────────────────────────────────────────────── */
 .addons-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));

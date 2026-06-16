@@ -56,18 +56,6 @@ export const queryKeys = {
     plans:   () => ['usage', 'plans'],
   },
 
-  // ── Media Assets ──────────────────────────────────────────────
-  media: {
-    all:  () => ['media'],
-    list: (scope = 'org') => ['media', 'list', scope],
-  },
-
-  // ── Activity feed ─────────────────────────────────────────────
-  activities: {
-    all:  () => ['activities'],
-    list: (scope = 'org') => ['activities', 'list', scope],
-  },
-
   // ── Interactive books ───────────────────────────────────────────
   interactive: {
     all:  () => ['interactive'],

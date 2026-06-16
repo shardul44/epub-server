@@ -5,7 +5,7 @@
  *   - sidebarCollapsed : whether the org-admin sidebar is collapsed
  *   - toast            : { id, type, message, open } for global toasts
  *
- * Per-page UI state stays in its own feature slice (mediaLibrary, orgTeam, etc.).
+ * Per-page UI state stays in its own feature slice (orgTeam, etc.).
  * Server data stays in React Query.
  */
 import { createSlice, nanoid } from '@reduxjs/toolkit';

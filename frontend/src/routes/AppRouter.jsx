@@ -39,8 +39,6 @@ import {
   RequireOrgAdmin,
   RequirePlanFeature,
 } from './guards';
-import { WORKFLOW_LIBRARY_FEATURES } from '../utils/features';
-
 /* ─── Eagerly-loaded "shell" pages ────────────────────────────── */
 import Dashboard from '../pages/Dashboard';
 import Login from '../pages/Login';
@@ -72,14 +70,11 @@ const SystemLogs              = lazy(() => import('../pages/admin/SystemLogs'));
 const PlatformSetting         = lazy(() => import('../pages/admin/PlatformSetting'));
 const PlatformAnalytics       = lazy(() => import('../pages/admin/PlatformAnalytics'));
 const OrgTeam                 = lazy(() => import('../pages/org/OrgTeam'));
-const MediaLibrary            = lazy(() => import('../pages/org/MediaLibrary'));
 const Usage                   = lazy(() => import('../pages/org/usage'));
 const InteractiveBooks        = lazy(() => import('../pages/interactive/InteractiveBooks'));
 const InteractiveEditor       = lazy(() => import('../pages/interactive/InteractiveEditor'));
 const InteractiveEditorEnhanced = lazy(() => import('../pages/interactive/InteractiveEditorEnhanced'));
 const InteractiveReader       = lazy(() => import('../pages/interactive/InteractiveReader'));
-const Activity                = lazy(() => import('../pages/Activity'));
-const ActivityPage            = lazy(() => import('../pages/admin/ActivityPage'));
 const PlatformConversions     = lazy(() => import('../pages/admin/PlatformConversions'));
 const PlatformConversionJobDetail = lazy(() => import('../pages/admin/PlatformConversionJobDetail'));
 const PlatformBilling         = lazy(() => import('../pages/admin/PlatformBilling'));
@@ -228,10 +223,7 @@ export default function AppRouter() {
             <Route path="accessibility"    element={lazyEl(Accessibility)} />
           </Route>
 
-          <Route element={<RequireAnyFeature featureKeys={WORKFLOW_LIBRARY_FEATURES} />}>
-            <Route path="media-library"    element={lazyEl(MediaLibrary)} />
-          </Route>
-
+          <Route path="media-library"     element={<Navigate to="/" replace />} />
           <Route path="tts-management" element={<Navigate to="/" replace />} />
           <Route path="ai-config" element={<Navigate to="/" replace />} />
 
@@ -240,14 +232,10 @@ export default function AppRouter() {
             path="usage"
             element={<RequireOrgAdmin>{lazyEl(Usage)}</RequireOrgAdmin>}
           />
-          <Route path="org/media-library" element={<Navigate to="/media-library" replace />} />
+          <Route path="org/media-library" element={<Navigate to="/" replace />} />
           <Route path="org/usage"         element={<Navigate to="/usage" replace />} />
-          <Route path="activity"          element={lazyEl(Activity)} />
-
-          <Route
-            path="admin/activity"
-            element={<RequirePlatformAdmin>{lazyEl(ActivityPage)}</RequirePlatformAdmin>}
-          />
+          <Route path="activity"       element={<Navigate to="/" replace />} />
+          <Route path="admin/activity" element={<Navigate to="/" replace />} />
 
           {/* Platform-admin gated */}
           <Route
