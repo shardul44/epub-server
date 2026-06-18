@@ -11,6 +11,7 @@
   display: flex;
   flex-direction: column;
   overflow-x: clip;
+  font-family: var(--font-sans);
 }
 
 /* ── Top Navbar (matches .pld-navbar) ────────────────────────────── */
@@ -48,11 +49,12 @@
 }
 
 .ds-topnav-title {
-  font-size: 15px;
-  font-weight: 700;
+  font-size: var(--text-page-title, clamp(1.25rem, 2.8vw, 1.625rem));
+  font-weight: var(--app-weight-bold, 700);
   color: #000000;
   margin: 0;
-  letter-spacing: -0.2px;
+  letter-spacing: var(--tracking-title, -0.4px);
+  line-height: var(--leading-tight, 1.25);
   white-space: nowrap;
 }
 
@@ -62,7 +64,7 @@
   font-weight: var(--app-weight-medium, 500);
   color: var(--app-text-muted, #6b7280);
   letter-spacing: 0;
-  line-height: 1.25;
+  line-height: var(--leading-snug, 1.35);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -131,11 +133,12 @@
 }
 
 .ds-navbar-title {
-  font-size: 20px;
-  font-weight: 700;
+  font-size: var(--text-page-title, clamp(1.25rem, 2.8vw, 1.625rem));
+  font-weight: var(--app-weight-bold, 700);
   color: #111827;
   margin: 0;
-  letter-spacing: -0.2px;
+  letter-spacing: var(--tracking-title, -0.4px);
+  line-height: var(--leading-tight, 1.25);
   white-space: nowrap;
 }
 
@@ -143,9 +146,9 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.3px;
+  font-size: var(--text-sm-plus, 12px);
+  font-weight: var(--app-weight-semibold, 600);
+  letter-spacing: 0.04em;
   color: #16a34a;
   background: #f0fdf4;
   border: 1px solid #bbf7d0;
@@ -167,9 +170,9 @@
   gap: 6px;
   padding: 0 14px;
   height: 40px;
-  font-size: var(--app-text-sm, 13px);
+  font-size: var(--app-text-sm, 14px);
   font-weight: var(--app-weight-semibold, 600);
-  font-family: var(--app-font, inherit);
+  font-family: var(--font-sans);
   border-radius: var(--app-radius-md, 12px);
   text-decoration: none;
   transition: all 0.15s ease;
@@ -186,7 +189,7 @@
 
 .ds-navbar-btn-plus {
   font-size: 15px;
-  font-weight: 500;
+  font-weight: var(--app-weight-medium, 500);
   line-height: 1;
 }
 
@@ -265,7 +268,7 @@
 
   .ds-topnav-title {
     white-space: normal;
-    font-size: 14px;
+    font-size: var(--text-hero-title, clamp(1.25rem, 2.5vw, 1.5rem));
   }
 
   .ds-topnav-subtitle {
@@ -306,13 +309,17 @@
 }
 
 .ds-page-header h1 {
-  font-size: 28px;
-  font-weight: 700;
+  font-size: var(--text-page-title, clamp(1.25rem, 2.8vw, 1.625rem));
+  font-weight: var(--app-weight-bold, 700);
   color: #111827;
   margin: 0 0 6px;
+  letter-spacing: var(--tracking-title, -0.4px);
+  line-height: var(--leading-tight, 1.25);
 }
 .ds-page-header p {
-  font-size: 14px;
+  font-size: var(--text-md, 14px);
+  font-weight: var(--app-weight-normal, 400);
+  line-height: var(--leading-normal, 1.5);
   color: #6b7280;
   margin: 0;
 }
@@ -329,8 +336,9 @@
   align-items: center;
   gap: 6px;
   padding: 9px 18px;
-  font-size: 13.5px;
-  font-weight: 600;
+  font-family: inherit;
+  font-size: var(--text-md, 14px);
+  font-weight: var(--app-weight-semibold, 600);
   border-radius: 8px;
   text-decoration: none;
   transition: all 0.18s ease;
@@ -392,9 +400,9 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.7px;
+  font-size: var(--text-xs, 9px);
+  font-weight: var(--app-weight-bold, 700);
+  letter-spacing: var(--tracking-caps-wide, 0.12em);
   text-transform: uppercase;
   color: #6366f1;
   background: rgba(99,102,241,0.07);
@@ -418,12 +426,12 @@
 }
 
 .ds-welcome-title {
-  font-size: clamp(1.125rem, 3.5vw, 1.25rem);
-  font-weight: 700;
+  font-size: var(--text-hero-title, clamp(1.25rem, 2.5vw, 1.5rem));
+  font-weight: var(--app-weight-bold, 700);
   color: #111827;
   margin: 0;
-  line-height: 1.2;
-  letter-spacing: -0.2px;
+  line-height: var(--leading-tight, 1.2);
+  letter-spacing: var(--tracking-tight, -0.03em);
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -445,12 +453,14 @@
 }
 
 .ds-welcome-desc {
-  font-size: 13px;
+  font-size: 0.8125rem;
+  font-weight: var(--app-weight-normal, 400);
+  line-height: var(--leading-normal, 1.5);
   color: #6b7280;
   margin: 0;
   line-height: 1.5;
 }
-.ds-welcome-desc strong { color: #111827; font-weight: 600; }
+.ds-welcome-desc strong { color: #111827; font-weight: var(--app-weight-bold, 700); }
 
 .ds-welcome-actions {
   display: flex;
@@ -570,23 +580,25 @@
 .tile-icon--red    { background: #fef2f2; color: #dc2626; }
 
 .ds-tile-badge {
-  font-size: 10.5px;
-  font-weight: 600;
+  font-size: var(--text-xs-plus, 10px);
+  font-weight: var(--app-weight-bold, 700);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   padding: 2px 8px;
   border-radius: 20px;
 }
 
 .ds-tile-value {
-  font-size: 30px;
-  font-weight: 700;
+  font-size: var(--text-stat-2xl, 30px);
+  font-weight: var(--app-weight-bold, 700);
   color: #111827;
   line-height: 1;
   margin-bottom: 4px;
 }
 .ds-tile-label {
-  font-size: 13px;
+  font-size: var(--text-sm-plus, 12px);
   color: #6b7280;
-  font-weight: 500;
+  font-weight: var(--app-weight-medium, 500);
 }
 
 /* ── Bottom Grid ───────────────────────────────────────────────── */
@@ -632,20 +644,24 @@
   flex-wrap: wrap;
 }
 .ds-panel-title {
-  font-size: 15px;
-  font-weight: 700;
+  font-size: 0.95rem;
+  font-weight: var(--app-weight-bold, 700);
   color: #111827;
   margin: 0 0 2px;
+  letter-spacing: var(--tracking-snug, -0.02em);
 }
 .ds-panel-sub {
-  font-size: 12.5px;
+  font-size: var(--text-sm-plus, 12px);
+  font-weight: var(--app-weight-normal, 400);
+  line-height: var(--leading-snug, 1.35);
   color: #9ca3af;
   margin: 0;
 }
 
 .ds-panel-updated {
   color: #b0b7c3;
-  font-size: 11.5px;
+  font-size: var(--text-sm, 11px);
+  font-weight: var(--app-weight-normal, 400);
 }
 
 .ds-refresh-btn {
@@ -881,16 +897,18 @@
   min-width: 0;
 }
 .ds-activity-name {
-  font-size: 13.5px;
-  font-weight: 600;
+  font-size: var(--text-base, 13px);
+  font-weight: var(--app-weight-bold, 700);
   color: #111827;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .ds-activity-meta {
-  font-size: 11.5px;
+  font-size: var(--text-sm, 11px);
+  font-weight: var(--app-weight-normal, 400);
   color: #9ca3af;
+  line-height: var(--leading-snug, 1.35);
   display: flex;
   align-items: center;
   gap: 2px;
@@ -908,14 +926,14 @@
   align-items: center;
 }
 .ds-activity-stage {
-  font-size: 11px;
+  font-size: var(--text-sm, 11px);
   color: #6b7280;
-  font-weight: 500;
+  font-weight: var(--app-weight-medium, 500);
 }
 .ds-activity-pct {
-  font-size: 11px;
+  font-size: var(--text-sm, 11px);
   color: #374151;
-  font-weight: 600;
+  font-weight: var(--app-weight-semibold, 600);
 }
 
 .ds-progress-wrap {
@@ -935,9 +953,10 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.3px;
+  font-size: var(--text-xs-plus, 10px);
+  font-weight: var(--app-weight-extrabold, 800);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   padding: 3px 9px;
   border-radius: 20px;
   white-space: nowrap;
@@ -955,11 +974,13 @@
   gap: 10px;
   padding: 36px 0;
   color: #9ca3af;
-  font-size: 13.5px;
+  font-size: var(--text-base, 13px);
+  font-weight: var(--app-weight-normal, 400);
+  line-height: var(--leading-normal, 1.5);
   text-align: center;
 }
 .ds-empty-icon { font-size: 32px; color: #d1d5db; }
-.ds-empty a { color: #6366f1; text-decoration: none; font-weight: 600; }
+.ds-empty a { color: #6366f1; text-decoration: none; font-weight: var(--app-weight-semibold, 600); }
 
 /* ── Throughput panel ──────────────────────────────────────────── */
 .ds-trend-badge {
@@ -1114,19 +1135,20 @@
   gap: 2px;
 }
 .ds-meta-label {
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.5px;
+  font-size: var(--text-xs-plus, 10px);
+  font-weight: var(--app-weight-bold, 700);
+  letter-spacing: var(--tracking-caps, 0.1em);
   text-transform: uppercase;
   color: #9ca3af;
 }
 .ds-meta-value {
-  font-size: 16px;
-  font-weight: 700;
+  font-size: var(--text-lg, 16px);
+  font-weight: var(--app-weight-bold, 700);
   color: #111827;
 }
 .ds-meta-value--sm {
-  font-size: 13px;
+  font-size: var(--text-base, 13px);
+  font-weight: var(--app-weight-semibold, 600);
 }
 
 /* ── Three-panel row ───────────────────────────────────────────── */
@@ -1196,7 +1218,7 @@
 }
 
 .ds-attn-name {
-  font-size: 14px;
+  font-size: var(--text-md, 14px);
   font-weight: 700;
   color: #111827;
   white-space: nowrap;

@@ -120,7 +120,7 @@ export default function AdminPlanRequests() {
 
   const invalidateCaches = () => {
     queryClient.invalidateQueries({ queryKey: ['admin', 'plan-requests'] });
-    queryClient.invalidateQueries({ queryKey: queryKeys.usage.license() });
+    queryClient.invalidateQueries({ queryKey: ['usage', 'license'] });
     queryClient.invalidateQueries({ queryKey: ['admin', 'organizations'] });
   };
 

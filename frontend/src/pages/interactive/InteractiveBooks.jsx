@@ -275,19 +275,19 @@ export default function InteractiveBooks() {
           icon={<BookOpen size={20} />}
           label="TOTAL BOOKS"
           value={loading ? '—' : totalBooks}
-          accent="#6366f1"
+          accent="#3d7a52"
         />
         <StatCard
           icon={<CheckCircle size={20} />}
           label="PUBLISHED"
           value={loading ? '—' : publishedBooks}
-          accent="#10b981"
+          accent="#4a9162"
         />
         <StatCard
           icon={<Zap size={20} />}
           label="INTERACTIONS"
           value={loading ? '—' : totalInteractions.toLocaleString()}
-          accent="#f59e0b"
+          accent="#7ea860"
         />
       </div>
 

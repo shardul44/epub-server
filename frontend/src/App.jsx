@@ -15,6 +15,9 @@ import { useLocation } from 'react-router-dom';
 import ErrorBoundary from './components/ErrorBoundary';
 import { AuthProvider } from './context/AuthContext';
 import AppRouter from './routes/AppRouter';
+import { exposeSessionDebug, logSessionSnapshot } from './lib/sessionDebug';
+
+exposeSessionDebug();
 
 /**
  * RouteAwareErrorBoundary — passes the current pathname as the boundary's
@@ -24,6 +27,9 @@ import AppRouter from './routes/AppRouter';
  */
 function RouteAwareErrorBoundary({ children }) {
   const location = useLocation();
+  React.useEffect(() => {
+    logSessionSnapshot(`route:${location.pathname}`);
+  }, [location.pathname]);
   return <ErrorBoundary resetKey={location.pathname}>{children}</ErrorBoundary>;
 }
 

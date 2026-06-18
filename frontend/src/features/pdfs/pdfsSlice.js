@@ -1,5 +1,6 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import { pdfService } from '../../services/pdfService';
+import { resetUserData } from '../../store/sessionActions';
 
 /* ─── Async thunk ─────────────────────────────────────────────── */
 
@@ -55,6 +56,7 @@ const pdfsSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
+      .addCase(resetUserData, () => initialState)
       .addCase(fetchPdfs.pending, (state) => {
         state.status = 'loading';
         state.error  = null;

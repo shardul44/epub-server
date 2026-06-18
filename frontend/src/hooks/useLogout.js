@@ -1,24 +1,25 @@
 /**
- * useLogout — clears React Query cache, Redux auth, and navigates to login.
+ * useLogout — clears client state and performs a hard navigation to /login.
  *
- * Use this instead of dispatching `logout()` directly so cached server data
- * does not leak across user sessions.
+ * Hard reload guarantees no SPA subtree (layouts, lazy routes, local state)
+ * survives across accounts. Soft navigate() was leaving platform_admin on
+ * /conversions with ConversionJobs still addressable via history.
  */
 import { useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { useAppDispatch } from '../store/hooks';
 import { logout } from '../features/auth/authSlice';
-import { queryClient } from '../lib/queryClient';
+import resetUserSession from '../store/resetUserSession';
+import { logSessionSnapshot } from '../lib/sessionDebug';
 
 export function useLogout() {
   const dispatch = useAppDispatch();
-  const navigate = useNavigate();
 
   return useCallback(() => {
-    queryClient.clear();
+    dispatch(resetUserSession());
     dispatch(logout());
-    navigate('/login', { replace: true });
-  }, [dispatch, navigate]);
+    logSessionSnapshot('logout');
+    window.location.replace('/login');
+  }, [dispatch]);
 }
 
 export default useLogout;

@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import {
   loginUser,
@@ -7,8 +6,12 @@ import {
   selectAuthError,
   selectAuthLoading,
   selectIsAuthenticated,
+  selectUser,
 } from '../features/auth/authSlice';
 import { showToast } from '../slices/uiSlice';
+import resetUserSession from '../store/resetUserSession';
+import { getRoleDashboardPath } from '../utils/authRedirect';
+import { logSessionSnapshot } from '../lib/sessionDebug';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import AppLogo from '../components/AppLogo';
 import './Login.css';
@@ -79,14 +82,13 @@ const IconTrustUptime = () => (
 const REMEMBER_EMAIL_KEY = 'loginRememberEmail';
 
 const Login = () => {
-  const navigate = useNavigate();
-  const location = useLocation();
   const dispatch = useAppDispatch();
   const reduceMotion = useReducedMotion();
 
   const authError = useAppSelector(selectAuthError);
   const isLoading = useAppSelector(selectAuthLoading);
   const isAuthenticated = useAppSelector(selectIsAuthenticated);
+  const user = useAppSelector(selectUser);
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -114,10 +116,11 @@ const Login = () => {
   }, []);
 
   useEffect(() => {
-    if (!isAuthenticated) return;
-    const target = location.state?.from?.pathname ?? '/';
-    navigate(target, { replace: true });
-  }, [isAuthenticated, navigate, location.state]);
+    if (!isAuthenticated || !user) return;
+    const target = getRoleDashboardPath(user);
+    logSessionSnapshot('login-redirect');
+    window.location.replace(target);
+  }, [isAuthenticated, user]);
 
   const showInlineToast = (message) => {
     setToast({ open: true, message });
@@ -136,6 +139,7 @@ const Login = () => {
       return;
     }
 
+    dispatch(resetUserSession());
     const result = await dispatch(loginUser({ email, password }));
 
     if (loginUser.fulfilled.match(result)) {
@@ -146,6 +150,9 @@ const Login = () => {
         /* ignore */
       }
       dispatch(showToast({ type: 'success', message: 'Welcome back!' }));
+      const target = getRoleDashboardPath(result.payload);
+      logSessionSnapshot('login-success');
+      window.location.replace(target);
       return;
     }
 

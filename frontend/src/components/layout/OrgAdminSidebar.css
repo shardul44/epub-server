@@ -20,8 +20,4 @@
   /* No-op: visual styles applied via .sidebar-link--expandable. */
 }
 
-/* Ensure the org-admin sidebar background matches the admin shell (white)
-   even if older rules from elsewhere try to apply the Linear-style gray. */
-.layout--org-admin aside.sidebar {
-  background: #ffffff;
-}
+/* Org shell uses the shared sage-green sidebar from Layout.css + AdminSidebar.css */

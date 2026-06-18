@@ -9,6 +9,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { queryKeys } from '../../lib/queryKeys';
 import { pdfService } from '../../services/pdfService';
 import { useListScope } from '../../context/ListScopeContext';
+import { useAuth } from '../../context/AuthContext';
 import { listScopeQueryParams } from '../../utils/listScope';
 import {
   removePdfFromListCaches,
@@ -22,9 +23,11 @@ import {
 export function usePdfsQuery({ scope: scopeOverride, enabled = true } = {}) {
   const queryClient = useQueryClient();
   const contextScope = useListScope();
+  const { user } = useAuth();
   const scope = scopeOverride ?? contextScope;
-  const pdfListKey = queryKeys.pdfs.list(scope);
-  const convListKey = queryKeys.conversions.list(scope);
+  const userId = user?.id ?? null;
+  const pdfListKey = queryKeys.pdfs.list(scope, userId);
+  const convListKey = queryKeys.conversions.list(scope, userId);
 
   const query = useQuery({
     queryKey: pdfListKey,
@@ -32,11 +35,10 @@ export function usePdfsQuery({ scope: scopeOverride, enabled = true } = {}) {
       const data = await pdfService.getAllPdfs(listScopeQueryParams(scope));
       return Array.isArray(data) ? data : [];
     },
-    enabled,
+    enabled: enabled && userId != null,
     staleTime: 0,
     refetchOnMount: 'always',
     refetchOnWindowFocus: true,
-    placeholderData: (previousData) => previousData,
   });
 
   const addPdf = (newPdf) => {

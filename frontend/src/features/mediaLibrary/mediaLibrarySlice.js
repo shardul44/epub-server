@@ -13,6 +13,7 @@
  */
 
 import { createSlice } from '@reduxjs/toolkit';
+import { resetUserData } from '../../store/sessionActions';
 
 const initialState = {
   viewMode:   'grid',
@@ -36,6 +37,9 @@ const mediaLibrarySlice = createSlice({
     setUploadError(state, action){ state.uploadError = action.payload; },
     clearUploadError(state)      { state.uploadError = ''; },
     resetMediaLibraryUI()        { return initialState; },
+  },
+  extraReducers: (builder) => {
+    builder.addCase(resetUserData, () => initialState);
   },
 });
 

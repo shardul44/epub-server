@@ -16,15 +16,15 @@
 /* ── Book card (gradient area) — compact ~230×307 (3:4) ─────── */
 .pdc-book {
   position: relative;
-  border-radius: 10px;
+  border-radius: var(--radius-md, 12px);
   overflow: hidden;
   aspect-ratio: 3 / 4;
   width: 100%;
   display: flex;
   flex-direction: column;
   cursor: pointer;
-  border: 1px solid rgba(0, 0, 0, 0.08);
-  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.1);
+  border: 1px solid #dfe7da;
+  box-shadow: var(--shadow-card, 0 4px 16px rgba(15, 23, 42, 0.08));
   transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
               box-shadow 0.22s ease;
   outline: none;
@@ -35,7 +35,7 @@
 
 /* Thumbnail mode — real page image fills the card */
 .pdc-book--thumb {
-  border: 1px solid #e9ecf3 !important;
+  border: 1px solid #dfe7da !important;
   background-color: #f3f4f6; /* shown while image paints */
 }
 
@@ -140,11 +140,11 @@
 
 .pdc-card:hover .pdc-book {
   transform: translateY(-4px);
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.16);
+  box-shadow: var(--shadow-elevated, 0 10px 30px rgba(15, 23, 42, 0.1));
 }
 
 .pdc-book:focus-visible {
-  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.5);
+  box-shadow: 0 0 0 3px rgba(61, 122, 82, 0.45);
 }
 
 /* ── Book spine decorations ─────────────────────────────────── */
@@ -208,13 +208,13 @@
 }
 
 .pdc-badge-reflow {
-  background: rgba(0, 0, 0, 0.32);
+  background: rgba(61, 122, 82, 0.82);
   color: #fff;
   backdrop-filter: blur(4px);
 }
 
 .pdc-badge-fxl {
-  background: rgba(109, 40, 217, 0.75);
+  background: rgba(45, 95, 63, 0.8);
   color: #fff;
   backdrop-filter: blur(4px);
 }
@@ -281,7 +281,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 8px 10px;
-  background: rgba(207, 218, 241, 0.72);
+  background: rgba(224, 239, 229, 0.74);
   backdrop-filter: blur(6px);
   z-index: 3;
   flex-shrink: 0;
@@ -330,7 +330,7 @@
   justify-content: center;
   gap: 4px;
   padding: 6px 8px;
-  background: #2563eb;
+  background: var(--brand-primary-gradient, linear-gradient(135deg, #4a9162 0%, #3d7a52 50%, #2d5f3f 100%));
   color: #fff;
   border: none;
   border-radius: 7px;
@@ -348,15 +348,15 @@
   flex-shrink: 0;
 }
 .pdc-overlay-primary:hover {
-  background: #1d4ed8;
+  background: linear-gradient(135deg, #4a9162 0%, var(--brand-primary-hover, #2d5f3f) 100%);
   transform: translateY(-1px);
 }
 .pdc-overlay-primary:active { transform: translateY(0); }
 
 .pdc-overlay-hifi {
-  background: #d97706;
+  background: linear-gradient(135deg, #5c9f71 0%, #4a9162 55%, #39744e 100%);
 }
-.pdc-overlay-hifi:hover { background: #b45309; }
+.pdc-overlay-hifi:hover { background: linear-gradient(135deg, #4a9162 0%, #2d5f3f 100%); }
 
 /* Icon-only buttons (eye, three-dot) */
 .pdc-overlay-icon-btn {
@@ -444,6 +444,11 @@
 .pdc-dropdown-item--danger { color: #dc2626; }
 .pdc-dropdown-item--danger:hover { background: #fef2f2; }
 
+.pdc-dropdown-item:focus-visible {
+  outline: 2px solid var(--brand-primary, #3d7a52);
+  outline-offset: -2px;
+}
+
 .pdc-dropdown-divider {
   height: 1px;
   background: #f3f4f6;
@@ -499,8 +504,8 @@
   text-transform: uppercase;
 }
 .pld-badge-pdf    { background: rgba(255,255,255,0.25); color: #fff; backdrop-filter: blur(4px); }
-.pld-badge-reflow { background: rgba(255,255,255,0.9);  color: #059669; }
-.pld-badge-fxl    { background: rgba(255,255,255,0.9);  color: #7c3aed; }
+.pld-badge-reflow { background: rgba(255,255,255,0.92); color: var(--brand-primary, #3d7a52); }
+.pld-badge-fxl    { background: rgba(255,255,255,0.92); color: #2d5f3f; }
 
 /* ── Shared action button classes used by PdfRow in PdfList ─── */
 .pld-action-btn {
@@ -520,10 +525,12 @@
 .pld-action-btn:hover { background: #e5e7eb; transform: translateY(-1px); }
 
 .pld-action-convert { background: #ecfdf5; color: #059669; flex: 1; }
-.pld-action-convert:hover { background: #d1fae5; }
+.pld-action-convert { background: var(--brand-primary-light, #e8f5ec); color: var(--brand-primary-hover, #2d5f3f); flex: 1; }
+.pld-action-convert:hover { background: #d8ebde; }
 
 .pld-action-hifi { background: #fef3c7; color: #d97706; flex: 1; }
-.pld-action-hifi:hover { background: #fde68a; }
+.pld-action-hifi { background: #eef6f0; color: #2d5f3f; flex: 1; }
+.pld-action-hifi:hover { background: #d8ebde; }
 
 .pld-action-delete { background: #fef2f2; color: #dc2626; padding: 6px 10px; }
 .pld-action-delete:hover { background: #fee2e2; }

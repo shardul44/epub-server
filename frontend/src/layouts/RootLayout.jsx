@@ -14,9 +14,11 @@
  * No Suspense here: each lazy route wraps its own element in AppRouter so the
  * org/platform shell (sidebar + Outlet) stays mounted during chunk loads.
  */
+import { useEffect } from 'react';
 import { useAppSelector } from '../store/hooks';
 import { selectUser } from '../features/auth/authSlice';
 import { ListScopeProvider } from '../context/ListScopeContext';
+import { logMount, logUnmount } from '../lib/sessionDebug';
 import OrgAdminLayout from './OrgAdminLayout';
 import PlatformAdminLayout from './PlatformAdminLayout';
 import DefaultLayout from './DefaultLayout';
@@ -25,13 +27,18 @@ export default function RootLayout() {
   const user = useAppSelector(selectUser);
   const role = user?.role;
 
+  useEffect(() => {
+    logMount('RootLayout', { role, userId: user?.id });
+    return () => logUnmount('RootLayout');
+  }, [role, user?.id]);
+
   let Layout = DefaultLayout;
   if (role === 'org_admin')      Layout = OrgAdminLayout;
   if (role === 'platform_admin') Layout = PlatformAdminLayout;
 
   return (
     <ListScopeProvider user={user}>
-      <Layout />
+      <Layout key={user?.id ?? 'guest'} />
     </ListScopeProvider>
   );
 }

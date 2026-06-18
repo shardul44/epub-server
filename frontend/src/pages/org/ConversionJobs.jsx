@@ -13,6 +13,8 @@ import {
   Mic2,
 } from 'lucide-react';
 import { useListScope } from '../../context/ListScopeContext';
+import { useAuth } from '../../context/AuthContext';
+import { logMount, logUnmount } from '../../lib/sessionDebug';
 import { useConversionsQuery } from '../../hooks/queries/useConversionsQuery';
 import { useConversionActions, resolveJobType, isFixedLayout } from '../../hooks/useConversionActions';
 import useAppDispatch from '../../hooks/useAppDispatch';
@@ -178,7 +180,7 @@ const JobRow = memo(({ job, onDelete, onStop, onRetry, onOpenEditor }) => {
           <div className="cj-progress-track">
             <div className="cj-progress-fill" style={{
               width: `${pct}%`,
-              background: job.status === 'COMPLETED' ? '#22c55e' : '#2563eb',
+              background: job.status === 'COMPLETED' ? '#22c55e' : 'var(--brand-primary, #3d7a52)',
             }} />
           </div>
           <span className="cj-row-pct">{pct}%</span>
@@ -232,6 +234,12 @@ const ConversionJobs = () => {
   const location = useLocation();
   const dispatch = useAppDispatch();
   const listScope = useListScope();
+  const { user } = useAuth();
+
+  useEffect(() => {
+    logMount('ConversionJobs', { userId: user?.id, role: user?.role, pathname: location.pathname });
+    return () => logUnmount('ConversionJobs');
+  }, [user?.id, user?.role, location.pathname]);
 
   // ── Redux UI state ────────────────────────────────────────────
   const focusedJobId   = useAppSelector(selectFocusedJobId);

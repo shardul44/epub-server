@@ -1,4 +1,5 @@
 import { queryKeys } from './queryKeys';
+import { getActiveQueryUserId } from './queryUser';
 
 /**
  * Normalize job id fields for cache keys.
@@ -15,11 +16,11 @@ function jobKey(job) {
  * @param {'own'|'org'} scope
  * @param {object} job
  */
-export function upsertConversionJobInCache(queryClient, scope, job) {
+export function upsertConversionJobInCache(queryClient, scope, job, userId = getActiveQueryUserId()) {
   const key = jobKey(job);
   if (!key) return;
 
-  const listKey = queryKeys.conversions.list(scope);
+  const listKey = queryKeys.conversions.list(scope, userId);
   queryClient.setQueryData(listKey, (prev) => {
     const list = Array.isArray(prev) ? prev : [];
     const rest = list.filter((j) => jobKey(j) !== key);

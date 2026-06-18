@@ -10,6 +10,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { queryKeys } from '../../lib/queryKeys';
 import api from '../../services/api';
 import { useListScope } from '../../context/ListScopeContext';
+import { useAuth } from '../../context/AuthContext';
 import { listScopeQueryParams } from '../../utils/listScope';
 import { isEpubSourceJob } from '../../utils/conversionJobKey';
 
@@ -87,19 +88,20 @@ export function useConversionsQuery({
 } = {}) {
   const queryClient = useQueryClient();
   const contextScope = useListScope();
+  const { user } = useAuth();
   const scope = scopeOverride ?? contextScope;
-  const listKey = queryKeys.conversions.list(scope);
+  const userId = user?.id ?? null;
+  const listKey = queryKeys.conversions.list(scope, userId);
 
   const query = useQuery({
     queryKey: listKey,
     queryFn: () => fetchAllJobs(scope),
-    enabled,
+    enabled: enabled && userId != null,
     staleTime: 0,
     gcTime: 10 * 60 * 1000,
     refetchOnWindowFocus: true,
     refetchOnReconnect: true,
     refetchOnMount: 'always',
-    placeholderData: (previousData) => previousData,
     refetchInterval: (q) => {
       const jobs = q.state.data;
       return hasActiveJobs(jobs) ? 3000 : false;

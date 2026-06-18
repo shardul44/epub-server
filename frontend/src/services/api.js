@@ -1,5 +1,11 @@
 import axios from 'axios';
-import { queryClient } from '../lib/queryClient';
+import { clearQueryCache } from '../lib/clearQueryCache';
+
+function sessionDebugEnabled() {
+  return import.meta.env.DEV
+    && typeof localStorage !== 'undefined'
+    && localStorage.getItem('sessionDebug') === '1';
+}
 
 // Single source of truth for API origin (axios + <img>/<iframe>/pdf.js direct fetches).
 // Prod nginx serves the API under /api; local backend listens without that prefix.
@@ -60,6 +66,14 @@ api.interceptors.request.use(
       config.headers.Authorization = `Bearer ${token}`;
     }
 
+    if (sessionDebugEnabled() && (config.url || '').includes('/conversions')) {
+      console.log('[sessionDebug] API request', {
+        url: config.url,
+        hasToken: !!token,
+        authPrefix: token ? `${token.slice(0, 12)}…` : null,
+      });
+    }
+
     // Prevent browser HTTP cache from serving stale list data after upload/delete.
     if ((config.method || 'get').toLowerCase() === 'get') {
       config.headers['Cache-Control'] = 'no-cache';
@@ -86,7 +100,7 @@ api.interceptors.response.use(
 
     if (status === 401) {
       localStorage.removeItem('token');
-      queryClient.clear();
+      clearQueryCache();
       const path = window.location?.pathname || '';
       // Avoid forcing a full page reload if user is already on the auth screen.
       if (path !== '/login' && path !== '/register') {

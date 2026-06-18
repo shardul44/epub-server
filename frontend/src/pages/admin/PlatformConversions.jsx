@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   RefreshCw,
@@ -19,6 +19,8 @@ import { queryKeys } from '../../lib/queryKeys';
 import ThumbnailImage from '../../components/ThumbnailImage';
 import ConversionJobSummaryModal from '../../components/admin/ConversionJobSummaryModal';
 import { jobIdOf } from '../../hooks/useMergedConversionJob';
+import { useAuth } from '../../context/AuthContext';
+import { logMount, logUnmount } from '../../lib/sessionDebug';
 import './PlatformConversions.css';
 
 const MAX_RETRIES = 3;
@@ -246,6 +248,13 @@ function JobCardView({ job, onDownload, onRetry, onStop, onDetails, busyId, down
 
 export default function PlatformConversions() {
   const queryClient = useQueryClient();
+  const { user } = useAuth();
+
+  useEffect(() => {
+    logMount('PlatformConversions', { userId: user?.id, role: user?.role });
+    return () => logUnmount('PlatformConversions');
+  }, [user?.id, user?.role]);
+
   const { allJobs, isLoading, error: fetchError } = useConversionsQuery({ enabled: true });
   const [orgFilter, setOrgFilter] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
@@ -319,7 +328,7 @@ export default function PlatformConversions() {
   }, []);
 
   const invalidateJobs = useCallback(async () => {
-    await queryClient.invalidateQueries({ queryKey: queryKeys.conversions.list() });
+    await queryClient.invalidateQueries({ queryKey: queryKeys.conversions.all() });
   }, [queryClient]);
 
   const retryMutation = useMutation({

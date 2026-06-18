@@ -486,13 +486,21 @@
 .kitaboo-canvas-container {
   flex: 1;
   overflow: auto;
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
-  padding: 24px;
   background: var(--kz-bg);
   min-height: 0;
   min-width: 0;
+  /* Center the page when it fits; inline-block inner grows for horizontal scroll when zoomed */
+  text-align: center;
+  line-height: 0;
+}
+
+.kitaboo-canvas-scroll-inner {
+  display: inline-block;
+  text-align: left;
+  line-height: normal;
+  vertical-align: top;
+  padding: 24px;
+  box-sizing: border-box;
 }
 
 /* Fabric.js auto-wraps the canvas in .canvas-container — style it as a card */

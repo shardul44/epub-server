@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
-  LayoutGrid,
+  House,
   Upload,
   RefreshCw,
   ArrowLeftRight,
   Film,
   FolderOpen,
-  Accessibility,
+  PersonStanding,
   ClipboardCheck,
   BookOpen,
   Activity,
@@ -22,6 +22,7 @@ import { hasAnyFeature, hasFeature, WORKFLOW_LIBRARY_FEATURES } from '../../util
 import { useSidebarBadges } from '../../hooks/useSidebarBadges';
 import { useAppBootstrap } from '../../hooks/queries/useAppBootstrap';
 import AppLogo from '../AppLogo';
+import { TENANT_DASHBOARD } from '../../utils/authRedirect';
 
 import './Layout.css';
 import './UserAppSidebar.css';
@@ -140,7 +141,7 @@ export default function UserAppSidebar({ onCollapse }) {
 
   const active = useMemo(
     () => ({
-      home: path === '/' || path === '',
+      home: path === TENANT_DASHBOARD || path === '/' || path === '',
       pdfsUpload: path.startsWith('/pdfs/upload'),
       epubSync: path.startsWith('/epub-sync-import'),
       conversions:
@@ -217,7 +218,7 @@ export default function UserAppSidebar({ onCollapse }) {
             <AppLogo size={40} />
           </div>
           <div className="user-sidebar-brand-text">
-            <span className="user-sidebar-brand-title">PDF to EPUB</span>
+            <span className="user-sidebar-brand-title">TUNR</span>
             <span className="user-sidebar-brand-subtitle user-sidebar-brand-tag">
               Conversion Studio
             </span>
@@ -226,8 +227,7 @@ export default function UserAppSidebar({ onCollapse }) {
 
         <nav className="sidebar-nav">
           <span className="user-sidebar-section-label">Workflow</span>
-
-          <NavRow to="/" icon={LayoutGrid} label="Dashboard" isActive={active.home} />
+          <NavRow to={TENANT_DASHBOARD} icon={House} label="Dashboard" isActive={active.home} />
 
           {(showConversion || showKitaboo) && (
             <NavRow
@@ -303,7 +303,7 @@ export default function UserAppSidebar({ onCollapse }) {
           {showAccessibility && (
             <NavRow
               to="/accessibility"
-              icon={Accessibility}
+              icon={PersonStanding}
               label="Accessibility"
               isActive={active.accessibility}
             />

@@ -36,6 +36,7 @@ import { useAuth } from '../../context/AuthContext';
 import useLogout from '../../hooks/useLogout';
 import { hasAnyFeature, hasFeature } from '../../utils/features';
 import AppLogo from '../AppLogo';
+import { TENANT_DASHBOARD } from '../../utils/authRedirect';
 
 import './Layout.css';
 import '../AdminSidebar.css';
@@ -182,7 +183,7 @@ const OrgAdminSidebar = ({ onCollapse, pdfCount = 0, conversionCount = 0 }) => {
 
   const active = useMemo(
     () => ({
-      home:           path === '/' || path === '',
+      home:           path === TENANT_DASHBOARD || path === '/' || path === '',
       pdfsUpload:     path.startsWith('/pdfs/upload'),
       epubSync:       path.startsWith('/epub-sync-import'),
       conversions:
@@ -254,7 +255,7 @@ const OrgAdminSidebar = ({ onCollapse, pdfCount = 0, conversionCount = 0 }) => {
           <span className="admin-sidebar-section-label">Workflow</span>
 
           <NavRow
-            to="/"
+            to={TENANT_DASHBOARD}
             icon={LayoutGrid}
             label="Dashboard"
             isActive={active.home}

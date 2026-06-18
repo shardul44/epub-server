@@ -15,6 +15,7 @@
  */
 
 import { createSlice } from '@reduxjs/toolkit';
+import { resetUserData } from '../../store/sessionActions';
 
 const initialState = {
   /** ID of the uploaded PDF document */
@@ -72,6 +73,9 @@ const conversionWorkflowSlice = createSlice({
     resetWorkflow() {
       return initialState;
     },
+  },
+  extraReducers: (builder) => {
+    builder.addCase(resetUserData, () => initialState);
   },
 });
 

@@ -7,6 +7,7 @@
  *   - error         — last download error
  */
 import { createSlice } from '@reduxjs/toolkit';
+import { resetUserData } from '../../store/sessionActions';
 
 const initialState = {
   selectedJobId: null,
@@ -21,6 +22,9 @@ const downloadEpubSlice = createSlice({
     setError(state, action)         { state.error         = action.payload; },
     clearError(state)               { state.error         = ''; },
     resetDownloadEpubUI()           { return initialState; },
+  },
+  extraReducers: (builder) => {
+    builder.addCase(resetUserData, () => initialState);
   },
 });
 

@@ -37,11 +37,14 @@ import {
   RequirePlatformAdmin,
   RequireOrgAdmin,
   RequirePlanFeature,
+  RequireTenantUser,
 } from './guards';
 import { WORKFLOW_LIBRARY_FEATURES } from '../utils/features';
 
 /* ─── Eagerly-loaded "shell" pages ────────────────────────────── */
 import Dashboard from '../pages/Dashboard';
+import HomeRedirect from './HomeRedirect';
+import TenantDashboard from './TenantDashboard';
 import Login from '../pages/Login';
 import Register from '../pages/Register';
 
@@ -115,17 +118,26 @@ export default function AppRouter() {
 
       {/* ── Authenticated full-screen routes (no workflow sidebar shell) ─ */}
       <Route element={<RequireAuth />}>
-        <Route element={<StudioLayout />}>
-          <Route path="/classic-fxl/:jobId"              element={lazyEl(ClassicFxlStudio)} />
-          <Route path="/media-overlay-sync/:jobId/:pageNumber" element={lazyEl(MediaOverlaySyncEditor)} />
+        <Route element={<RequireTenantUser />}>
+          <Route element={<StudioLayout />}>
+            <Route path="/classic-fxl/:jobId"              element={lazyEl(ClassicFxlStudio)} />
+            <Route path="/media-overlay-sync/:jobId/:pageNumber" element={lazyEl(MediaOverlaySyncEditor)} />
+          </Route>
         </Route>
       </Route>
 
       {/* ── Authenticated standard routes (sidebar shell) ──────── */}
       <Route element={<RequireAuth />}>
         <Route path="/" element={<RootLayout />}>
-          <Route index element={<Dashboard />} />
+          <Route index element={<HomeRedirect />} />
+          <Route path="dashboard" element={<TenantDashboard />} />
+          <Route
+            path="admin/dashboard"
+            element={<RequirePlatformAdmin><Dashboard /></RequirePlatformAdmin>}
+          />
 
+          {/* Tenant org/member workflow — platform_admin is redirected to /admin/* */}
+          <Route element={<RequireTenantUser />}>
           {/* PDF conversion workflow */}
           <Route element={<RequireFeature featureKey="conversion.basic" />}>
             <Route path="pdfs/upload"         element={lazyEl(PdfUpload)} />
@@ -225,6 +237,7 @@ export default function AppRouter() {
           <Route path="org/media-library" element={<Navigate to="/media-library" replace />} />
           <Route path="org/usage"         element={<Navigate to="/usage" replace />} />
           <Route path="activity"          element={lazyEl(Activity)} />
+          </Route>
 
           <Route
             path="admin/activity"

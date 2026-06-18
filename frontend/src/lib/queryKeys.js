@@ -1,28 +1,30 @@
 /**
  * queryKeys.js — single source of truth for all React Query cache keys.
  *
- * RULE: conversion/job data uses queryKeys.conversions.list(scope) so member (`own`)
- * and org_admin (`org`) caches never mix. Pass scope from useListScope() or
- * getListScopeForUser(user).
+ * RULE: user-specific list keys include scope AND userId so org_admin and
+ * platform_admin (both scope `org`) never share cache entries across accounts.
+ * Pass userId from auth state or getActiveQueryUserId() in cache sync helpers.
  */
+
+/** @param {string|number|null|undefined} userId */
+export function queryUserPart(userId) {
+  return userId != null ? String(userId) : 'anon';
+}
 
 export const queryKeys = {
   // ── App Bootstrap (bundled: media + license + activities + users + health) ──
-  appBootstrap: (userId) => ['app-bootstrap', userId ?? 'anon'],
+  appBootstrap: (userId) => ['app-bootstrap', queryUserPart(userId)],
   appBootstrapPrefix: () => ['app-bootstrap'],
 
   // ── Conversions (jobs) ─────────────────────────────────────────
-  // All consumers MUST use conversions.list() as their queryKey.
-  // Status filtering is done client-side — never via separate keys.
   conversions: {
-    /** Job list cache — `all()` invalidates every scope. */
+    /** Job list cache — `all()` invalidates every scope/user variant. */
     all:    () => ['conversions'],
-    list:   (scope = 'org') => ['conversions', scope],
-    detail: (jobId) => ['conversions', 'detail', jobId],
-    status: (jobId) => ['conversion', jobId], // for useConversionStatus polling
+    list:   (scope = 'org', userId) => ['conversions', scope, queryUserPart(userId)],
+    detail: (jobId, userId) => ['conversions', 'detail', jobId, queryUserPart(userId)],
+    status: (jobId) => ['conversion', jobId],
   },
 
-  /** Alias for invalidations tied to GET /kitaboo/jobs (merged into conversions cache today). */
   kitabooJobs: {
     all: () => ['kitaboo-jobs'],
   },
@@ -30,48 +32,47 @@ export const queryKeys = {
   // ── PDFs ───────────────────────────────────────────────────────
   pdfs: {
     all:     () => ['pdfs'],
-    list:    (scope = 'org') => ['pdfs', 'list', scope],
-    grouped: (scope = 'org') => ['pdfs', 'grouped', scope],
-    detail:  (id) => ['pdfs', 'detail', id],
+    list:    (scope = 'org', userId) => ['pdfs', 'list', scope, queryUserPart(userId)],
+    grouped: (scope = 'org', userId) => ['pdfs', 'grouped', scope, queryUserPart(userId)],
+    detail:  (id, userId) => ['pdfs', 'detail', id, queryUserPart(userId)],
   },
 
   // ── Dashboard (derived from conversions — no separate fetch) ───
   dashboard: {
-    /** `full` = GET /users + /health (org_admin); `health` = /health only (members). */
-    org:  (mode = 'full') => ['dashboard', 'org', mode],
+    org:  (mode = 'full', userId) => ['dashboard', 'org', mode, queryUserPart(userId)],
     orgPrefix: () => ['dashboard', 'org'],
-    user: () => ['dashboard', 'user'],
+    user: (userId) => ['dashboard', 'user', queryUserPart(userId)],
   },
 
   // ── Org Team (members + activities) ───────────────────────────
   orgTeam: {
     all:        () => ['org-team'],
-    members:    () => ['org-team', 'members'],
-    activities: () => ['org-team', 'activities'],
+    members:    (userId) => ['org-team', 'members', queryUserPart(userId)],
+    activities: (userId) => ['org-team', 'activities', queryUserPart(userId)],
   },
 
   // ── Usage / License ───────────────────────────────────────────
   usage: {
-    license: () => ['usage', 'license'],
+    license: (userId) => ['usage', 'license', queryUserPart(userId)],
     plans:   () => ['usage', 'plans'],
   },
 
   // ── Media Assets ──────────────────────────────────────────────
   media: {
     all:  () => ['media'],
-    list: (scope = 'org') => ['media', 'list', scope],
+    list: (scope = 'org', userId) => ['media', 'list', scope, queryUserPart(userId)],
   },
 
   // ── Activity feed ─────────────────────────────────────────────
   activities: {
     all:  () => ['activities'],
-    list: (scope = 'org') => ['activities', 'list', scope],
+    list: (scope = 'org', userId) => ['activities', 'list', scope, queryUserPart(userId)],
   },
 
   // ── Interactive books ───────────────────────────────────────────
   interactive: {
     all:  () => ['interactive'],
-    list: (scope = 'org') => ['interactive', 'list', scope],
+    list: (scope = 'org', userId) => ['interactive', 'list', scope, queryUserPart(userId)],
   },
 
   // ── Platform admin directory ───────────────────────────────────

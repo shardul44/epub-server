@@ -30,6 +30,7 @@ import useLogout from '../hooks/useLogout';
 import { useAppBootstrap } from '../hooks/queries/useAppBootstrap';
 import { adminService } from '../services/adminService';
 import AppLogo from './AppLogo';
+import { PLATFORM_ADMIN_DASHBOARD } from '../utils/authRedirect';
 
 import './layout/Layout.css';
 import './AdminSidebar.css';
@@ -85,7 +86,7 @@ const AdminSidebar = ({ onCollapse }) => {
 
   const active = useMemo(
     () => ({
-      home: path === '/' || path === '',
+      home: path === PLATFORM_ADMIN_DASHBOARD || path === '/' || path === '',
       activity: path.startsWith('/admin/activity') || path.startsWith('/activity'),
       analytics: path.startsWith('/admin/analytics'),
       orgs: path.startsWith('/admin/organizations'),
@@ -133,7 +134,7 @@ const AdminSidebar = ({ onCollapse }) => {
         </div>
         <nav className="sidebar-nav">
           <span className="admin-sidebar-section-label">Overview</span>
-          <NavRow to="/" icon={Home} label="Dashboard" isActive={active.home} />
+          <NavRow to={PLATFORM_ADMIN_DASHBOARD} icon={Home} label="Dashboard" isActive={active.home} />
           
           <NavRow
             to="/admin/analytics"

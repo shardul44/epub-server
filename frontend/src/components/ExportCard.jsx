@@ -25,16 +25,16 @@ const STATUS_CONFIG = {
 
 /* ─── Gradient palettes ───────────────────────────────────────── */
 const GRADIENTS = [
-  'linear-gradient(160deg, #c8e6f5 0%, #b2e0d8 50%, #c5dff0 100%)',
-  'linear-gradient(160deg, #a8ddd4 0%, #b8e8d8 50%, #a0d8cc 100%)',
-  'linear-gradient(160deg, #b8d4f0 0%, #c8d8f8 50%, #b0cce8 100%)',
-  'linear-gradient(160deg, #f8d8b0 0%, #f5c890 50%, #f8d0a0 100%)',
-  'linear-gradient(160deg, #d0c8f0 0%, #c8b8e8 50%, #d8c8f5 100%)',
-  'linear-gradient(160deg, #f5c0c0 0%, #f0b0b0 50%, #f8c8c8 100%)',
-  'linear-gradient(160deg, #f8c8d0 0%, #f5b8c8 50%, #f8c0cc 100%)',
-  'linear-gradient(160deg, #b8e8b8 0%, #a8dca8 50%, #c0ecc0 100%)',
-  'linear-gradient(160deg, #b0d8f8 0%, #a0c8f0 50%, #b8d8f8 100%)',
-  'linear-gradient(160deg, #f8e8a0 0%, #f5d880 50%, #f8e8b0 100%)',
+  'linear-gradient(160deg, #d5e8db 0%, #b8dcc4 50%, #a8d4b4 100%)',
+  'linear-gradient(160deg, #c8e6d0 0%, #b0d8bc 50%, #9ecfae 100%)',
+  'linear-gradient(160deg, #dce8d8 0%, #c5dcc0 50%, #b8d4b0 100%)',
+  'linear-gradient(160deg, #e8e4c8 0%, #d8d4b0 50%, #e0dcb8 100%)',
+  'linear-gradient(160deg, #d0e0d4 0%, #b8d0c0 50%, #c8e0d0 100%)',
+  'linear-gradient(160deg, #e8d8d0 0%, #dcc8c0 50%, #f0e0d8 100%)',
+  'linear-gradient(160deg, #e0d8e8 0%, #d0c8d8 50%, #e8dce8 100%)',
+  'linear-gradient(160deg, #b8e0b8 0%, #a0d4a8 50%, #c0ecc0 100%)',
+  'linear-gradient(160deg, #c8e0e8 0%, #b0d4e0 50%, #d0e8f0 100%)',
+  'linear-gradient(160deg, #e8e0a8 0%, #e0d890 50%, #f0e8b0 100%)',
 ];
 
 const pickGradient = (id) => GRADIENTS[(id ?? 0) % GRADIENTS.length];

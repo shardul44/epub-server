@@ -9,6 +9,7 @@
  * Server data stays in React Query.
  */
 import { createSlice, nanoid } from '@reduxjs/toolkit';
+import { resetUserData } from '../store/sessionActions';
 
 const initialState = {
   sidebarCollapsed: false,
@@ -45,6 +46,9 @@ const uiSlice = createSlice({
     resetUi() {
       return initialState;
     },
+  },
+  extraReducers: (builder) => {
+    builder.addCase(resetUserData, () => initialState);
   },
 });
 

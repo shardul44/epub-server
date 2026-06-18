@@ -3,10 +3,11 @@
  */
 
 import { queryKeys } from './queryKeys';
+import { getActiveQueryUserId } from './queryUser';
 
 /** @param {import('@tanstack/react-query').QueryClient} queryClient */
-export function mediaListCacheKey(scope) {
-  return queryKeys.media.list(scope);
+export function mediaListCacheKey(scope, userId = getActiveQueryUserId()) {
+  return queryKeys.media.list(scope, userId);
 }
 
 /** @param {import('@tanstack/react-query').QueryClient} queryClient */

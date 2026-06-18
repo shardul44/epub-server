@@ -1,18 +1,18 @@
 /* Interactive Editor — studio layout */
 
 .iee-shell {
-  --iee-bg: #f1f5f9;
-  --iee-surface: #ffffff;
-  --iee-surface-2: #f8fafc;
-  --iee-border: #e2e8f0;
+  --iee-bg: var(--surface-page, #f7f7f2);
+  --iee-surface: var(--surface-card, #ffffff);
+  --iee-surface-2: var(--surface-warm, #fafaf7);
+  --iee-border: #e8ebe4;
   --iee-text: #0f172a;
   --iee-muted: #64748b;
-  --iee-accent: #4f46e5;
-  --iee-accent-soft: #eef2ff;
+  --iee-accent: var(--brand-primary, #3d7a52);
+  --iee-accent-soft: var(--brand-primary-light, #e8f5ec);
   --iee-success: #059669;
   --iee-danger: #dc2626;
-  --iee-radius: 14px;
-  --iee-shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 8px 24px rgba(15, 23, 42, 0.06);
+  --iee-radius: var(--radius-lg, 16px);
+  --iee-shadow: var(--shadow-card, 0 4px 16px rgba(15, 23, 42, 0.08));
 
   width: 100%;
   min-width: 0;
@@ -23,8 +23,8 @@
   overflow: hidden;
   box-sizing: border-box;
   background:
-    radial-gradient(ellipse 80% 50% at 50% -20%, rgba(99, 102, 241, 0.12), transparent),
-    linear-gradient(180deg, #f8fafc 0%, var(--iee-bg) 100%);
+    radial-gradient(ellipse 80% 50% at 50% -20%, rgba(61, 122, 82, 0.12), transparent),
+    linear-gradient(180deg, var(--surface-warm, #fafaf7) 0%, var(--iee-bg) 100%);
   color: var(--iee-text);
 }
 
@@ -34,7 +34,7 @@
   box-sizing: border-box;
   padding: 20px 24px 40px;
   display: block;
-  background: #f7f7f2;
+  background: var(--surface-page, #f7f7f2);
   overflow-y: auto;
 }
 
@@ -85,7 +85,7 @@
 }
 
 .iee-back:hover {
-  color: #3730a3;
+  color: var(--brand-primary-hover, #2d5f3f);
 }
 
 .iee-title-row {
@@ -98,13 +98,13 @@
   width: 48px;
   height: 48px;
   border-radius: 14px;
-  background: linear-gradient(145deg, #e0e7ff, #c7d2fe);
+  background: linear-gradient(145deg, #e8f5ec, #d5e8db);
   color: var(--iee-accent);
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.2);
+  box-shadow: 0 4px 12px rgba(61, 122, 82, 0.2);
 }
 
 .iee-title {
@@ -139,7 +139,7 @@
   justify-content: center;
   gap: 8px;
   padding: 10px 18px;
-  border-radius: 10px;
+  border-radius: var(--radius-pill, 999px);
   font-size: 13.5px;
   font-weight: 600;
   border: none;
@@ -154,13 +154,13 @@
 }
 
 .iee-btn-primary {
-  background: linear-gradient(135deg, #4f46e5, #4338ca);
+  background: var(--brand-primary-gradient, linear-gradient(135deg, #4a9162 0%, #3d7a52 50%, #2d5f3f 100%));
   color: #fff;
-  box-shadow: 0 2px 8px rgba(79, 70, 229, 0.35);
+  box-shadow: 0 4px 14px var(--brand-primary-shadow, rgba(61, 122, 82, 0.22));
 }
 
 .iee-btn-primary:hover {
-  box-shadow: 0 4px 16px rgba(79, 70, 229, 0.4);
+  box-shadow: 0 6px 18px rgba(61, 122, 82, 0.3);
 }
 
 .iee-btn-ghost {
@@ -171,7 +171,7 @@
 
 .iee-btn-ghost:hover {
   background: var(--iee-surface-2);
-  border-color: #cbd5e1;
+  border-color: var(--brand-primary-mid, #b8dcc4);
 }
 
 .iee-btn-danger {
@@ -203,7 +203,7 @@
 
 .iee-icon-btn:hover {
   color: var(--iee-accent);
-  border-color: #c7d2fe;
+  border-color: var(--brand-primary-mid, #b8dcc4);
   background: var(--iee-accent-soft);
 }
 
@@ -400,7 +400,7 @@
   outline: none;
   border-color: var(--iee-accent);
   background: #fff;
-  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+  box-shadow: 0 0 0 3px rgba(61, 122, 82, 0.15);
 }
 
 .iee-chapter-rename-input {
@@ -415,7 +415,7 @@
   font-family: inherit;
   color: var(--iee-text);
   background: #fff;
-  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+  box-shadow: 0 0 0 3px rgba(61, 122, 82, 0.12);
 }
 
 .iee-chapter-item.is-renaming {
@@ -438,7 +438,7 @@
   outline: none;
   border-color: var(--iee-accent);
   background: #fff;
-  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+  box-shadow: 0 0 0 3px rgba(61, 122, 82, 0.15);
 }
 
 .iee-chapter-list {
@@ -477,18 +477,18 @@
 }
 
 .iee-chapter-item:focus-visible {
-  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+  box-shadow: 0 0 0 3px rgba(61, 122, 82, 0.2);
 }
 
 .iee-chapter-item:hover {
   background: #fff;
-  border-color: #cbd5e1;
+  border-color: var(--brand-primary-mid, #b8dcc4);
 }
 
 .iee-chapter-item.is-active {
   background: var(--iee-accent-soft);
-  border-color: #a5b4fc;
-  box-shadow: 0 0 0 1px rgba(79, 70, 229, 0.2);
+  border-color: var(--brand-primary-mid, #b8dcc4);
+  box-shadow: 0 0 0 1px rgba(61, 122, 82, 0.2);
 }
 
 .iee-chapter-num {
@@ -558,7 +558,7 @@
   color: var(--iee-muted);
   font-size: 13px;
   line-height: 1.5;
-  border: 1px dashed #cbd5e1;
+  border: 1px dashed #cfd7ca;
   border-radius: 12px;
   background: var(--iee-surface-2);
 }
@@ -591,7 +591,7 @@
 }
 
 .iee-chapter-bar__title svg {
-  color: #6366f1;
+  color: var(--iee-accent);
   flex-shrink: 0;
 }
 
@@ -622,7 +622,7 @@
 
 .iee-pill--accent {
   background: var(--iee-accent-soft);
-  color: #4338ca;
+  color: var(--brand-primary-hover, #2d5f3f);
 }
 
 .iee-pill--muted {
@@ -635,10 +635,10 @@
   margin: 0 20px 0;
   padding: 10px 14px;
   border-radius: 10px;
-  background: #f0f9ff;
-  border: 1px solid #bae6fd;
+  background: #fdfcf6;
+  border: 1px solid #f1e7b5;
   font-size: 12px;
-  color: #0369a1;
+  color: #92400e;
   line-height: 1.45;
 }
 
@@ -673,7 +673,7 @@
 
 .iee-section__count {
   font-weight: 600;
-  color: var(--iee-accent);
+  color: var(--brand-primary, #3d7a52);
 }
 
 .iee-section__status {
@@ -713,7 +713,7 @@
 
 .iee-block-card:hover,
 .iee-block-row:hover {
-  border-color: #cbd5e1;
+  border-color: var(--brand-primary-mid, #b8dcc4);
   background: #fff;
   box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
 }
@@ -840,8 +840,8 @@
 }
 
 .iee-block-icon--h5p {
-  background: linear-gradient(135deg, #eef2ff, #e0e7ff);
-  border-color: #c7d2fe;
+  background: linear-gradient(135deg, #e8f5ec, #d5e8db);
+  border-color: var(--brand-primary-mid, #b8dcc4);
 }
 
 .iee-block-body {
@@ -905,7 +905,7 @@
   height: 72px;
   margin: 0 auto 20px;
   border-radius: 20px;
-  background: linear-gradient(135deg, #eef2ff, #e0e7ff);
+  background: linear-gradient(135deg, #e8f5ec, #d5e8db);
   color: var(--iee-accent);
   display: flex;
   align-items: center;
@@ -948,8 +948,8 @@
   margin: 0 20px 20px;
   padding: 14px 16px;
   border-radius: 12px;
-  background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%);
-  border: 1px solid #bbf7d0;
+  background: linear-gradient(135deg, #eef7f1 0%, #e8f5ec 100%);
+  border: 1px solid var(--brand-primary-mid, #b8dcc4);
 }
 
 .iee-tip-icon {

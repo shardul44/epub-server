@@ -10,6 +10,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { queryKeys } from '../../lib/queryKeys';
 import { useConversionsQuery } from './useConversionsQuery';
+import { useAuth } from '../../context/AuthContext';
 import api from '../../services/api';
 
 /* ─── Throughput helpers ──────────────────────────────────────── */
@@ -67,17 +68,19 @@ export function useDashboardQuery({
   scope: scopeOverride,
 } = {}) {
   const queryClient = useQueryClient();
+  const { user } = useAuth();
+  const userId = user?.id ?? null;
   // ── Read from the shared conversions cache (no extra fetch) ───
   const { allJobs, isLoading: jobsLoading, isFetching: jobsFetching } = useConversionsQuery({
-    enabled,
+    enabled: enabled && userId != null,
     scope: scopeOverride,
   });
 
   // ── Fetch team members separately (cached 5 min) ──────────────
   const teamQuery = useQuery({
-    queryKey: queryKeys.dashboard.org('team'),
+    queryKey: queryKeys.dashboard.org('team', userId),
     queryFn: fetchTeamUsers,
-    enabled: enabled && includeTeamUsers,
+    enabled: enabled && includeTeamUsers && userId != null,
     staleTime:            5 * 60 * 1000,
     refetchOnWindowFocus: false,
     refetchOnReconnect:   false,

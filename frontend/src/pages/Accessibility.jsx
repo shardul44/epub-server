@@ -90,7 +90,7 @@ const RecentChecks = ({ recentList }) => (
       <ul className="ac-recent-list">
         {recentList.slice(0, 7).map((item, idx) => {
           const scoreColor = item.score >= 90 ? '#16a34a'
-                           : item.score >= 70 ? '#2563eb'
+                           : item.score >= 70 ? '#3d7a52'
                            : item.score >= 50 ? '#d97706'
                            : '#dc2626';
           return (

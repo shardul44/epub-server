@@ -7,6 +7,7 @@
  */
 
 import { createSlice } from '@reduxjs/toolkit';
+import { resetUserData } from '../../store/sessionActions';
 
 const initialState = {
   teamData: { members: [], seatLimit: null, seatUsed: 0 },
@@ -22,6 +23,9 @@ const dashboardSlice = createSlice({
     resetDashboard() {
       return initialState;
     },
+  },
+  extraReducers: (builder) => {
+    builder.addCase(resetUserData, () => initialState);
   },
 });
 

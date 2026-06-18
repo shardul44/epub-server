@@ -26,10 +26,11 @@ export default function DefaultLayout() {
   const user = useAppSelector(selectUser);
 
   useEffect(() => {
-    if (!user) return;
+    if (!user || user.id == null) return;
+    const userId = user.id;
 
     if (hasFeature(user, 'conversion.basic')) {
-      const convKey = queryKeys.conversions.list(MEMBER_SCOPE);
+      const convKey = queryKeys.conversions.list(MEMBER_SCOPE, userId);
       if (queryClient.getQueryData(convKey) == null) {
         void queryClient.prefetchQuery({
           queryKey: convKey,
@@ -38,7 +39,7 @@ export default function DefaultLayout() {
         });
       }
 
-      const pdfKey = queryKeys.pdfs.list(MEMBER_SCOPE);
+      const pdfKey = queryKeys.pdfs.list(MEMBER_SCOPE, userId);
       if (queryClient.getQueryData(pdfKey) == null) {
         void queryClient.prefetchQuery({
           queryKey: pdfKey,
@@ -52,7 +53,7 @@ export default function DefaultLayout() {
     }
 
     if (hasAnyFeature(user, WORKFLOW_LIBRARY_FEATURES)) {
-      const mediaKey = queryKeys.media.list(MEMBER_SCOPE);
+      const mediaKey = queryKeys.media.list(MEMBER_SCOPE, userId);
       if (queryClient.getQueryData(mediaKey) == null) {
         void queryClient.prefetchQuery({
           queryKey: mediaKey,

@@ -12,10 +12,8 @@
  *
  * NOTE: useConversionsQuery sets its own staleTime / refetch rules for jobs.
  *
- * PDF list queries are intentionally excluded from localStorage
- * persistence (shouldDehydrateQuery filter below). Persisting the PDF
- * list causes deleted/stale PDFs to reappear on page reload because
- * the rehydrated cache is shown before the fresh server fetch completes.
+ * React Query localStorage persistence is disabled — user-specific API data
+ * must never survive logout or account switches via rq-cache rehydration.
  */
 
 import { QueryClient } from '@tanstack/react-query';
@@ -35,9 +33,7 @@ export const queryClient = new QueryClient({
   },
 });
 
-/* ─── localStorage persistence ────────────────────────────────── */
-// Clear any existing rq-cache that may contain stale PDF data from
-// before this fix was applied. This runs once on app startup.
+/* ─── localStorage persistence (disabled for user-specific data) ─ */
 if (typeof window !== 'undefined') {
   try {
     localStorage.removeItem('rq-cache');
@@ -54,17 +50,10 @@ if (typeof window !== 'undefined') {
   persistQueryClient({
     queryClient,
     persister,
-    maxAge: 10 * 60 * 1000, // discard persisted cache older than 10 min
+    maxAge: 10 * 60 * 1000,
     dehydrateOptions: {
-      // Exclude PDF list/detail queries from persistence.
-      // PDFs must always be fetched fresh from the server — persisting them
-      // causes deleted PDFs to reappear and 404 thumbnail errors on reload.
-      shouldDehydrateQuery: (q) => {
-        const key = q.queryKey;
-        // Exclude anything under the ['pdfs'] namespace
-        if (Array.isArray(key) && key[0] === 'pdfs') return false;
-        return q.state.status === 'success';
-      },
+      // Never persist query cache — all server data is user-specific.
+      shouldDehydrateQuery: () => false,
     },
   });
 }
