@@ -11,6 +11,8 @@ import {
   List,
   FileText,
   Loader2,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
 import { useConversionsQuery } from '../../hooks/queries/useConversionsQuery';
 import { adminService } from '../../services/adminService';
@@ -19,11 +21,14 @@ import { queryKeys } from '../../lib/queryKeys';
 import ThumbnailImage from '../../components/ThumbnailImage';
 import ConversionJobSummaryModal from '../../components/admin/ConversionJobSummaryModal';
 import { jobIdOf } from '../../hooks/useMergedConversionJob';
+import { jobDisplayFileName, formatJobStatusLabel } from '../../components/admin/conversionJobDisplay';
 import { useAuth } from '../../context/AuthContext';
 import { logMount, logUnmount } from '../../lib/sessionDebug';
 import './PlatformConversions.css';
 
 const MAX_RETRIES = 3;
+const PAGE_SIZE_OPTIONS = [10, 25, 50, 100];
+const DEFAULT_PAGE_SIZE = 10;
 
 const ACTIVE = new Set(['IN_PROGRESS', 'PENDING', 'PROCESSING']);
 
@@ -73,11 +78,12 @@ function etaHint(job) {
 
 function StatusBadge({ status }) {
   const s = String(status || '').toUpperCase();
+  const label = formatJobStatusLabel(status) || '—';
   if (s === 'COMPLETED') {
     return (
       <span className="pcv-status-badge pcv-status-badge--completed">
         <CheckCircle2 size={12} aria-hidden />
-        Completed
+        {label}
       </span>
     );
   }
@@ -85,7 +91,7 @@ function StatusBadge({ status }) {
     return (
       <span className="pcv-status-badge pcv-status-badge--failed">
         <XCircle size={12} aria-hidden />
-        Failed
+        {label}
       </span>
     );
   }
@@ -93,7 +99,7 @@ function StatusBadge({ status }) {
     return (
       <span className="pcv-status-badge pcv-status-badge--processing">
         <Clock size={12} aria-hidden />
-        Processing
+        {label}
       </span>
     );
   }
@@ -101,12 +107,12 @@ function StatusBadge({ status }) {
     return (
       <span className="pcv-status-badge pcv-status-badge--cancelled">
         <XCircle size={12} aria-hidden />
-        Cancelled
+        {label}
       </span>
     );
   }
   return (
-    <span className="pcv-status-badge pcv-status-badge--cancelled">{s.replace(/_/g, ' ') || '—'}</span>
+    <span className="pcv-status-badge pcv-status-badge--cancelled">{label}</span>
   );
 }
 
@@ -161,7 +167,9 @@ function JobCardView({ job, onDownload, onRetry, onStop, onDetails, busyId, down
           />
         </div>
         <div className="pcv-file-info">
-          <div className="pcv-file-name">{job.pdfFilename || `PDF #${job.pdfDocumentId ?? job.pdfId ?? '—'}`}</div>
+          <div className="pcv-file-name">
+            {jobDisplayFileName(job, `PDF #${job.pdfDocumentId ?? job.pdfId ?? '—'}`)}
+          </div>
           <div className="pcv-file-pages">{pages}</div>
         </div>
       </div>
@@ -259,6 +267,8 @@ export default function PlatformConversions() {
   const [orgFilter, setOrgFilter] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [viewMode, setViewMode] = useState('cards');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
   const [pageError, setPageError] = useState('');
   const [busyId, setBusyId] = useState(null);
   const [downloadBusy, setDownloadBusy] = useState(null);
@@ -322,6 +332,27 @@ export default function PlatformConversions() {
     const badPct = denom > 0 ? Math.round((failed / denom) * 1000) / 10 : null;
     return { total, completed, failed, processing, okPct, badPct };
   }, [filteredJobs]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredJobs.length / pageSize));
+  const safePage = Math.min(currentPage, totalPages);
+
+  const paginatedJobs = useMemo(() => {
+    const start = (safePage - 1) * pageSize;
+    return filteredJobs.slice(start, start + pageSize);
+  }, [filteredJobs, safePage, pageSize]);
+
+  const showingFrom = filteredJobs.length === 0 ? 0 : (safePage - 1) * pageSize + 1;
+  const showingTo = Math.min(safePage * pageSize, filteredJobs.length);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [orgFilter, statusFilter, pageSize]);
+
+  useEffect(() => {
+    if (currentPage > totalPages) {
+      setCurrentPage(totalPages);
+    }
+  }, [currentPage, totalPages]);
 
   const onDetails = useCallback((job) => {
     if (jobIdOf(job) != null) setSummaryJob(job);
@@ -400,7 +431,7 @@ export default function PlatformConversions() {
       [
         jobIdOf(job),
         job.status,
-        job.pdfFilename ?? '',
+        job.originalFileName ?? job.pdfFilename ?? '',
         job.totalPages ?? '',
         job.organizationName ?? '',
         job.userEmail ?? '',
@@ -530,7 +561,7 @@ export default function PlatformConversions() {
             <div className="pcv-empty">No conversion jobs match the current filters.</div>
           ) : viewMode === 'cards' ? (
             <div className="pcv-grid">
-              {filteredJobs.map((job) => (
+              {paginatedJobs.map((job) => (
                 <JobCardView
                   key={`${job.jobType ?? 'job'}-${jobIdOf(job)}`}
                   job={job}
@@ -559,7 +590,7 @@ export default function PlatformConversions() {
                   </tr>
                 </thead>
                 <tbody>
-                  {filteredJobs.map((job) => {
+                  {paginatedJobs.map((job) => {
                     const id = jobIdOf(job);
                     const sid = id != null ? String(id) : '';
                     const st = String(job.status || '').toUpperCase();
@@ -570,7 +601,7 @@ export default function PlatformConversions() {
                         <td>
                           <StatusBadge status={job.status} />
                         </td>
-                        <td>{job.pdfFilename || '—'}</td>
+                        <td>{jobDisplayFileName(job, '—')}</td>
                         <td>{job.organizationName || '—'}</td>
                         <td>{job.userEmail || '—'}</td>
                         <td>{ACTIVE.has(st) ? `${Math.round(pct)}%` : '—'}</td>
@@ -616,6 +647,60 @@ export default function PlatformConversions() {
                 </tbody>
               </table>
             </div>
+          )}
+
+          {filteredJobs.length > 0 && (
+            <footer className="pcv-panel-foot">
+              <p className="pcv-foot-summary">
+                {filteredJobs.length.toLocaleString()} {filteredJobs.length === 1 ? 'job' : 'jobs'} total
+                {filteredJobs.length > pageSize && (
+                  <>
+                    {' '}
+                    · Showing {showingFrom.toLocaleString()}–{showingTo.toLocaleString()}
+                  </>
+                )}
+              </p>
+              <div className="pcv-pagination" role="navigation" aria-label="Conversion jobs pagination">
+                <button
+                  type="button"
+                  className="pcv-page-btn"
+                  disabled={safePage <= 1}
+                  onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                  aria-label="Previous page"
+                >
+                  <ChevronLeft size={16} aria-hidden />
+                  Previous
+                </button>
+                <span className="pcv-page-info">
+                  Page {safePage} of {totalPages}
+                </span>
+                <button
+                  type="button"
+                  className="pcv-page-btn"
+                  disabled={safePage >= totalPages}
+                  onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                  aria-label="Next page"
+                >
+                  Next
+                  <ChevronRight size={16} aria-hidden />
+                </button>
+              </div>
+              <label className="pcv-rows-per-page">
+                Per page
+                <select
+                  className="pcv-rows-select"
+                  value={pageSize}
+                  onChange={(e) => setPageSize(Number(e.target.value))}
+                  aria-label="Jobs per page"
+                >
+                  {PAGE_SIZE_OPTIONS.map((n) => (
+                    <option key={n} value={n}>
+                      {n}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </footer>
           )}
         </section>
       </div>

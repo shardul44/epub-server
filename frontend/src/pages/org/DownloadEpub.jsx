@@ -28,6 +28,7 @@ import {
   isEpubSourceJob,
 } from '../../utils/conversionJobKey';
 import PdfThumbnail from '../../components/PdfThumbnail';
+import { jobDisplayFileName } from '../../components/admin/conversionJobDisplay';
 import { pdfViewUrl } from '../../services/api';
 import {
   Download,
@@ -355,7 +356,9 @@ const DownloadEpub = () => {
   const pages = job?.totalPages ?? job?.pageCount ?? directImportMeta?.pages ?? null;
   const size = fmtSize(job?.fileSizeBytes ?? job?.fileSize ?? directImportMeta?.fileSizeBytes ?? null);
   const filename = job ? `job-${effectiveJobId}.epub` : (directImportMeta?.pdfFilename ?? null);
-  const pdfName = job?.pdfFilename ?? directImportMeta?.pdfFilename ?? null;
+  const pdfName = job
+    ? jobDisplayFileName(job, directImportMeta?.pdfFilename ?? null)
+    : (directImportMeta?.pdfFilename ?? null);
   const readerSource = isFxl ? 'kitaboo' : 'conversion';
 
   return (

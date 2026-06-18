@@ -1,4 +1,5 @@
 import { formatConversionWhen } from '../../hooks/useMergedConversionJob';
+import { formatJobStatusLabel, jobDisplayFileName } from './conversionJobDisplay';
 
 function DetailRow({ label, value }) {
   const v = value == null || value === '' ? '—' : String(value);
@@ -23,9 +24,9 @@ export default function ConversionJobSummary({ merged, source, fetchError }) {
     <>
       {fetchError ? <div className="pcv-err">{fetchError}</div> : null}
       <div className="pcv-detail-dl">
-        <DetailRow label="Status" value={status} />
+        <DetailRow label="Status" value={formatJobStatusLabel(status) || status || '—'} />
         <DetailRow label="Job type" value={jobType} />
-        <DetailRow label="PDF file" value={merged.pdfFilename || merged.originalFileName} />
+        <DetailRow label="PDF file" value={jobDisplayFileName(merged, '—')} />
         <DetailRow label="PDF document ID" value={merged.pdfDocumentId ?? merged.pdfId} />
         <DetailRow label="Pages" value={merged.totalPages} />
         <DetailRow label="Organization" value={merged.organizationName} />

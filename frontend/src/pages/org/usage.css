@@ -688,7 +688,7 @@
 }
 
 .modal-box--addons {
-  max-width: 680px;
+  max-width: 760px;
 }
 
 /* modal header */
@@ -987,34 +987,33 @@
 /* ─── Add-on cards ────────────────────────────────────────────── */
 .addons-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
   padding: 0 24px 20px;
 }
 
 .addon-card {
   position: relative;
-  border: 1.5px solid #e5e5e0;
+  border: 1.5px solid #2563eb;
   border-radius: 12px;
-  padding: 16px;
+  padding: 18px 16px 16px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 6px;
-  cursor: pointer;
   background: #fff;
   text-align: left;
   transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
 }
 
 .addon-card:hover {
-  border-color: #2563eb;
-  box-shadow: 0 4px 14px rgba(26, 122, 60, 0.1);
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.12);
 }
 
 .addon-card--selected {
   border-color: #2563eb;
-  background: #f7fdf9;
+  background: #f8fbff;
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.1);
 }
 
 .addon-card__badge {
@@ -1033,10 +1032,10 @@
   font-size: 10px;
   font-weight: 700;
   color: #2563eb;
-  background: #e8f5ee;
-  padding: 2px 7px;
-  border-radius: 4px;
-  letter-spacing: 0.4px;
+  background: #dbeafe;
+  padding: 3px 8px;
+  border-radius: 999px;
+  letter-spacing: 0.2px;
 }
 
 .addon-card__icon {
@@ -1088,7 +1087,8 @@
 
 .addon-card__check {
   color: #2563eb;
-  margin-top: 4px;
+  margin-top: auto;
+  padding-top: 4px;
 }
 
 /* modal footer */

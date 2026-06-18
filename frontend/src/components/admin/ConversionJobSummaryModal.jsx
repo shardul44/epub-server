@@ -10,7 +10,6 @@ import {
   Building2,
   User,
   Calendar,
-  Settings2,
   CheckCircle2,
   Clock,
   XCircle,
@@ -21,7 +20,9 @@ import ThumbnailImage from '../ThumbnailImage';
 import {
   durationSeconds,
   formatJobStep,
+  formatJobStatusLabel,
   hasDisplayValue,
+  jobDisplayFileName,
 } from './conversionJobDisplay';
 import './ConversionJobSummaryModal.css';
 
@@ -31,20 +32,17 @@ function StatusPill({ status }) {
   const s = String(status || '').toUpperCase();
   let cls = 'cjsm-status-pill';
   let icon = null;
-  let label = s.replace(/_/g, ' ') || 'Unknown';
+  const label = formatJobStatusLabel(status) || 'Unknown';
 
   if (s === 'COMPLETED') {
     cls += ' cjsm-status-pill--completed';
     icon = <CheckCircle2 size={12} aria-hidden />;
-    label = 'Completed';
   } else if (s === 'FAILED') {
     cls += ' cjsm-status-pill--failed';
     icon = <XCircle size={12} aria-hidden />;
-    label = 'Failed';
   } else if (ACTIVE.has(s)) {
     cls += ' cjsm-status-pill--processing';
     icon = <Clock size={12} aria-hidden />;
-    label = 'Processing';
   }
 
   return (
@@ -60,13 +58,25 @@ function MetricCard({ icon: Icon, tone, label, value }) {
   return (
     <div className="cjsm-metric">
       <div className={`cjsm-metric-icon cjsm-metric-icon--${tone}`}>
-        <Icon size={16} aria-hidden />
+        <Icon size={14} aria-hidden />
       </div>
-      <span className="cjsm-metric-label">{label}</span>
-      <span className={`cjsm-metric-value${empty ? ' cjsm-metric-value--muted' : ''}`}>
-        {empty ? 'Not set' : value}
-      </span>
+      <div className="cjsm-metric-body">
+        <span className="cjsm-metric-label">{label}</span>
+        <span className={`cjsm-metric-value${empty ? ' cjsm-metric-value--muted' : ''}`}>
+          {empty ? 'Not set' : value}
+        </span>
+      </div>
     </div>
+  );
+}
+
+function TimelineItem({ label, value }) {
+  const display = hasDisplayValue(value) ? String(value) : '—';
+  return (
+    <span className="cjsm-timeline-item">
+      <span className="cjsm-timeline-k">{label}</span>
+      <span className="cjsm-timeline-v">{display}</span>
+    </span>
   );
 }
 
@@ -99,63 +109,66 @@ function InfoField({ label, value, mono, copyKey, onCopy, copiedKey, fullWidth }
   );
 }
 
-function SummaryContent({ merged, source, fetchError, onCopy, copiedKey }) {
+function SummaryContent({ merged, source, fetchError }) {
   const status = String(merged.status || '').toUpperCase();
   const isFailed = status === 'FAILED';
   const isDone = status === 'COMPLETED';
   const jobType = String(merged.jobType || source || 'REFLOW').toUpperCase();
   const isFxl = jobType === 'FXL';
-  const step = formatJobStep(merged.currentStep);
-  const pdfId = merged.pdfDocumentId ?? merged.pdfId;
-  const fileName = merged.pdfFilename || merged.originalFileName;
+  const fileName = jobDisplayFileName(merged, null);
+  const statusLabel = formatJobStatusLabel(merged.status);
 
   return (
     <>
-      {fetchError ? <div className="pcv-err" style={{ marginBottom: 12 }}>{fetchError}</div> : null}
-
-      <div className="cjsm-metrics">
-        <MetricCard
-          icon={Building2}
-          tone="blue"
-          label="Organization"
-          value={merged.organizationName}
-        />
-        <MetricCard
-          icon={User}
-          tone="purple"
-          label="Requested by"
-          value={merged.userName || merged.userEmail}
-        />
-        <MetricCard
-          icon={Layers}
-          tone="amber"
-          label="Pages"
-          value={merged.totalPages != null ? `${merged.totalPages} pages` : null}
-        />
-        <MetricCard
-          icon={Clock}
-          tone="green"
-          label="Duration"
-          value={isDone ? durationSeconds(merged) : null}
-        />
-      </div>
+      {fetchError ? <div className="pcv-err cjsm-fetch-err">{fetchError}</div> : null}
 
       <div className="cjsm-sections">
         <section className="cjsm-section">
           <div className="cjsm-section-head">
-            <FileText size={14} />
-            Document
+            <CheckCircle2 size={13} />
+            Status
           </div>
-          <div className="cjsm-fields">
-            <InfoField label="PDF file" value={fileName} fullWidth />
-            <InfoField
-              label="PDF document ID"
-              value={pdfId}
-              mono
-              copyKey="pdfId"
-              onCopy={onCopy}
-              copiedKey={copiedKey}
+          <div className="cjsm-metrics cjsm-metrics--compact">
+            <MetricCard
+              icon={CheckCircle2}
+              tone="green"
+              label="Status"
+              value={statusLabel}
             />
+            <MetricCard
+              icon={Building2}
+              tone="blue"
+              label="Organization"
+              value={merged.organizationName}
+            />
+            <MetricCard
+              icon={User}
+              tone="purple"
+              label="Requested by"
+              value={merged.userName || merged.userEmail}
+            />
+            <MetricCard
+              icon={Layers}
+              tone="amber"
+              label="Pages"
+              value={merged.totalPages != null ? `${merged.totalPages} pages` : null}
+            />
+            <MetricCard
+              icon={Clock}
+              tone="green"
+              label="Duration"
+              value={isDone ? durationSeconds(merged) : null}
+            />
+          </div>
+        </section>
+
+        <section className="cjsm-section">
+          <div className="cjsm-section-head">
+            <FileText size={13} />
+            Document Info
+          </div>
+          <div className="cjsm-fields cjsm-fields--compact">
+            <InfoField label="PDF file" value={fileName} fullWidth />
             <InfoField label="Job type" value={isFxl ? 'FXL EPUB' : 'Reflow EPUB'} />
             <InfoField
               label="Requires review"
@@ -170,39 +183,17 @@ function SummaryContent({ merged, source, fetchError, onCopy, copiedKey }) {
           </div>
         </section>
 
-        <section className="cjsm-section">
+        <section className="cjsm-section cjsm-section--timeline">
           <div className="cjsm-section-head">
-            <Calendar size={14} />
+            <Calendar size={13} />
             Timeline
           </div>
-          <div className="cjsm-fields">
-            <InfoField label="Created" value={formatConversionWhen(merged.createdAt)} />
-            <InfoField label="Updated" value={formatConversionWhen(merged.updatedAt)} />
-            <InfoField label="Completed" value={formatConversionWhen(merged.completedAt)} />
-            <InfoField label="Retry count" value={merged.retryCount ?? 0} />
+          <div className="cjsm-timeline">
+            <TimelineItem label="Created" value={formatConversionWhen(merged.createdAt)} />
+            <TimelineItem label="Updated" value={formatConversionWhen(merged.updatedAt)} />
+            <TimelineItem label="Completed" value={formatConversionWhen(merged.completedAt)} />
           </div>
         </section>
-
-        {(hasDisplayValue(merged.epubFilePath) || step) && (
-          <section className="cjsm-section">
-            <div className="cjsm-section-head">
-              <Settings2 size={14} />
-              Technical
-            </div>
-            <div className="cjsm-fields">
-              {step && <InfoField label="Current step" value={step} />}
-              <InfoField
-                label="EPUB path"
-                value={merged.epubFilePath}
-                mono
-                fullWidth
-                copyKey="epub"
-                onCopy={onCopy}
-                copiedKey={copiedKey}
-              />
-            </div>
-          </section>
-        )}
       </div>
 
       {isFailed && merged.errorMessage && (
@@ -261,8 +252,9 @@ export default function ConversionJobSummaryModal({ job, onClose, onDownload }) 
     : 0;
   const jobType = merged ? String(merged.jobType || source || 'REFLOW').toUpperCase() : '';
   const isFxl = jobType === 'FXL';
-  const fileName =
-    merged?.pdfFilename || merged?.originalFileName || `Job #${id}`;
+  const fileName = merged
+    ? jobDisplayFileName(merged, `Job #${id}`)
+    : `Job #${id}`;
   const step = merged ? formatJobStep(merged.currentStep) : null;
   const pdfId = merged?.pdfDocumentId ?? merged?.pdfId;
 
@@ -374,8 +366,6 @@ export default function ConversionJobSummaryModal({ job, onClose, onDownload }) 
               merged={merged}
               source={source}
               fetchError={err}
-              onCopy={handleCopy}
-              copiedKey={copiedKey}
             />
           )}
         </div>

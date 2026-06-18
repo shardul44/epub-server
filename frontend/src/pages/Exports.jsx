@@ -7,6 +7,9 @@ import { useQueryClient } from '@tanstack/react-query';
 import { queryKeys } from '../lib/queryKeys';
 import { useConversionsQuery } from '../hooks/queries/useConversionsQuery';
 import { useListScope } from '../context/ListScopeContext';
+import useAppDispatch from '../hooks/useAppDispatch';
+import { showToast } from '../slices/uiSlice';
+import ConfirmModal from '../components/Loadingmodal';
 import {
   Download,
   Search,
@@ -75,11 +78,15 @@ function jobTitle(job) {
 const Exports = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const dispatch = useAppDispatch();
   const listScope = useListScope();
 
   const { jobs, isLoading: loading, error: fetchError } = useConversionsQuery({ statusFilter: 'all' });
 
   const [error, setError] = useState('');
+  const [deleteModal, setDeleteModal] = useState({ open: false, job: null, loading: false });
+  const deleteJobRef = useRef(null);
+  const deletingRef = useRef(false);
   const [activeTab, setActiveTab] = useState('All');
   const [search, setSearch] = useState('');
   const [language, setLanguage] = useState('All Languages');
@@ -176,8 +183,20 @@ const Exports = () => {
     navigate('/conversions', { state: { focusJobId: jobId } });
   };
 
-  const handleDelete = async (job) => {
+  const handleDelete = useCallback((job) => {
+    deleteJobRef.current = job;
+    setDeleteModal({ open: true, job, loading: false });
+  }, []);
+
+  const confirmDelete = useCallback(async () => {
+    if (deletingRef.current) return;
+    const job = deleteJobRef.current;
+    if (!job) return;
+
     const jobId = job.id ?? job.jobId;
+    deletingRef.current = true;
+    setDeleteModal((prev) => ({ ...prev, loading: true }));
+
     try {
       if (job.jobType === 'FXL') {
         try {
@@ -188,11 +207,20 @@ const Exports = () => {
       } else {
         await conversionService.deleteConversionJob(jobId);
       }
-      queryClient.invalidateQueries({ queryKey: queryKeys.conversions.all() });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.conversions.all() });
+      setDeleteModal({ open: false, job: null, loading: false });
+      deleteJobRef.current = null;
+      dispatch(showToast({ type: 'success', message: 'Export deleted successfully.' }));
     } catch (err) {
-      setError(err.message || 'Failed to delete export');
+      setDeleteModal((prev) => ({ ...prev, loading: false }));
+      dispatch(showToast({
+        type: 'error',
+        message: err.message || 'Failed to delete export',
+      }));
+    } finally {
+      deletingRef.current = false;
     }
-  };
+  }, [queryClient, dispatch]);
 
   const handleCardClick = (job) => {
     if (job.status === 'COMPLETED') {
@@ -491,6 +519,24 @@ const Exports = () => {
         </div>
 
       </div>
+
+      <ConfirmModal
+        isOpen={deleteModal.open}
+        onClose={() => {
+          if (!deleteModal.loading) {
+            setDeleteModal({ open: false, job: null, loading: false });
+            deleteJobRef.current = null;
+          }
+        }}
+        onConfirm={confirmDelete}
+        title="Delete Export?"
+        subtitle=""
+        message="Are you sure you want to delete this export? This action cannot be undone."
+        confirmLabel="Delete"
+        cancelLabel="Cancel"
+        variant="danger"
+        loading={deleteModal.loading}
+      />
     </div>
   );
 };

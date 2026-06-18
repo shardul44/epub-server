@@ -110,10 +110,52 @@
 }
 
 .pbl-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 118px;
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+}
+
+.pbl-td-actions {
+  width: 1%;
+  white-space: nowrap;
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+.pbl-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--pbl-border);
+  border-radius: 8px;
+  background: var(--pbl-card);
+  color: var(--pbl-muted);
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.pbl-icon-btn:hover:not(:disabled) {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+  color: var(--pbl-blue);
+}
+
+.pbl-icon-btn:focus-visible {
+  outline: 2px solid var(--pbl-blue);
+  outline-offset: 2px;
+}
+
+.pbl-icon-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.pbl-icon-btn svg {
+  flex-shrink: 0;
 }
 
 .pbl-btn--compact {
@@ -148,7 +190,7 @@
 }
 
 .pbl-table td {
-  padding: 14px;
+  padding: 12px 14px;
   border-bottom: 1px solid var(--pbl-border);
   vertical-align: middle;
   color: var(--pbl-text);

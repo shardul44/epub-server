@@ -212,15 +212,9 @@ export default function AdminDashboard() {
     return DAYS.map((label, i) => {
       const day = addDays(base, i);
       const uploads = countPdfUploadsOnLocalDay(activities ?? [], day);
-      const jobs = countJobsBetween(
-        allJobs,
-        day,
-        addDays(day, 1),
-      );
-      const volume = uploads > 0 ? uploads : jobs;
-      return { day: label, uploads, jobs, volume };
+      return { day: label, uploads };
     });
-  }, [activities, allJobs, volumeRange]);
+  }, [activities, volumeRange]);
 
   const planDistribution = useMemo(() => {
     const map = new Map();
@@ -378,7 +372,7 @@ export default function AdminDashboard() {
             </div>
           </div>
           <div className="adm-chart adm-chart--bars">
-            {volumeChart.every((d) => d.uploads === 0 && d.jobs === 0) ? (
+            {volumeChart.every((d) => d.uploads === 0) ? (
               <div className="adm-empty">No data for this range yet.</div>
             ) : (
               <ResponsiveContainer width="100%" height="100%">
@@ -398,20 +392,13 @@ export default function AdminDashboard() {
                   <YAxis hide domain={[0, 'dataMax + 3']} allowDataOverflow={false} />
                   <Tooltip
                     cursor={{ fill: 'rgba(241, 245, 249, 0.5)' }}
-                    formatter={(v, name) => [v, name === 'uploads' ? 'PDF uploads' : 'Conversions']}
+                    formatter={(v) => [v, 'PDF uploads']}
                     labelFormatter={(l) => l}
                     contentStyle={{
                       borderRadius: 10,
                       border: '1px solid #e5e7eb',
                       fontSize: 12,
                     }}
-                  />
-                  <Bar
-                    dataKey="jobs"
-                    name="jobs"
-                    fill="#dbeafe"
-                    radius={[8, 8, 0, 0]}
-                    maxBarSize={64}
                   />
                   <Bar
                     dataKey="uploads"

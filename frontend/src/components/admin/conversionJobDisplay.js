@@ -25,3 +25,81 @@ export function hasDisplayValue(value) {
   const s = String(value).trim();
   return s !== '' && s !== '—';
 }
+
+/** Human-readable job status for UI labels. */
+export function formatJobStatusLabel(status) {
+  const s = String(status || '').toUpperCase();
+  if (s === 'COMPLETED') return 'Completed';
+  if (s === 'FAILED') return 'Failed';
+  if (s === 'CANCELLED') return 'Cancelled';
+  if (s === 'PENDING') return 'Queued';
+  if (s === 'IN_PROGRESS' || s === 'PROCESSING') return 'Processing';
+  if (!s) return null;
+  return s.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
+/** Prefer original upload name over storage filename. */
+export function jobDisplayFileName(job, fallback = '—') {
+  if (!job) return fallback;
+  const name =
+    job.originalFileName ||
+    job.pdfDocument?.originalName ||
+    job.pdfDocument?.originalFileName ||
+    job.pdfFilename ||
+    job.fileName ||
+    job.filename ||
+    null;
+  return hasDisplayValue(name) ? String(name) : fallback;
+}
+
+const PRESERVE_WHEN_INCOMING_EMPTY = new Set([
+  'pdfFilename',
+  'originalFileName',
+  'organizationName',
+  'organizationId',
+  'userEmail',
+  'userName',
+  'createdByName',
+  'totalPages',
+  'jobType',
+]);
+
+/**
+ * Merge job records from list click, live list cache, and detail API without
+ * letting sparse detail payloads wipe richer list fields (null pdfFilename, etc.).
+ */
+export function mergeConversionJobLayers(...layers) {
+  const result = {};
+  for (const layer of layers) {
+    if (!layer || typeof layer !== 'object') continue;
+    for (const [key, value] of Object.entries(layer)) {
+      const incomingEmpty = value === null || value === undefined || value === '';
+      if (
+        incomingEmpty &&
+        PRESERVE_WHEN_INCOMING_EMPTY.has(key) &&
+        hasDisplayValue(result[key])
+      ) {
+        continue;
+      }
+      if (!incomingEmpty || !(key in result)) {
+        result[key] = value;
+      }
+    }
+  }
+  return Object.keys(result).length ? result : null;
+}
+
+/** Prefer status/progress from whichever source has the latest updatedAt. */
+export function applyFresherProgressFields(target, a, b) {
+  if (!target || !a || !b) return target;
+  const aTs = Date.parse(a.updatedAt) || 0;
+  const bTs = Date.parse(b.updatedAt) || 0;
+  const fresher = aTs >= bTs ? a : b;
+  target.status = fresher.status ?? target.status;
+  target.progressPercentage = fresher.progressPercentage ?? target.progressPercentage;
+  target.currentStep = fresher.currentStep ?? target.currentStep;
+  target.completedAt = fresher.completedAt ?? target.completedAt;
+  target.errorMessage = fresher.errorMessage ?? target.errorMessage;
+  target.updatedAt = fresher.updatedAt ?? target.updatedAt;
+  return target;
+}

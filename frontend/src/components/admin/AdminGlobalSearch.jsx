@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Search, Users, Briefcase, Package, Loader2 } from 'lucide-react';
@@ -8,6 +8,7 @@ import './AdminGlobalSearch.css';
 
 const MIN_QUERY = 1;
 const MAX_PER_GROUP = 5;
+const SEARCH_CLOSE_EVENT = 'admin-global-search:close';
 
 function norm(s) {
   return String(s ?? '').toLowerCase().trim();
@@ -28,34 +29,60 @@ function useDebounced(value, ms = 200) {
   return debounced;
 }
 
-export default function AdminGlobalSearch() {
+function isModalInteractionTarget(target) {
+  if (!(target instanceof Element)) return false;
+  return Boolean(
+    target.closest('[role="dialog"]') ||
+      target.closest('[aria-modal="true"]') ||
+      target.closest('.aorg-modal-backdrop'),
+  );
+}
+
+function isAdminModalOpen() {
+  return Boolean(document.querySelector('.aorg-modal-backdrop'));
+}
+
+function AdminGlobalSearch() {
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
   const debouncedQ = useDebounced(query.trim().toLowerCase(), 180);
   const wrapRef = useRef(null);
   const inputRef = useRef(null);
 
+  const fetchAllUsers = useCallback(() => adminService.getAllUsers(), []);
+  const fetchOrganizations = useCallback(() => adminService.getOrganizations(), []);
+  const fetchPlans = useCallback(() => adminService.getPlans(), []);
+
   const shouldFetch = open && debouncedQ.length >= MIN_QUERY;
+
+  const searchQueryOptions = useMemo(
+    () => ({
+      enabled: shouldFetch,
+      staleTime: 5 * 60 * 1000,
+      gcTime: 10 * 60 * 1000,
+      refetchOnMount: false,
+      refetchOnWindowFocus: false,
+      refetchOnReconnect: false,
+    }),
+    [shouldFetch],
+  );
 
   const usersQuery = useQuery({
     queryKey: queryKeys.admin.users(),
-    queryFn: () => adminService.getAllUsers(),
-    enabled: shouldFetch,
-    staleTime: 60 * 1000,
+    queryFn: fetchAllUsers,
+    ...searchQueryOptions,
   });
 
   const orgsQuery = useQuery({
     queryKey: ['admin', 'organizations', 'global-search'],
-    queryFn: () => adminService.getOrganizations(),
-    enabled: shouldFetch,
-    staleTime: 60 * 1000,
+    queryFn: fetchOrganizations,
+    ...searchQueryOptions,
   });
 
   const plansQuery = useQuery({
     queryKey: ['admin', 'plans', 'global-search'],
-    queryFn: () => adminService.getPlans(),
-    enabled: shouldFetch,
-    staleTime: 60 * 1000,
+    queryFn: fetchPlans,
+    ...searchQueryOptions,
   });
 
   const isLoading =
@@ -86,7 +113,10 @@ export default function AdminGlobalSearch() {
   const totalCount = results.users.length + results.orgs.length + results.plans.length;
   const showPanel = open && query.trim().length >= MIN_QUERY;
 
-  const close = useCallback(() => setOpen(false), []);
+  const close = useCallback(() => {
+    setOpen(false);
+    inputRef.current?.blur();
+  }, []);
 
   const pickResult = useCallback(() => {
     setQuery('');
@@ -94,11 +124,18 @@ export default function AdminGlobalSearch() {
   }, [close]);
 
   useEffect(() => {
+    const onExternalClose = () => close();
+    window.addEventListener(SEARCH_CLOSE_EVENT, onExternalClose);
+    return () => window.removeEventListener(SEARCH_CLOSE_EVENT, onExternalClose);
+  }, [close]);
+
+  useEffect(() => {
     if (!open) return undefined;
     const onDoc = (e) => {
-      if (wrapRef.current && !wrapRef.current.contains(e.target)) {
-        close();
-      }
+      const target = e.target;
+      if (wrapRef.current && wrapRef.current.contains(target)) return;
+      if (isModalInteractionTarget(target)) return;
+      close();
     };
     const onKey = (e) => {
       if (e.key === 'Escape') {
@@ -128,10 +165,17 @@ export default function AdminGlobalSearch() {
           placeholder="Search users, orgs, plans…"
           value={query}
           onChange={(e) => {
+            if (isAdminModalOpen()) return;
             setQuery(e.target.value);
             setOpen(true);
           }}
-          onFocus={() => setOpen(true)}
+          onFocus={() => {
+            if (isAdminModalOpen()) {
+              inputRef.current?.blur();
+              return;
+            }
+            setOpen(true);
+          }}
           autoComplete="off"
           spellCheck={false}
           role="combobox"
@@ -245,3 +289,5 @@ export default function AdminGlobalSearch() {
     </div>
   );
 }
+
+export default React.memo(AdminGlobalSearch);

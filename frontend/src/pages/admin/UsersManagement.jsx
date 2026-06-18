@@ -1,9 +1,31 @@
 import React, { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Users, UserCheck, AlertTriangle, UserPlus, Download, Pencil, Trash2 } from 'lucide-react';
+import {
+  Users,
+  UserCheck,
+  AlertTriangle,
+  UserPlus,
+  Download,
+  Pencil,
+  Trash2,
+  X,
+  User,
+  Mail,
+  Shield,
+  Lock,
+  Building2,
+  Eye,
+  EyeOff,
+  Save,
+  Info,
+  ChevronDown,
+  UserPen,
+} from 'lucide-react';
 import { adminService } from '../../services/adminService';
 import { queryKeys } from '../../lib/queryKeys';
 import { useAuth } from '../../context/AuthContext';
+import useAppDispatch from '../../hooks/useAppDispatch';
+import { showToast } from '../../slices/uiSlice';
 import ConfirmModal from '../../components/Loadingmodal';
 import './UsersManagement.css';
 
@@ -66,6 +88,7 @@ function escapeCsvField(s) {
 
 export default function UsersManagement() {
   const queryClient = useQueryClient();
+  const dispatch = useAppDispatch();
   const { user: currentUser } = useAuth();
   const [pageError, setPageError] = useState('');
 
@@ -84,6 +107,8 @@ export default function UsersManagement() {
   const [editRole, setEditRole] = useState(ROLES.MEMBER);
   const [editOrgId, setEditOrgId] = useState('');
   const [editPassword, setEditPassword] = useState('');
+  const [showInvitePassword, setShowInvitePassword] = useState(false);
+  const [showEditPassword, setShowEditPassword] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState(null);
 
   const usersQuery = useQuery({
@@ -132,6 +157,7 @@ export default function UsersManagement() {
       setEditUser(null);
       setModalError('');
       await invalidateAll();
+      dispatch(showToast({ type: 'success', message: 'User updated successfully.' }));
     },
     onError: (e) => {
       setModalError(e.response?.data?.error || e.message);
@@ -172,12 +198,14 @@ export default function UsersManagement() {
 
   const openInvite = () => {
     setModalError('');
+    setShowInvitePassword(false);
     resetInvite();
     setInviteOpen(true);
   };
 
   const openEdit = (u) => {
     setModalError('');
+    setShowEditPassword(false);
     setEditName(u.name || '');
     setEditEmail(u.email || '');
     setEditRole(u.role || ROLES.MEMBER);
@@ -439,97 +467,154 @@ export default function UsersManagement() {
           role="presentation"
           onClick={(e) => e.target === e.currentTarget && !createMutation.isPending && setInviteOpen(false)}
         >
-          <div className="umgmt-modal" role="dialog" aria-labelledby="umgmt-invite-title">
-            <h3 id="umgmt-invite-title">Invite user</h3>
-            <p className="umgmt-modal-desc">Create an account. Password must be at least 6 characters with letters and numbers.</p>
+          <div className="umgmt-modal" role="dialog" aria-modal="true" aria-labelledby="umgmt-invite-title">
+            <div className="umgmt-modal-header">
+              <div className="umgmt-modal-header-main">
+                <div className="umgmt-modal-header-icon" aria-hidden>
+                  <UserPlus size={20} strokeWidth={2.25} />
+                </div>
+                <div className="umgmt-modal-header-text">
+                  <h3 id="umgmt-invite-title">Invite user</h3>
+                  <p className="umgmt-modal-desc">
+                    Create an account. Password must be at least 6 characters with letters and numbers.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                className="umgmt-modal-close"
+                aria-label="Close"
+                disabled={createMutation.isPending}
+                onClick={() => !createMutation.isPending && setInviteOpen(false)}
+              >
+                <X size={18} aria-hidden />
+              </button>
+            </div>
+
             {modalError && <div className="umgmt-modal-error">{modalError}</div>}
-            <form onSubmit={submitInvite}>
+
+            <form className="umgmt-modal-form" onSubmit={submitInvite}>
               <div className="umgmt-field">
                 <label className="umgmt-label" htmlFor="umgmt-inv-name">
-                  Name
+                  Name <span className="umgmt-required" aria-hidden>*</span>
                 </label>
-                <input
-                  id="umgmt-inv-name"
-                  className="umgmt-input"
-                  value={inviteName}
-                  onChange={(e) => setInviteName(e.target.value)}
-                  required
-                  minLength={2}
-                />
+                <div className="umgmt-input-wrap">
+                  <User className="umgmt-input-icon" size={18} aria-hidden />
+                  <input
+                    id="umgmt-inv-name"
+                    className="umgmt-input"
+                    value={inviteName}
+                    onChange={(e) => setInviteName(e.target.value)}
+                    placeholder="Full name"
+                    required
+                    minLength={2}
+                  />
+                </div>
               </div>
+
               <div className="umgmt-field">
                 <label className="umgmt-label" htmlFor="umgmt-inv-email">
-                  Email
+                  Email <span className="umgmt-required" aria-hidden>*</span>
                 </label>
-                <input
-                  id="umgmt-inv-email"
-                  className="umgmt-input"
-                  type="email"
-                  value={inviteEmail}
-                  onChange={(e) => setInviteEmail(e.target.value)}
-                  required
-                />
+                <div className="umgmt-input-wrap">
+                  <Mail className="umgmt-input-icon" size={18} aria-hidden />
+                  <input
+                    id="umgmt-inv-email"
+                    className="umgmt-input"
+                    type="email"
+                    value={inviteEmail}
+                    onChange={(e) => setInviteEmail(e.target.value)}
+                    placeholder="name@company.com"
+                    required
+                  />
+                </div>
               </div>
+
               <div className="umgmt-field">
                 <label className="umgmt-label" htmlFor="umgmt-inv-pass">
-                  Password
+                  Password <span className="umgmt-required" aria-hidden>*</span>
                 </label>
-                <input
-                  id="umgmt-inv-pass"
-                  className="umgmt-input"
-                  type="password"
-                  value={invitePassword}
-                  onChange={(e) => setInvitePassword(e.target.value)}
-                  required
-                  autoComplete="new-password"
-                />
+                <div className="umgmt-input-wrap umgmt-input-wrap--password">
+                  <Lock className="umgmt-input-icon" size={18} aria-hidden />
+                  <input
+                    id="umgmt-inv-pass"
+                    className="umgmt-input"
+                    type={showInvitePassword ? 'text' : 'password'}
+                    value={invitePassword}
+                    onChange={(e) => setInvitePassword(e.target.value)}
+                    placeholder="Create a password"
+                    required
+                    autoComplete="new-password"
+                  />
+                  <button
+                    type="button"
+                    className="umgmt-input-toggle"
+                    onClick={() => setShowInvitePassword((v) => !v)}
+                    aria-label={showInvitePassword ? 'Hide password' : 'Show password'}
+                  >
+                    {showInvitePassword ? <EyeOff size={18} aria-hidden /> : <Eye size={18} aria-hidden />}
+                  </button>
+                </div>
               </div>
+
               <div className="umgmt-field">
                 <label className="umgmt-label" htmlFor="umgmt-inv-role">
-                  Role
+                  Role <span className="umgmt-required" aria-hidden>*</span>
                 </label>
-                <select
-                  id="umgmt-inv-role"
-                  className="umgmt-select"
-                  value={inviteRole}
-                  onChange={(e) => setInviteRole(e.target.value)}
-                >
-                  <option value={ROLES.MEMBER}>Member</option>
-                  <option value={ROLES.ORG_ADMIN}>Org Admin</option>
-                  <option value={ROLES.PLATFORM_ADMIN}>Platform Admin</option>
-                </select>
+                <div className="umgmt-input-wrap umgmt-input-wrap--select">
+                  <Shield className="umgmt-input-icon" size={18} aria-hidden />
+                  <select
+                    id="umgmt-inv-role"
+                    className="umgmt-select"
+                    value={inviteRole}
+                    onChange={(e) => setInviteRole(e.target.value)}
+                  >
+                    <option value={ROLES.MEMBER}>Member</option>
+                    <option value={ROLES.ORG_ADMIN}>Org Admin</option>
+                    <option value={ROLES.PLATFORM_ADMIN}>Platform Admin</option>
+                  </select>
+                  <ChevronDown className="umgmt-select-chevron" size={18} aria-hidden />
+                </div>
               </div>
+
               {inviteRole !== ROLES.PLATFORM_ADMIN && (
                 <div className="umgmt-field">
                   <label className="umgmt-label" htmlFor="umgmt-inv-org">
-                    Organization
+                    Organization <span className="umgmt-required" aria-hidden>*</span>
                   </label>
-                  <select
-                    id="umgmt-inv-org"
-                    className="umgmt-select"
-                    value={inviteOrgId}
-                    onChange={(e) => setInviteOrgId(e.target.value)}
-                    required
-                  >
-                    <option value="">Select organization…</option>
-                    {organizations.map((o) => (
-                      <option key={o.id} value={o.id}>
-                        {o.name}
-                      </option>
-                    ))}
-                  </select>
+                  <div className="umgmt-input-wrap umgmt-input-wrap--select">
+                    <Building2 className="umgmt-input-icon" size={18} aria-hidden />
+                    <select
+                      id="umgmt-inv-org"
+                      className="umgmt-select"
+                      value={inviteOrgId}
+                      onChange={(e) => setInviteOrgId(e.target.value)}
+                      required
+                    >
+                      <option value="">Select organization…</option>
+                      {organizations.map((o) => (
+                        <option key={o.id} value={o.id}>
+                          {o.name}
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown className="umgmt-select-chevron" size={18} aria-hidden />
+                  </div>
                 </div>
               )}
+
               <div className="umgmt-modal-actions">
                 <button
                   type="button"
                   className="umgmt-btn-ghost"
                   onClick={() => !createMutation.isPending && setInviteOpen(false)}
+                  disabled={createMutation.isPending}
                 >
                   Cancel
                 </button>
                 <button type="submit" className="umgmt-btn-submit" disabled={createMutation.isPending}>
-                  Create user
+                  <UserPlus size={18} aria-hidden />
+                  {createMutation.isPending ? 'Creating…' : 'Create user'}
                 </button>
               </div>
             </form>
@@ -559,97 +644,157 @@ export default function UsersManagement() {
           role="presentation"
           onClick={(e) => e.target === e.currentTarget && !updateMutation.isPending && setEditUser(null)}
         >
-          <div className="umgmt-modal" role="dialog" aria-labelledby="umgmt-edit-title">
-            <h3 id="umgmt-edit-title">Edit user</h3>
-            <p className="umgmt-modal-desc">Update profile and access. Leave password blank to keep the current password.</p>
+          <div className="umgmt-modal" role="dialog" aria-modal="true" aria-labelledby="umgmt-edit-title">
+            <div className="umgmt-modal-header">
+              <div className="umgmt-modal-header-main">
+                <div className="umgmt-modal-header-icon" aria-hidden>
+                  <UserPen size={20} strokeWidth={2.25} />
+                </div>
+                <div className="umgmt-modal-header-text">
+                  <h3 id="umgmt-edit-title">Edit user</h3>
+                  <p className="umgmt-modal-desc">
+                    Update profile and access. Leave password blank to keep the current password.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                className="umgmt-modal-close"
+                aria-label="Close"
+                disabled={updateMutation.isPending}
+                onClick={() => !updateMutation.isPending && setEditUser(null)}
+              >
+                <X size={18} aria-hidden />
+              </button>
+            </div>
+
             {modalError && <div className="umgmt-modal-error">{modalError}</div>}
-            <form onSubmit={submitEdit}>
+
+            <form className="umgmt-modal-form" onSubmit={submitEdit}>
               <div className="umgmt-field">
                 <label className="umgmt-label" htmlFor="umgmt-ed-name">
-                  Name
+                  Name <span className="umgmt-required" aria-hidden>*</span>
                 </label>
-                <input
-                  id="umgmt-ed-name"
-                  className="umgmt-input"
-                  value={editName}
-                  onChange={(e) => setEditName(e.target.value)}
-                  required
-                  minLength={2}
-                />
+                <div className="umgmt-input-wrap">
+                  <User className="umgmt-input-icon" size={18} aria-hidden />
+                  <input
+                    id="umgmt-ed-name"
+                    className="umgmt-input"
+                    value={editName}
+                    onChange={(e) => setEditName(e.target.value)}
+                    placeholder="Full name"
+                    required
+                    minLength={2}
+                  />
+                </div>
               </div>
+
               <div className="umgmt-field">
                 <label className="umgmt-label" htmlFor="umgmt-ed-email">
-                  Email
+                  Email <span className="umgmt-required" aria-hidden>*</span>
                 </label>
-                <input
-                  id="umgmt-ed-email"
-                  className="umgmt-input"
-                  type="email"
-                  value={editEmail}
-                  onChange={(e) => setEditEmail(e.target.value)}
-                  required
-                />
+                <div className="umgmt-input-wrap">
+                  <Mail className="umgmt-input-icon" size={18} aria-hidden />
+                  <input
+                    id="umgmt-ed-email"
+                    className="umgmt-input"
+                    type="email"
+                    value={editEmail}
+                    onChange={(e) => setEditEmail(e.target.value)}
+                    placeholder="name@company.com"
+                    required
+                  />
+                </div>
               </div>
+
               <div className="umgmt-field">
                 <label className="umgmt-label" htmlFor="umgmt-ed-role">
-                  Role
+                  Role <span className="umgmt-required" aria-hidden>*</span>
                 </label>
-                <select
-                  id="umgmt-ed-role"
-                  className="umgmt-select"
-                  value={editRole}
-                  onChange={(e) => setEditRole(e.target.value)}
-                >
-                  <option value={ROLES.MEMBER}>Member</option>
-                  <option value={ROLES.ORG_ADMIN}>Org Admin</option>
-                  <option value={ROLES.PLATFORM_ADMIN}>Platform Admin</option>
-                </select>
+                <div className="umgmt-input-wrap umgmt-input-wrap--select">
+                  <Shield className="umgmt-input-icon" size={18} aria-hidden />
+                  <select
+                    id="umgmt-ed-role"
+                    className="umgmt-select"
+                    value={editRole}
+                    onChange={(e) => setEditRole(e.target.value)}
+                  >
+                    <option value={ROLES.MEMBER}>Member</option>
+                    <option value={ROLES.ORG_ADMIN}>Org Admin</option>
+                    <option value={ROLES.PLATFORM_ADMIN}>Platform Admin</option>
+                  </select>
+                  <ChevronDown className="umgmt-select-chevron" size={18} aria-hidden />
+                </div>
               </div>
+
               {editRole !== ROLES.PLATFORM_ADMIN && (
                 <div className="umgmt-field">
                   <label className="umgmt-label" htmlFor="umgmt-ed-org">
-                    Organization
+                    Organization <span className="umgmt-required" aria-hidden>*</span>
                   </label>
-                  <select
-                    id="umgmt-ed-org"
-                    className="umgmt-select"
-                    value={editOrgId}
-                    onChange={(e) => setEditOrgId(e.target.value)}
-                    required
-                  >
-                    <option value="">Select organization…</option>
-                    {organizations.map((o) => (
-                      <option key={o.id} value={o.id}>
-                        {o.name}
-                      </option>
-                    ))}
-                  </select>
+                  <div className="umgmt-input-wrap umgmt-input-wrap--select">
+                    <Building2 className="umgmt-input-icon" size={18} aria-hidden />
+                    <select
+                      id="umgmt-ed-org"
+                      className="umgmt-select"
+                      value={editOrgId}
+                      onChange={(e) => setEditOrgId(e.target.value)}
+                      required
+                    >
+                      <option value="">Select organization…</option>
+                      {organizations.map((o) => (
+                        <option key={o.id} value={o.id}>
+                          {o.name}
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown className="umgmt-select-chevron" size={18} aria-hidden />
+                  </div>
                 </div>
               )}
+
               <div className="umgmt-field">
                 <label className="umgmt-label" htmlFor="umgmt-ed-pass">
-                  New password (optional)
+                  New password
                 </label>
-                <input
-                  id="umgmt-ed-pass"
-                  className="umgmt-input"
-                  type="password"
-                  value={editPassword}
-                  onChange={(e) => setEditPassword(e.target.value)}
-                  autoComplete="new-password"
-                />
-                <div className="umgmt-hint">Only fill if you want to reset the password.</div>
+                <div className="umgmt-input-wrap umgmt-input-wrap--password">
+                  <Lock className="umgmt-input-icon" size={18} aria-hidden />
+                  <input
+                    id="umgmt-ed-pass"
+                    className="umgmt-input"
+                    type={showEditPassword ? 'text' : 'password'}
+                    value={editPassword}
+                    onChange={(e) => setEditPassword(e.target.value)}
+                    placeholder="Leave blank to keep current"
+                    autoComplete="new-password"
+                  />
+                  <button
+                    type="button"
+                    className="umgmt-input-toggle"
+                    onClick={() => setShowEditPassword((v) => !v)}
+                    aria-label={showEditPassword ? 'Hide password' : 'Show password'}
+                  >
+                    {showEditPassword ? <EyeOff size={18} aria-hidden /> : <Eye size={18} aria-hidden />}
+                  </button>
+                </div>
+                <p className="umgmt-hint">
+                  <Info size={14} aria-hidden />
+                  Only fill if you want to reset the password.
+                </p>
               </div>
+
               <div className="umgmt-modal-actions">
                 <button
                   type="button"
                   className="umgmt-btn-ghost"
                   onClick={() => !updateMutation.isPending && setEditUser(null)}
+                  disabled={updateMutation.isPending}
                 >
                   Cancel
                 </button>
                 <button type="submit" className="umgmt-btn-submit" disabled={updateMutation.isPending}>
-                  Save changes
+                  <Save size={18} aria-hidden />
+                  {updateMutation.isPending ? 'Saving…' : 'Save changes'}
                 </button>
               </div>
             </form>

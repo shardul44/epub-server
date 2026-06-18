@@ -30,6 +30,7 @@ import {
   clearActionError,
 } from '../../features/conversions/conversionsSlice';
 import JobCard, { JobGrid } from '../../components/JobCard';
+import { jobDisplayFileName } from '../../components/admin/conversionJobDisplay';
 import ConfirmModal from '../../components/Loadingmodal';
 import './ConversionJobs.css';
 
@@ -169,7 +170,7 @@ const JobRow = memo(({ job, onDelete, onStop, onRetry, onOpenEditor }) => {
           </span>
         </div>
       </td>
-      <td className="cj-row-pdf">{job.pdfFilename || (job.pdfDocumentId ?? job.pdfId)}</td>
+      <td className="cj-row-pdf">{jobDisplayFileName(job, String(job.pdfDocumentId ?? job.pdfId ?? '—'))}</td>
       <td>
         <span className={`cj-status-pill ${STATUS_CLASS[job.status] ?? 'cj-badge--info'}`}>
           {job.status.replace(/_/g, ' ')}

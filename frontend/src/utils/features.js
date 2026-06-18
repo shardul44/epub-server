@@ -40,10 +40,3 @@ export function hasAnyFeature(user, keys) {
   return keys.some((k) => featureCandidates(k).some((candidate) => f.includes(candidate)));
 }
 
-/** Features that unlock library routes (exports, media). */
-export const WORKFLOW_LIBRARY_FEATURES = [
-  'conversion.basic',
-  'kitaboo.import',
-  'sync_studio',
-  'interactive.content',
-];

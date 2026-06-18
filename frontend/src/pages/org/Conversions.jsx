@@ -19,6 +19,7 @@ import {
 import { mediaUrl } from '../../utils/mediaUrl';
 import { useJobPolling } from '../../hooks/useJobPolling';
 import ThumbnailImage from '../../components/ThumbnailImage';
+import { jobDisplayFileName } from '../../components/admin/conversionJobDisplay';
 import './Conversions.css';
 
 /* ─── Constants ───────────────────────────────────────────────── */
@@ -170,7 +171,9 @@ const JobCard = ({ job, onFocus, onDelete, onStop, onRetry, onImageEditor, navig
       {/* info */}
       <div className="cv-card-info">
         <div className="cv-card-title">Job #{jobId}</div>
-        <div className="cv-card-filename">{job.pdfFilename || `PDF ID: ${job.pdfDocumentId ?? job.pdfId}`}</div>
+        <div className="cv-card-filename">
+          {jobDisplayFileName(job, `PDF ID: ${job.pdfDocumentId ?? job.pdfId}`)}
+        </div>
         <div className="cv-card-pages">{job.totalPages ? `${job.totalPages} pages` : ''}</div>
       </div>
 

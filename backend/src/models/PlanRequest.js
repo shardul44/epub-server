@@ -28,6 +28,49 @@ export class PlanRequestModel {
         CONSTRAINT fk_plan_requests_reviewer FOREIGN KEY (reviewed_by_user_id) REFERENCES users(id) ON DELETE SET NULL
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     `);
+    try {
+      await pool.execute(
+        `ALTER TABLE plan_requests
+         ADD COLUMN addon_key VARCHAR(64) NULL COMMENT 'e.g. pages-500, seats-5' AFTER plan_id`,
+      );
+    } catch (e) {
+      if (e.code !== 'ER_DUP_FIELDNAME') throw e;
+    }
+    await this.ensureRequestTypeEnum();
+  }
+
+  /** Align request_type ENUM with application ('addon' + legacy 'quota') and backfill bad rows. */
+  static async ensureRequestTypeEnum() {
+    try {
+      await pool.execute(
+        `ALTER TABLE plan_requests
+         MODIFY COLUMN request_type ENUM('upgrade', 'addon', 'quota') NOT NULL`,
+      );
+    } catch (e) {
+      if (e.code !== 'ER_PARSE_ERROR' && e.code !== 'ER_UNSUPPORTED_PS') {
+        console.warn('[PlanRequestModel] ensureRequestTypeEnum alter:', e.message);
+      }
+    }
+    await pool.execute(
+      `UPDATE plan_requests
+       SET request_type = 'addon'
+       WHERE addon_key = 'quota-request'
+         AND (request_type = '' OR request_type IS NULL)`,
+    );
+    await pool.execute(
+      `UPDATE plan_requests
+       SET request_type = 'addon'
+       WHERE (request_type = '' OR request_type IS NULL)
+         AND addon_key IS NOT NULL
+         AND addon_key != ''
+         AND addon_key != 'quota-request'`,
+    );
+    await pool.execute(
+      `UPDATE plan_requests
+       SET addon_key = 'quota-request'
+       WHERE request_type = 'quota'
+         AND (addon_key IS NULL OR addon_key = '')`,
+    );
   }
 
   static async create({
@@ -62,6 +105,7 @@ export class PlanRequestModel {
               o.name AS organization_name,
               u.name AS requester_name,
               u.email AS requester_email,
+              u.role AS requester_role,
               p.name AS plan_name
        FROM plan_requests pr
        JOIN organizations o ON o.id = pr.organization_id
@@ -74,12 +118,21 @@ export class PlanRequestModel {
   }
 
   static async findPendingDuplicate({ organizationId, requestType, planId, addonKey }) {
+    if (addonKey) {
+      const [rows] = await pool.execute(
+        `SELECT id FROM plan_requests
+         WHERE organization_id = ? AND status = 'pending' AND addon_key <=> ?
+         LIMIT 1`,
+        [organizationId, addonKey],
+      );
+      return rows[0] || null;
+    }
     const [rows] = await pool.execute(
       `SELECT id FROM plan_requests
        WHERE organization_id = ? AND request_type = ? AND status = 'pending'
          AND (plan_id <=> ?) AND (addon_key <=> ?)
        LIMIT 1`,
-      [organizationId, requestType, planId, addonKey],
+      [organizationId, requestType, planId, addonKey ?? null],
     );
     return rows[0] || null;
   }
@@ -96,6 +149,7 @@ export class PlanRequestModel {
                       o.name AS organization_name,
                       u.name AS requester_name,
                       u.email AS requester_email,
+                      u.role AS requester_role,
                       p.name AS plan_name
                FROM plan_requests pr
                JOIN organizations o ON o.id = pr.organization_id
@@ -125,12 +179,26 @@ export class PlanRequestModel {
     return rows;
   }
 
-  static async updateStatus(id, { status, adminNote, reviewedByUserId }) {
+  static async updateStatus(id, { status, adminNote, reviewedByUserId, requestLabel, memberNote }) {
+    const sets = [
+      'status = ?',
+      'admin_note = ?',
+      'reviewed_by_user_id = ?',
+      'reviewed_at = CURRENT_TIMESTAMP',
+    ];
+    const params = [status, adminNote ?? null, reviewedByUserId ?? null];
+    if (requestLabel != null) {
+      sets.push('request_label = ?');
+      params.push(requestLabel);
+    }
+    if (memberNote != null) {
+      sets.push('member_note = ?');
+      params.push(memberNote);
+    }
+    params.push(id);
     await pool.execute(
-      `UPDATE plan_requests
-       SET status = ?, admin_note = ?, reviewed_by_user_id = ?, reviewed_at = CURRENT_TIMESTAMP
-       WHERE id = ?`,
-      [status, adminNote ?? null, reviewedByUserId ?? null, id],
+      `UPDATE plan_requests SET ${sets.join(', ')} WHERE id = ?`,
+      params,
     );
     return this.findById(id);
   }

@@ -26,10 +26,10 @@ import './AdminPlans.css';
 const FEATURE_TAXONOMY = [
   { id: 'reflowable_pdf_to_epub', label: 'Reflowable Pdf to EPub', category: 'Reflowable', keys: ['reflowable.pdf_to_epub', 'conversion.basic'] },
   { id: 'reflowable_audio_sync', label: 'Reflowable Audio Sync', category: 'Reflowable', keys: ['reflowable.audio_sync', 'sync_studio'] },
-  { id: 'hifi_fxl_pdf_to_epub', label: 'Hi-fi FXL Pdf to EPub', category: 'Hi-fi FXL', keys: ['hifi_fxl.pdf_to_epub', 'kitaboo.import'] },
-  { id: 'hifi_fxl_audio_sync', label: 'Hi-fi FXL Audio Sync', category: 'Hi-fi FXL', keys: ['hifi_fxl.audio_sync'] },
+  { id: 'hifi_fxl_pdf_to_epub', label: 'FXL Pdf to EPub', category: 'Hi-fi FXL', keys: ['hifi_fxl.pdf_to_epub', 'kitaboo.import'] },
+  { id: 'hifi_fxl_audio_sync', label: 'FXL Audio Sync', category: 'Hi-fi FXL', keys: ['hifi_fxl.audio_sync'] },
   { id: 'reflowable_epub_audio_sync', label: 'Reflowable EPUB to Audio Sync', category: 'Reflowable', keys: ['reflowable_epub.audio_sync'] },
-  { id: 'hifi_fxl_epub_audio_sync', label: 'Hi-fi FXL EPUB to Audio Sync', category: 'Hi-fi FXL', keys: ['hifi_fxl_epub.audio_sync'] },
+  { id: 'hifi_fxl_epub_audio_sync', label: 'FXL EPUB to Audio Sync', category: 'Hi-fi FXL', keys: ['hifi_fxl_epub.audio_sync'] },
   { id: 'accessibility', label: 'Accessibility', category: 'Tools', keys: ['accessibility', 'accessibility_tools'] },
   { id: 'epub_checker', label: 'Epub Checker', category: 'Tools', keys: ['epub_checker', 'epub_tools'] },
   { id: 'interactive_books', label: 'Interactive Books', category: 'Tools', keys: ['interactive_books', 'interactive.content'] },

@@ -57,12 +57,6 @@ export const queryKeys = {
     plans:   () => ['usage', 'plans'],
   },
 
-  // ── Media Assets ──────────────────────────────────────────────
-  media: {
-    all:  () => ['media'],
-    list: (scope = 'org', userId) => ['media', 'list', scope, queryUserPart(userId)],
-  },
-
   // ── Activity feed ─────────────────────────────────────────────
   activities: {
     all:  () => ['activities'],

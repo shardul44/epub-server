@@ -371,7 +371,8 @@
 .umgmt-modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.45);
+  background: rgba(15, 23, 42, 0.42);
+  backdrop-filter: blur(3px);
   z-index: 1200;
   display: flex;
   align-items: center;
@@ -382,48 +383,196 @@
 
 .umgmt-modal {
   width: 100%;
-  max-width: 440px;
+  max-width: 480px;
   max-height: calc(100vh - 40px);
   overflow-y: auto;
   background: #fff;
-  border-radius: 12px;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.18);
-  padding: 22px 22px 20px;
+  border-radius: 18px;
+  box-shadow:
+    0 24px 48px rgba(15, 23, 42, 0.14),
+    0 8px 16px rgba(15, 23, 42, 0.06);
+  display: flex;
+  flex-direction: column;
+}
+
+.umgmt-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 28px 28px 0;
+}
+
+.umgmt-modal-header-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  min-width: 0;
+}
+
+.umgmt-modal-header-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #dbeafe;
+  color: #1d4ed8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.umgmt-modal-header-text {
+  min-width: 0;
+  padding-top: 2px;
 }
 
 .umgmt-modal h3 {
   margin: 0 0 6px;
-  font-size: 1.15rem;
+  font-size: 1.2rem;
   font-weight: 700;
-  color: #111827;
+  color: #0f172a;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
 }
 
 .umgmt-modal-desc {
-  margin: 0 0 18px;
-  font-size: 0.85rem;
-  color: #6b7280;
+  margin: 0;
+  font-size: 0.875rem;
+  color: #64748b;
+  line-height: 1.5;
+}
+
+.umgmt-modal-close {
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 50%;
+  background: #f1f5f9;
+  color: #64748b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.umgmt-modal-close:hover:not(:disabled) {
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.umgmt-modal-close:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.umgmt-modal-form {
+  padding: 22px 28px 28px;
+  display: flex;
+  flex-direction: column;
 }
 
 .umgmt-field {
-  margin-bottom: 14px;
+  margin-bottom: 18px;
+}
+
+.umgmt-field:last-of-type {
+  margin-bottom: 0;
 }
 
 .umgmt-label {
   display: block;
-  font-size: 0.78rem;
+  font-size: 0.8125rem;
   font-weight: 600;
-  color: #2563eb;
-  margin-bottom: 6px;
+  color: #0f172a;
+  margin-bottom: 8px;
+}
+
+.umgmt-required {
+  color: #ef4444;
+  margin-left: 2px;
+}
+
+.umgmt-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.umgmt-input-icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #94a3b8;
+  pointer-events: none;
+  z-index: 1;
 }
 
 .umgmt-input,
 .umgmt-select {
   width: 100%;
   box-sizing: border-box;
-  padding: 9px 11px;
-  border: 1px solid #2563eb;
-  border-radius: 8px;
+  padding: 11px 14px 11px 42px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
   font-size: 0.9rem;
+  color: #0f172a;
+  background: #fff;
+  font-family: inherit;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.umgmt-input::placeholder {
+  color: #94a3b8;
+}
+
+.umgmt-input-wrap--password .umgmt-input {
+  padding-right: 44px;
+}
+
+.umgmt-input-wrap--select .umgmt-select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 40px;
+  cursor: pointer;
+}
+
+.umgmt-select-chevron {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #94a3b8;
+  pointer-events: none;
+}
+
+.umgmt-input-toggle {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #94a3b8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.umgmt-input-toggle:hover {
+  color: #475569;
+  background: #f8fafc;
 }
 
 .umgmt-input:focus,
@@ -433,62 +582,142 @@
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
 }
 
-.umgmt-hint {
-  font-size: 0.75rem;
+.umgmt-input-wrap:focus-within .umgmt-input-icon {
   color: #2563eb;
-  margin-top: 4px;
+}
+
+.umgmt-hint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8125rem;
+  color: #64748b;
+  margin: 8px 0 0;
+  line-height: 1.4;
+}
+
+.umgmt-hint svg {
+  flex-shrink: 0;
+  color: #94a3b8;
 }
 
 .umgmt-modal-actions {
   display: flex;
   justify-content: flex-end;
+  align-items: center;
+  flex-wrap: wrap;
   gap: 10px;
-  margin-top: 20px;
-  padding-top: 16px;
-  border-top: 1px solid #f3f4f6;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid #f1f5f9;
 }
 
 .umgmt-btn-ghost {
-  padding: 9px 14px;
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 18px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
   background: #fff;
   font-weight: 600;
   font-size: 0.9rem;
-  color: #2563eb;
+  color: #334155;
   cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .umgmt-btn-ghost:hover:not(:disabled) {
-  background: #f9fafb;
+  background: #f8fafc;
+  border-color: #cbd5e1;
+  color: #0f172a;
+}
+
+.umgmt-btn-ghost:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
 .umgmt-btn-submit {
-  padding: 9px 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 18px;
   border: none;
-  border-radius: 8px;
+  border-radius: 10px;
   background: #2563eb;
   color: #fff;
   font-weight: 600;
   font-size: 0.9rem;
   cursor: pointer;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.28);
+  transition:
+    background-color 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.15s ease;
 }
 
 .umgmt-btn-submit:hover:not(:disabled) {
-  background: #2563eb;
+  background: #1d4ed8;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.32);
+}
+
+.umgmt-btn-submit:active:not(:disabled) {
+  transform: translateY(1px);
 }
 
 .umgmt-btn-submit:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+  box-shadow: none;
 }
 
 .umgmt-modal-error {
-  margin-bottom: 12px;
-  padding: 10px 12px;
-  border-radius: 8px;
+  margin: 18px 28px 0;
+  padding: 11px 14px;
+  border-radius: 10px;
   background: #fef2f2;
   border: 1px solid #fecaca;
-  color: #2563eb;
-  font-size: 0.85rem;
+  color: #b91c1c;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+@media (max-width: 520px) {
+  .umgmt-modal-backdrop {
+    padding: 12px;
+    align-items: flex-end;
+  }
+
+  .umgmt-modal {
+    max-height: calc(100vh - 24px);
+    border-radius: 16px 16px 0 0;
+  }
+
+  .umgmt-modal-header {
+    padding: 22px 20px 0;
+  }
+
+  .umgmt-modal-form {
+    padding: 18px 20px 22px;
+  }
+
+  .umgmt-modal-error {
+    margin-left: 20px;
+    margin-right: 20px;
+  }
+
+  .umgmt-modal-actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .umgmt-btn-ghost,
+  .umgmt-btn-submit {
+    width: 100%;
+  }
 }
