@@ -29,6 +29,7 @@ import MainContent from '../../components/layout/MainContent';
 import RecentActivityPanel from '../../components/dashboard/RecentActivityPanel';
 import QuickActionsFab from '../../components/dashboard/QuickActionsFab';
 import '../Dashboard.css';
+import './orgDashboard.css';
 
 /* ─── helpers ─────────────────────────────────────────────────────────────── */
 
@@ -218,10 +219,6 @@ const OrgDashboard = () => {
       {/* ── Welcome Banner ── */}
       <div className="ds-welcome">
         <div className="ds-welcome-left">
-          <span className="ds-welcome-badge">
-            <span className="ds-badge-dot" />
-            Welcome back
-          </span>
           <h2 className="ds-welcome-title">
             Good to see you, {firstName}
           </h2>
@@ -359,7 +356,7 @@ const OrgDashboard = () => {
             <div className="ds-team-avatars" style={{ marginBottom: 20 }}>
               {teamData.members.slice(0, 4).map((m, i) => {
                 const initial = (m.name || m.email || '?')[0].toUpperCase();
-                const colors  = ['#4f46e5','#4f46e5','#4f46e5','#4f46e5'];
+                const colors  = ['#87BA17'];
                 return (
                   <span
                     key={m.id ?? i}

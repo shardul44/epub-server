@@ -5,13 +5,13 @@
 
 /* ── Design tokens (scoped to user sidebar) ── */
 .layout--user aside.sidebar.user-app-sidebar {
-  --user-sb-glass-bg: rgba(255, 255, 255, 0.15);
-  --user-sb-glass-bg-hover: rgba(255, 255, 255, 0.1);
-  --user-sb-glass-border: rgba(255, 255, 255, 0.14);
-  --user-sb-gold: #d4af37;
-  --user-sb-connector: rgba(255, 255, 255, 0.22);
-  --user-sb-footer-bg: rgba(0, 0, 0, 0.1);
-  --user-sb-profile-bg: rgba(0, 0, 0, 0.14);
+  /* --user-sb-glass-bg: #003317; */
+  /* --user-sb-glass-bg-hover: #003317; */
+  /* --user-sb-glass-border: #003317; */
+  --user-sb-gold: #003317;
+  --user-sb-connector: #003317;
+  /* --user-sb-footer-bg: rgba(0, 0, 0, 0.1); */
+  --user-sb-profile-bg: #003317;
 }
 
 /* ── Shell: fixed rail under .layout--user ── */
@@ -24,7 +24,8 @@
   box-sizing: border-box;
   z-index: 200;
   background: var(--sidebar-gradient);
-  box-shadow: 4px 0 28px rgba(35, 74, 50, 0.14);
+  /* box-shadow: 4px 0 28px rgba(6, 8, 7, 0.14); */
+  border-right: 1px solid #cecece;
   isolation: isolate;
   font-family: var(--font-sans);
 }
@@ -56,7 +57,7 @@
   border-radius: var(--radius-md);
   border-left: none !important;
   border-right: none !important;
-  color: #ffffff;
+  color: #797979;
   font-size: var(--text-md, 14px);
   font-weight: var(--app-weight-medium, 500);
   line-height: 1.25;
@@ -69,7 +70,7 @@
 }
 
 .layout--user aside.sidebar.user-app-sidebar .sidebar-link .sidebar-icon {
-  color: rgba(255, 255, 255, 0.9);
+  color: #A2A2A2; 
   width: 18px;
   height: 18px;
   flex-shrink: 0;
@@ -79,12 +80,12 @@
   background: var(--user-sb-glass-bg-hover);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
-  color: #ffffff;
+  color: #A2A2A2;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
 .layout--user aside.sidebar.user-app-sidebar .sidebar-link:hover .sidebar-icon {
-  color: #ffffff;
+  color: #A2A2A2;
 }
 
 .layout--user aside.sidebar.user-app-sidebar .sidebar-link.active {
@@ -92,7 +93,7 @@
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   border: 1px solid var(--user-sb-glass-border) !important;
-  color: #ffffff;
+  color: #003317;
   font-weight: var(--app-weight-semibold, 600);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.14),
@@ -100,7 +101,7 @@
 }
 
 .layout--user aside.sidebar.user-app-sidebar .sidebar-link.active .sidebar-icon {
-  color: #ffffff;
+  color: #003317;
 }
 
 .layout--user aside.sidebar.user-app-sidebar .sidebar-link.active::after {
@@ -158,7 +159,7 @@
   padding: 10px 14px;
   margin: 3px 12px;
   border-radius: var(--radius-md);
-  color: #ffffff;
+  color: #A2A2A2;
   font-size: var(--text-md, 14px);
   font-weight: var(--app-weight-medium, 500);
   line-height: 1.25;
@@ -174,7 +175,7 @@
   background: var(--user-sb-glass-bg-hover);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
-  color: #ffffff;
+  color: #A2A2A2;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
@@ -183,7 +184,7 @@
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   border: 1px solid var(--user-sb-glass-border) !important;
-  color: #ffffff;
+  color: #003317;  
   font-weight: var(--app-weight-semibold, 600);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.14),
@@ -269,7 +270,7 @@
 
 .user-sidebar-brand-title {
   font-family: var(--font-brand);
-  color: #ffffff;
+  color: #003317;
   font-weight: 700;
   font-size: var(--text-lg, 16px);
   letter-spacing: 0.04em;
@@ -278,18 +279,20 @@
 }
 
 .user-sidebar-brand-subtitle {
-  font-size: var(--text-sm, 11px);
-  color: rgba(255, 255, 255, 0.62);
+  font-size: 11px;
+  font-style: Semi Bold;
+  color: rgba(255, 255, 255, 0.62); 
   text-transform: uppercase;
   letter-spacing: var(--tracking-caps-wide, 0.12em);
-  font-weight: var(--app-weight-semibold, 600);
+  font-weight: 600;
 }
 
 .user-sidebar-brand-tag {
-  font-size: var(--text-xs, 9px);
+  font-size: 9px;
+  font-style: Bold;
   font-weight: var(--app-weight-bold, 700);
   letter-spacing: var(--tracking-caps-xl, 0.14em);
-  color: rgba(255, 255, 255, 0.55) !important;
+  color: #87BA17!important;
 }
 
 /* ── Nav label + badges ── */
@@ -340,11 +343,13 @@
 
 .user-sidebar-section-label {
   display: block;
-  font-size: var(--text-xs-plus, 10px);
-  font-weight: var(--app-weight-bold, 700);
+  font-family: Inter;
+  font-size: 12px;
+  font-style: Semi Bold;
+  font-weight: var(--app-weight-bold, 600);
   letter-spacing: var(--tracking-caps, 0.1em);
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.55);
+  color: #707078;
   padding: 18px 24px 8px;
   user-select: none;
 }
@@ -381,7 +386,7 @@
   height: 36px;
   border-radius: 50%;
   background: linear-gradient(135deg, #a8e6b8 0%, #5a9a6a 100%);
-  color: #fff;
+  color: #003317;
   font-size: 15px;
   font-weight: var(--app-weight-bold, 700);
   display: flex;
@@ -402,9 +407,10 @@
 }
 
 .user-sidebar-user-name {
-  font-size: var(--text-base, 13px);
+  font-size: 13px;
+  font-style: Semi Bold;
   font-weight: var(--app-weight-semibold, 600);
-  color: #ffffff;
+  color: #87BA17;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -413,7 +419,7 @@
 .user-sidebar-user-email {
   font-size: var(--text-sm, 11px);
   font-weight: var(--app-weight-normal, 400);
-  color: rgba(255, 255, 255, 0.62);
+  color: #D9D9D9;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -439,8 +445,9 @@
 .user-sidebar-logout.navbar-logout-btn {
   width: 100%;
   justify-content: center;
-  background: rgba(255, 255, 255, 0.08) !important;
-  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+  background: #003317 !important;
+  color: #87BA17 !important;
+  border: 1px solid #003317 !important;
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   border-radius: var(--radius-md) !important;
@@ -452,15 +459,8 @@
 }
 
 .user-sidebar-logout.navbar-logout-btn:hover {
-  background: rgba(255, 255, 255, 0.16) !important;
-  border-color: rgba(255, 255, 255, 0.34) !important;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1) !important;
-  transform: none;
-}
-
-.user-sidebar-logout.navbar-logout-btn:active {
-  transform: none;
-}
+  background: #003317 !important; color: #87BA17 !important;
+  border-color: #003317 !important; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1) !important; transform: none; }
 
 /* ── Sub-nav under expandable Conversions (tree connector lines) ── */
 .user-sidebar-sub-items {
@@ -489,10 +489,11 @@
   gap: 10px;
   padding: 7px 12px 7px 28px;
   border-radius: var(--radius-sm);
-  color: rgba(255, 255, 255, 0.62);
+  color: #A2A2A2;
   text-decoration: none;
-  font-size: var(--text-base, 13px);
-  font-weight: var(--app-weight-normal, 400);
+  font-size: 13px;
+  font-style: Semi Bold;
+  font-weight: 600;
   line-height: 1.25;
   position: relative;
   transition:
@@ -507,25 +508,24 @@
   top: 50%;
   width: 14px;
   height: 1px;
-  background: var(--user-sb-connector);
+  background: #003317;
 }
 
 .user-sidebar-sub-item:hover {
-  background: rgba(255, 255, 255, 0.08);
-  color: #ffffff;
+  color: #87BA17;
 }
 
 .user-sidebar-sub-item.active {
   background: transparent;
-  color: #ffffff;
-  font-weight: var(--app-weight-semibold, 600);
+  color: #87BA17;
+  font-weight: 600;
 }
 
 .user-sidebar-sub-dot {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.45);
+  background: #003317;
   flex-shrink: 0;
   opacity: 1;
 }

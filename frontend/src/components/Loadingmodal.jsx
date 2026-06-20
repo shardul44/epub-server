@@ -50,9 +50,6 @@ const ConfirmModal = ({
             <h2 id="cm-title" className="cm-title">{title}</h2>
             {subtitle && <p className="cm-subtitle">{subtitle}</p>}
           </div>
-          <button className="cm-close" onClick={onClose} aria-label="Close modal">
-            <X size={18} />
-          </button>
         </div>
 
         {/* ── Body ── */}

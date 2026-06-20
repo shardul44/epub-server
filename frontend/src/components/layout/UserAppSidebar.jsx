@@ -1,15 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
-  House,
-  Upload,
   RefreshCw,
-  ArrowLeftRight,
   Film,
-  PersonStanding,
-  ClipboardCheck,
   BookOpen,
-  SlidersVertical,
   Menu,
   X,
   LogOut,
@@ -19,6 +13,7 @@ import useLogout from '../../hooks/useLogout';
 import { hasFeature } from '../../utils/features';
 import { useSidebarBadges } from '../../hooks/useSidebarBadges';
 import AppLogo from '../AppLogo';
+import { DashboardIcon, UploadPdfIcon, ConversionsIcon, EpubCheckerIcon, InteractiveIcon, AccessibilityIcon } from '../icons/SidebarIcons';
 import { TENANT_DASHBOARD } from '../../utils/authRedirect';
 
 import './Layout.css';
@@ -218,12 +213,12 @@ export default function UserAppSidebar({ onCollapse }) {
 
         <nav className="sidebar-nav">
           <span className="user-sidebar-section-label">Workflow</span>
-          <NavRow to={TENANT_DASHBOARD} icon={House} label="Dashboard" isActive={active.home} />
+          <NavRow to={TENANT_DASHBOARD} icon={DashboardIcon} label="Dashboard" isActive={active.home} />
 
           {(showConversion || showKitaboo) && (
             <NavRow
               to="/pdfs/upload"
-              icon={Upload}
+              icon={UploadPdfIcon}
               label="Upload PDF"
               isActive={active.pdfsUpload}
             />
@@ -238,7 +233,7 @@ export default function UserAppSidebar({ onCollapse }) {
           )}
           {showWorkflowNav && (
             <ExpandableNav
-              icon={ArrowLeftRight}
+              icon={ConversionsIcon}
               label="Conversions"
               isActive={active.conversions}
               navigateTo={
@@ -286,7 +281,7 @@ export default function UserAppSidebar({ onCollapse }) {
           {showAccessibility && (
             <NavRow
               to="/accessibility"
-              icon={PersonStanding}
+              icon={AccessibilityIcon}
               label="Accessibility"
               isActive={active.accessibility}
             />
@@ -294,7 +289,7 @@ export default function UserAppSidebar({ onCollapse }) {
           {showEpubTools && (
             <NavRow
               to="/epub-checker"
-              icon={ClipboardCheck}
+              icon={EpubCheckerIcon}
               label="EPUB Checker"
               isActive={active.epubChecker}
             />
@@ -302,7 +297,7 @@ export default function UserAppSidebar({ onCollapse }) {
           {showInteractive && (
             <NavRow
               to="/interactive"
-              icon={SlidersVertical}
+              icon={InteractiveIcon}
               label="Interactive"
               isActive={active.interactive}
             />

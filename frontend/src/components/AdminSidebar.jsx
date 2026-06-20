@@ -9,13 +9,10 @@ import { useState, useEffect, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useLocation } from 'react-router-dom';
 import {
-  Home,
-  Activity,
   BarChart3,
   Briefcase,
   Package,
   Users,
-  RefreshCw,
   Settings,
   CreditCard,
   Terminal,
@@ -30,6 +27,7 @@ import useLogout from '../hooks/useLogout';
 import { useAppBootstrap } from '../hooks/queries/useAppBootstrap';
 import { adminService } from '../services/adminService';
 import AppLogo from './AppLogo';
+import { DashboardIcon, ActivityIcon, ConversionsIcon } from './icons/SidebarIcons';
 import { PLATFORM_ADMIN_DASHBOARD } from '../utils/authRedirect';
 
 import './layout/Layout.css';
@@ -128,13 +126,13 @@ const AdminSidebar = ({ onCollapse }) => {
             <AppLogo size={40} />
           </div>
           <div className="navbar-brand-text">
-            <span className="navbar-brand-title">PDF to EPUB</span>
+            <span className="navbar-brand-title">TUNR</span>
             <span className="navbar-brand-subtitle admin-sidebar-brand-tag">Converter</span>
           </div>
         </div>
         <nav className="sidebar-nav">
           <span className="admin-sidebar-section-label">Overview</span>
-          <NavRow to={PLATFORM_ADMIN_DASHBOARD} icon={Home} label="Dashboard" isActive={active.home} />
+          <NavRow to={PLATFORM_ADMIN_DASHBOARD} icon={DashboardIcon} label="Dashboard" isActive={active.home} />
           
           <NavRow
             to="/admin/analytics"
@@ -172,14 +170,14 @@ const AdminSidebar = ({ onCollapse }) => {
           />
           <NavRow
             to="/admin/conversions"
-            icon={RefreshCw}
+            icon={ConversionsIcon}
             label="Conversions"
             isActive={active.conversions}
           />
           <span className="admin-sidebar-section-label">Configuration</span>
           <NavRow
             to="/admin/activity"
-            icon={Activity}
+            icon={ActivityIcon}
             label="Activity"
             isActive={active.activity}
             end={<CountBadge count={activityCount} tone="mint" />}

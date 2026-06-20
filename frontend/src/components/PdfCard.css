@@ -208,14 +208,14 @@
 }
 
 .pdc-badge-reflow {
-  background: rgba(61, 122, 82, 0.82);
-  color: #fff;
+  background: #d6e8ad;
+  color: #000000;
   backdrop-filter: blur(4px);
 }
 
 .pdc-badge-fxl {
-  background: rgba(45, 95, 63, 0.8);
-  color: #fff;
+  background: #d6e8ad;
+  color: #000000;
   backdrop-filter: blur(4px);
 }
 
@@ -330,8 +330,8 @@
   justify-content: center;
   gap: 4px;
   padding: 6px 8px;
-  background: var(--brand-primary-gradient, linear-gradient(135deg, #4a9162 0%, #3d7a52 50%, #2d5f3f 100%));
-  color: #fff;
+  background: #87BA17;
+  color: #000000;
   border: none;
   border-radius: 7px;
   font-size: 11px;
@@ -348,15 +348,16 @@
   flex-shrink: 0;
 }
 .pdc-overlay-primary:hover {
-  background: linear-gradient(135deg, #4a9162 0%, var(--brand-primary-hover, #2d5f3f) 100%);
+  background: #87BA17;
   transform: translateY(-1px);
 }
 .pdc-overlay-primary:active { transform: translateY(0); }
 
 .pdc-overlay-hifi {
-  background: linear-gradient(135deg, #5c9f71 0%, #4a9162 55%, #39744e 100%);
+  background: #87BA17; 
+  color: #000000;
 }
-.pdc-overlay-hifi:hover { background: linear-gradient(135deg, #4a9162 0%, #2d5f3f 100%); }
+.pdc-overlay-hifi:hover { background: #87BA17; }
 
 /* Icon-only buttons (eye, three-dot) */
 .pdc-overlay-icon-btn {

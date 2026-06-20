@@ -149,7 +149,7 @@
 }
 
 .ds-activity-job--completed .ds-activity-job-accent {
-  background: #10b981;
+  background: #003317;
 }
 
 .ds-activity-job--in-progress .ds-activity-job-accent,
@@ -364,7 +364,7 @@
 
 .ds-activity-job-bar-track {
   height: 5px;
-  background: #e5e7eb;
+  background: #87BA17;
   border-radius: 99px;
   overflow: hidden;
 }
@@ -388,8 +388,8 @@
 }
 
 .ds-activity-job-pill--completed {
-  background: #ecfdf5;
-  color: #059669;
+  background: #d6e8ad;
+  color: #ffffff;
 }
 
 .ds-activity-job-pill--in-progress,

@@ -269,9 +269,6 @@ const EpubSyncImport = () => {
                     <Upload size={28} />
                   </div>
                   <p className="esi-dropzone-title">Drop your EPUB here</p>
-                  <p className="esi-dropzone-sub">
-                    or click to browse · .epub up to 200 MB
-                  </p>
                   <button
                     type="button"
                     className="esi-choose-btn"

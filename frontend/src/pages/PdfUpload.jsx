@@ -63,7 +63,7 @@ const LayoutCard = ({ value, selected, onSelect, title, tag, tagColor, icon, des
     aria-pressed={selected}
     disabled={disabled}
   >
-    {recommended && <span className="pu-recommended">Recommended</span>}
+   
     <div className="pu-layout-card-top">
       <span className="pu-layout-icon">{icon}</span>
       <span className="pu-layout-title">
@@ -279,13 +279,6 @@ const PdfUpload = () => {
                   <p className="pu-dropzone-sub">
                     or <span className="pu-dropzone-link">browse from your computer</span>
                   </p>
-                  <div className="pu-dropzone-hints">
-                    <span>PDF only</span>
-                    <span className="pu-dot">·</span>
-                    <span>Up to 200 MB</span>
-                    <span className="pu-dot">·</span>
-                    <span>Max 1000 pages</span>
-                  </div>
                 </div>
               ) : (
                 <div className="pu-file-preview">

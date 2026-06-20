@@ -9,8 +9,8 @@
 .ds-root.ui-page .ds-topnav {
   min-height: 72px;
   padding: 14px clamp(14px, 3vw, 32px);
-  background: var(--surface-warm, #fafaf7);
-  border-bottom: 1px solid #e8ebe4;
+  background:  #e6ebe8; 
+  border-bottom: 1px solid #e6ebe8;
 }
 
 .ds-root.ui-page .ds-topnav-title {
@@ -64,31 +64,64 @@
 
 .ds-root.ui-page .tile-icon--blue,
 .ds-root.ui-page .ds-tile-icon.tile-icon--blue {
-  background: var(--brand-primary-light, #e8f5ec);
-  color: var(--brand-primary, #3d7a52);
+  background: #f0f7ef;
+  color: #a0c8b0;
+  border-color: #d8eede;
 }
 
+/* All icon variants — soft/ghosted for user dashboard */
+.ds-root.ui-page .tile-icon--green,
+.ds-root.ui-page .ds-tile-icon.tile-icon--green {
+  background: #f0fdf4;
+  color: #86c8a0;
+  border-color: #d4eddc;
+}
+
+.ds-root.ui-page .tile-icon--amber,
+.ds-root.ui-page .ds-tile-icon.tile-icon--amber {
+  background: #fffbf0;
+  color: #c8a870;
+  border-color: #f0e0b8;
+}
+
+.ds-root.ui-page .tile-icon--red,
+.ds-root.ui-page .ds-tile-icon.tile-icon--red {
+  background: #fff4f2;
+  color: #c89080;
+  border-color: #f0d8d4;
+}
+
+/* Badge — flat colored text, no pill */
 .ds-root.ui-page .badge--blue,
 .ds-root.ui-page .ds-tile-badge.badge--blue {
   color: var(--brand-primary-hover, #2d5f3f);
-  background: var(--brand-primary-light, #e8f5ec);
-  border: 1px solid var(--brand-primary-mid, #b8dcc4);
+  background: none;
+  border: none;
+  padding: 0;
 }
 
-.ds-root.ui-page .stat-val--blue {
+.ds-root.ui-page .badge--green,
+.ds-root.ui-page .ds-tile-badge.badge--green {
+  color: #22c55e;
+  background: none;
+  border: none;
+  padding: 0;
+}
+
+.ds-root.ui-page .badge--amber,
+.ds-root.ui-page .ds-tile-badge.badge--amber {
   color: var(--brand-primary, #3d7a52);
+  background: none;
+  border: none;
+  padding: 0;
 }
 
-.ds-root.ui-page .stat-val--purple {
-  color: #4a7c59;
-}
-
-.ds-root.ui-page .ds-tile-icon {
-  border-radius: var(--radius-md, 12px);
-}
-
-.ds-root.ui-page .ds-tile-badge {
-  border-radius: var(--radius-pill, 999px);
+.ds-root.ui-page .badge--red,
+.ds-root.ui-page .ds-tile-badge.badge--red {
+  color: #22c55e;
+  background: none;
+  border: none;
+  padding: 0;
 }
 
 .ds-root.ui-page .ds-container {
@@ -304,7 +337,7 @@
   width: 100%;
   min-width: 0;
   box-sizing: border-box;
-  background: var(--surface-card, #ffffff);
+  background: #003317;
   border: 1px solid #e8ebe4;
   border-radius: var(--radius-lg, 16px);
   padding: 20px 24px;
@@ -356,7 +389,7 @@
   font-weight: var(--app-weight-bold, 700);
   letter-spacing: var(--tracking-tight, -0.03em);
   line-height: var(--leading-tight, 1.2);
-  color: #1a1f1c;
+  color: #ffffff;
 }
 
 .ud-hero-desc {

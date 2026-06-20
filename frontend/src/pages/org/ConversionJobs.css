@@ -8,8 +8,8 @@
   --cj-border: #e5e7eb;
   --cj-text: #111827;
   --cj-muted: #6b7280;
-  --cj-blue: var(--brand-primary, #3d7a52);
-  --cj-blue-lt: var(--brand-primary-light, #e8f5ec);
+  --cj-blue: #87BA17;
+  --cj-blue-lt: #003317;
   --cj-green-lt: #f0fdf4;
   --cj-green-mid: #bbf7d0;
   --cj-red: #dc2626;
@@ -393,7 +393,7 @@
 }
 
 .cj-banner .cj-panel--done {
-  background: #f0fdf4;
+  background: #d6e8ad;
   border-color: #bbf7d0;
 }
 
@@ -436,7 +436,7 @@
 .cj-panel-name {
   font-size: 14px;
   font-weight: 700;
-  color: #111827;
+  color: #87BA17;
   line-height: 1.3;
 }
 
@@ -635,7 +635,7 @@
 
 /* ═══ Job card — aligned with Image FXL Editor .ife-job-card ═══════ */
 .cj-card {
-  --cj-accent: var(--brand-primary, #3d7a52);
+  --cj-accent: #003317;
   container-type: inline-size;
   display: flex;
   flex-direction: row;
@@ -656,7 +656,7 @@
 }
 
 .cj-card--theme-reflow {
-  --cj-accent: #22c55e;
+  --cj-accent: #87BA17;
 }
 
 .cj-card--theme-reflow.cj-card--running {
@@ -664,7 +664,7 @@
 }
 
 .cj-card--state-done {
-  --cj-accent: #16a34a;
+  --cj-accent: #003317;
 }
 
 .cj-card--theme-fxl.cj-card--state-done {
@@ -673,13 +673,11 @@
 
 .cj-card.cj-card--theme-fxl.cj-card--state-done {
   padding: 20px;
+  
 }
 
 .cj-card:hover {
-  border-color: #c6e6d0;
-  box-shadow:
-    0 16px 38px rgba(15, 23, 42, 0.1),
-    0 0 0 4px rgba(61, 122, 82, 0.08);
+  border-color: #87BA17;
   transform: translateY(-3px);
 }
 
@@ -914,6 +912,7 @@
   line-height: 1.1;
   display: -webkit-box;
   -webkit-line-clamp: 1;
+  line-clamp: 1;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
@@ -1396,6 +1395,7 @@
   .cj-card-pdf-name {
     font-size: 16px;
     -webkit-line-clamp: 2;
+    line-clamp: 2;
   }
 
   .cj-card-actions {
@@ -1469,6 +1469,7 @@
   .cj-card-pdf-name {
     font-size: 15px;
     -webkit-line-clamp: 2;
+    line-clamp: 2;
   }
 
   .cj-card-metrics {

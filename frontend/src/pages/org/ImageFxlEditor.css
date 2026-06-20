@@ -4,12 +4,12 @@
    ═══════════════════════════════════════════════════════════════ */
 
 :root {
-  --ife-blue:     #2563eb;
+  --ife-blue:     #87BA17;
   --ife-purple:   #7c3aed;
-  --ife-blue-lt:  #eff6ff;
-  --ife-blue-mid: #dbeafe;
+  --ife-blue-lt:   #003317;
+  --ife-blue-mid: #003317;
   --ife-green:    #22c55e;
-  --ife-green-lt: #f0fdf4;
+  --ife-green-lt: #71eb96;
   --ife-border:   #e5e7eb;
   --ife-bg:       #f7f7f2;
   --ife-white:    #ffffff;
@@ -28,7 +28,6 @@
   min-width: 0;
   flex: 1;
   background: var(--ife-bg);
-  overflow: hidden;
   overflow-x: clip;
 }
 
@@ -199,9 +198,9 @@
   margin-top: 2px;
 }
 .ife-selector-info--warn {
-  background: #fffbeb;
-  border-color: #fde68a;
-  color: #92400e;
+  background: #003317;
+  border-color: #003317;
+  color: #87BA17;
 }
 
 .ife-selector-loading {
@@ -533,6 +532,7 @@
   line-height: 1.25;
   display: -webkit-box;
   -webkit-line-clamp: 2;
+  line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }

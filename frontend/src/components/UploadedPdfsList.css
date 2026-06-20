@@ -48,7 +48,6 @@
   color: var(--brand-primary-hover, #2d5f3f);
   font-size: 11.5px;
   font-weight: 700;
-  border: 1px solid var(--brand-primary-mid, #b8dcc4);
 }
 
 .upl-header-right {
@@ -184,8 +183,8 @@
 
 .upl-view-btn--active {
   border-color: var(--brand-primary, #3d7a52);
-  background: var(--brand-primary-light, #e8f5ec);
-  color: var(--brand-primary, #3d7a52);
+  /* background: var(--brand-primary-light, #e8f5ec); */
+  color: var(--brand-primary, #ffffff);
 }
 
 .upl-view-btn:hover:not(.upl-view-btn--active) {
@@ -370,17 +369,14 @@
 }
 
 .upl-layout-badge--reflow {
-  background: var(--brand-primary-light, #e8f5ec);
-  color: var(--brand-primary-hover, #2d5f3f);
-  border: 1px solid var(--brand-primary-mid, #b8dcc4);
+  background:#d6e8ad;
+  color:#000000;
 
 }
 
 .upl-layout-badge--fixed {
-  background: #eef6f0;
-  color: #2d5f3f;
-  border: 1px solid #d5e8db;
-
+  background: #d6e8ad;
+  color: #000000;
 }
 
 .upl-actions {

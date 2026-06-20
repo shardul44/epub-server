@@ -263,10 +263,7 @@ export default function UserDashboard() {
       
       
      
-      <Link to="/pdfs/upload" className="ds-navbar-btn ds-navbar-btn--ghost">
-        <CloudUpload size={16} strokeWidth={2} aria-hidden className="ds-navbar-btn-icon" />
-        Upload PDF
-      </Link>
+     
       <Link to="/conversions" className="ds-navbar-btn ds-navbar-btn--primary">
         <span className="ds-navbar-btn-plus">+</span>
         New conversion
