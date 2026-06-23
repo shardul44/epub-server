@@ -34,6 +34,23 @@
   border-right: 1px solid #cecece;
   isolation: isolate;
   font-family: var(--font-sans);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-width: 0;
+}
+
+.org-admin-sidebar .sidebar-nav {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+
+.org-admin-sidebar .user-sidebar-brand,
+.org-admin-sidebar .user-sidebar-footer {
+  flex-shrink: 0;
 }
 
 .layout--org-admin aside.sidebar.org-admin-sidebar::before {
@@ -137,21 +154,6 @@
   border-radius: 3px 0 0 3px;
 }
 
-@media (max-width: 1024px) {
-  .layout--org-admin aside.sidebar.org-admin-sidebar:not(.sidebar--mobile-open) .sidebar-link {
-    justify-content: center;
-    gap: 0;
-    padding: 12px 8px;
-    margin: 3px 6px;
-  }
-
-  .layout--org-admin aside.sidebar.org-admin-sidebar:not(.sidebar--mobile-open) .sidebar-link.active::after {
-    left: auto;
-    right: -6px;
-    border-radius: 3px 0 0 3px;
-  }
-}
-
 /* Expandable row button */
 .layout--org-admin aside.sidebar.org-admin-sidebar .sidebar-link.sidebar-link--expandable {
   width: calc(100% - 24px);
@@ -224,24 +226,6 @@
   left: auto;
   right: -6px;
   border-radius: 3px 0 0 3px;
-}
-
-@media (max-width: 1024px) {
-  .layout--org-admin aside.sidebar.org-admin-sidebar:not(.sidebar--mobile-open) .user-sidebar-sub-items {
-    display: none !important;
-  }
-
-  .layout--org-admin aside.sidebar.org-admin-sidebar:not(.sidebar--mobile-open) .sidebar-link--expandable {
-    justify-content: center;
-    padding: 12px 8px;
-    margin: 3px 6px;
-  }
-
-  .layout--org-admin aside.sidebar.org-admin-sidebar:not(.sidebar--mobile-open) .sidebar-link--expandable.active::after {
-    left: auto;
-    right: -6px;
-    border-radius: 3px 0 0 3px;
-  }
 }
 
 /* ── Brand ── */
@@ -590,11 +574,11 @@
 }
 
 .org-admin-sidebar-overlay {
-  display: none;
   position: fixed;
   inset: 0;
   background: rgba(0, 0, 0, 0.4);
   backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
   z-index: 900;
 }
 
@@ -628,61 +612,54 @@
   padding: 10px;
 }
 
+/* ── Tablet + mobile: off-canvas drawer (≤1024px) ── */
 @media (max-width: 1024px) {
-  .layout--org-admin aside.sidebar.org-admin-sidebar:not(.sidebar--mobile-open) .user-sidebar-section-label,
-  .layout--org-admin aside.sidebar.org-admin-sidebar:not(.sidebar--mobile-open) .user-sidebar-label,
-  .layout--org-admin aside.sidebar.org-admin-sidebar:not(.sidebar--mobile-open) .user-sidebar-badge,
-  .layout--org-admin aside.sidebar.org-admin-sidebar:not(.sidebar--mobile-open) .user-sidebar-brand-text,
-  .layout--org-admin aside.sidebar.org-admin-sidebar:not(.sidebar--mobile-open) .user-sidebar-user-info,
-  .layout--org-admin aside.sidebar.org-admin-sidebar:not(.sidebar--mobile-open) .user-sidebar-logout > span {
-    display: none !important;
-  }
-
-  .layout--org-admin aside.sidebar.org-admin-sidebar:not(.sidebar--mobile-open) .user-sidebar-brand {
-    justify-content: center;
-    padding: 16px 8px;
-  }
-
-  .layout--org-admin aside.sidebar.org-admin-sidebar:not(.sidebar--mobile-open) .user-sidebar-user {
-    justify-content: center;
-    padding: 8px;
-  }
-
-  .layout--org-admin aside.sidebar.org-admin-sidebar:not(.sidebar--mobile-open) .user-sidebar-footer {
-    padding: 12px 8px;
-    align-items: center;
-  }
-
-  .layout--org-admin aside.sidebar.org-admin-sidebar:not(.sidebar--mobile-open) .user-sidebar-logout {
-    justify-content: center;
-    padding: 10px;
-  }
-}
-
-@media (max-width: 768px) {
   .org-admin-mobile-toggle {
     display: flex;
   }
 
-  .org-admin-sidebar-overlay {
-    display: block;
+  .layout--org-admin {
+    grid-template-columns: minmax(0, 1fr) !important;
+    overflow-x: hidden;
   }
 
-  .layout--org-admin aside.sidebar.sidebar--mobile-open {
-    transform: translateX(0) !important;
-    z-index: 1000;
+  .layout--org-admin .main-content--org-admin {
+    grid-column: 1 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0;
+    padding-top: 52px;
+    overflow-x: hidden;
   }
 
-  .layout--org-admin aside.sidebar.org-admin-sidebar {
-    width: min(280px, 86vw);
-    top: 0;
-    bottom: 0;
+  .layout--org-admin > aside.sidebar.org-admin-sidebar {
+    position: fixed !important;
+    left: 0 !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    width: min(280px, 86vw) !important;
+    max-width: 86vw;
     padding-top: 52px;
     box-sizing: border-box;
+    transform: translateX(-100%);
+    transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+    will-change: transform;
+    z-index: 1000;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .layout--org-admin > aside.sidebar.org-admin-sidebar.sidebar--mobile-open {
+    transform: translateX(0) !important;
+    box-shadow: 4px 0 24px rgba(35, 74, 50, 0.2);
+    pointer-events: auto;
   }
 
   .layout--org-admin aside.sidebar.org-admin-sidebar .sidebar-link {
     justify-content: flex-start;
+    gap: 14px;
     margin: 3px 12px;
     padding: 10px 14px;
     border-left: none !important;
@@ -695,56 +672,51 @@
     border-radius: 0 3px 3px 0;
   }
 
-  .layout--org-admin aside.sidebar.org-admin-sidebar .sidebar-link .user-sidebar-label,
-  .layout--org-admin aside.sidebar.org-admin-sidebar .sidebar-link .user-sidebar-badge {
-    display: inline-flex !important;
-  }
-
-  .layout--org-admin aside.sidebar.org-admin-sidebar.sidebar--mobile-open .user-sidebar-section-label {
-    display: block !important;
-  }
-
-  .layout--org-admin aside.sidebar.org-admin-sidebar.sidebar--mobile-open .user-sidebar-brand-text {
-    display: flex !important;
-  }
-
-  .layout--org-admin aside.sidebar.org-admin-sidebar.sidebar--mobile-open .user-sidebar-user-info {
-    display: flex !important;
-  }
-
-  .layout--org-admin aside.sidebar.org-admin-sidebar.sidebar--mobile-open .user-sidebar-logout > span {
-    display: inline !important;
-  }
-
-  .layout--org-admin aside.sidebar.org-admin-sidebar.sidebar--mobile-open .user-sidebar-brand {
+  .layout--org-admin aside.sidebar.org-admin-sidebar .sidebar-link--expandable {
     justify-content: flex-start;
-    padding: 20px 24px 16px;
-  }
-
-  .layout--org-admin aside.sidebar.org-admin-sidebar.sidebar--mobile-open .user-sidebar-footer {
-    align-items: stretch;
-    padding: 14px 16px 16px;
-  }
-
-  .layout--org-admin aside.sidebar.org-admin-sidebar.sidebar--mobile-open .user-sidebar-logout {
-    justify-content: center;
-  }
-
-  .layout--org-admin aside.sidebar.org-admin-sidebar.sidebar--mobile-open .user-sidebar-sub-items {
-    display: flex !important;
-  }
-
-  .layout--org-admin aside.sidebar.org-admin-sidebar.sidebar--mobile-open .sidebar-link--expandable {
-    justify-content: flex-start;
+    width: calc(100% - 24px);
     margin: 3px 12px;
     padding: 10px 14px;
     border-left: none !important;
     border-right: none !important;
   }
 
-  .layout--org-admin aside.sidebar.org-admin-sidebar.sidebar--mobile-open .sidebar-link--expandable.active::after {
+  .layout--org-admin aside.sidebar.org-admin-sidebar .sidebar-link--expandable.active::after {
     left: -12px;
     right: auto;
     border-radius: 0 3px 3px 0;
+  }
+
+  .layout--org-admin aside.sidebar.org-admin-sidebar .user-sidebar-sub-items {
+    display: flex !important;
+  }
+
+  /* Drawer always shows full labels (override icon-rail / collapsed rules) */
+  .layout--org-admin aside.sidebar.org-admin-sidebar .user-sidebar-section-label {
+    display: block !important;
+  }
+
+  .layout--org-admin aside.sidebar.org-admin-sidebar .user-sidebar-label,
+  .layout--org-admin aside.sidebar.org-admin-sidebar .user-sidebar-badge {
+    display: inline-flex !important;
+  }
+
+  .layout--org-admin aside.sidebar.org-admin-sidebar .user-sidebar-brand-text,
+  .layout--org-admin aside.sidebar.org-admin-sidebar .user-sidebar-user-info {
+    display: flex !important;
+  }
+
+  .layout--org-admin aside.sidebar.org-admin-sidebar .user-sidebar-logout > span {
+    display: inline !important;
+  }
+
+  .org-admin-sidebar .user-sidebar-brand {
+    justify-content: flex-start;
+    padding: 14px 25px 10px;
+  }
+
+  .org-admin-sidebar .user-sidebar-footer {
+    align-items: stretch;
+    padding: 14px 16px 16px;
   }
 }

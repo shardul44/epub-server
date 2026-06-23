@@ -544,8 +544,8 @@
 }
 
 .ot-role-option--selected {
-  border-color: #87BA17;
-  background: #d6e8ad;
+  border-color: #87BA17; 
+  background: #87BA17;
   box-shadow: 0 0 0 4px rgba(135, 186, 23, 0.14);
 }
 

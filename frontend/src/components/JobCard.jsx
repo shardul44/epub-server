@@ -16,6 +16,7 @@ import '../pages/org/ConversionJobs.css';
 import { isFixedLayout } from '../hooks/useConversionActions';
 import PdfThumbnail from './PdfThumbnail';
 import { pdfViewUrl } from '../services/api';
+import { jobDurationMs } from './admin/conversionJobDisplay';
 
 const MAX_RETRIES = 3;
 
@@ -47,6 +48,7 @@ const fmtDurationMs = (ms) => {
   if (h > 0) return `${h}h ${m % 60}m`;
   if (m > 0) return `${m}m ${sec % 60}s`;
   if (sec > 0) return `${sec}s`;
+  if (ms >= 0) return '<1s';
   return '—';
 };
 
@@ -79,13 +81,6 @@ const estimateEta = (job) => {
   if (elapsed < 4000) return '—';
   const remaining = (elapsed / pct) * (100 - pct);
   return fmtDurationMs(remaining);
-};
-
-const jobDurationMs = (job) => {
-  const end = job.completedAt || job.updatedAt;
-  const start = job.createdAt;
-  if (!start || !end) return null;
-  return new Date(end).getTime() - new Date(start).getTime();
 };
 
 function buildPdfViewUrl(pdfDocumentId) {

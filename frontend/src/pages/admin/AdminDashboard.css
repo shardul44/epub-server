@@ -109,9 +109,9 @@
   min-width: 20px;
   padding: 2px 7px;
   border-radius: 10px;
-  background: #fff3cd;
-  color: #7a4a00;
-  border: 1px solid #f0d080;
+  background: #87BA17;
+  color: #ffffff; 
+  border: 1px solid #87BA17;
   font-size: 11px;
   font-weight: 700;
 }
@@ -125,6 +125,12 @@
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.adm-nav-icon svg {
+  width: 22px;
+  height: 22px;
+  display: block;
 }
 
 /* ── Stat cards (matches .ds-stat-tile) ──────────────────────────── */
@@ -159,6 +165,12 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+}
+
+.adm-stat-icon svg {
+  width: 22px;
+  height: 22px;
+  display: block;
 }
 
 .adm-stat-icon--blue {
@@ -209,32 +221,16 @@
   letter-spacing: -0.02em;
 }
 
-.adm-stat-trend {
-  margin: 2px 0 0;
-  font-size: 0.75rem;
-  font-weight: 600;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  flex-wrap: wrap;
-  line-height: 1.35;
-}
-
-.adm-stat-trend--up {
-  color: #2d6e1a;
-}
-
-.adm-stat-trend--down {
-  color: #b52d1a;
-}
-
-.adm-stat-trend--muted {
-  color: var(--adm-text-subtle);
-  font-weight: 500;
-}
-
 /* ── Two-column row ─────────────────────────────────────────────── */
 .adm-row2 {
+  --adm-chart-bar: var(--adm-brand);
+  --adm-chart-1: #87BA17;
+  --adm-chart-2: #5a9e12;
+  --adm-chart-3: #3a7a25;
+  --adm-chart-4: #a8d870;
+  --adm-chart-5: #6f9c0f;
+  --adm-chart-6: #4a7a18;
+
   display: grid;
   grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
   gap: 14px;

@@ -42,7 +42,7 @@ import { hasAnyFeature, hasFeature } from '../../utils/features';
 
 import AppLogo from '../AppLogo';
 
-import { DashboardIcon, TeamUsersIcon, UsageIcon, AccessibilityIcon, InteractiveIcon, ConversionsIcon } from '../icons/SidebarIcons';
+import { DashboardIcon, TeamUsersIcon, UsageIcon, AccessibilityIcon, InteractiveIcon, ConversionsIcon, ActivityIcon } from '../icons/SidebarIcons';
 
 import { TENANT_DASHBOARD } from '../../utils/authRedirect';
 
@@ -410,6 +410,8 @@ const OrgAdminSidebar = ({ onCollapse, pdfCount = 0, conversionCount = 0 }) => {
 
       orgTeam: path.startsWith('/org/team'),
 
+      activity: path === '/activity' || path.startsWith('/activity/'),
+
     }),
 
     [path],
@@ -745,6 +747,18 @@ const OrgAdminSidebar = ({ onCollapse, pdfCount = 0, conversionCount = 0 }) => {
                 label="Team Users"
 
                 isActive={active.orgTeam}
+
+              />
+
+              <NavRow
+
+                to="/activity"
+
+                icon={ActivityIcon}
+
+                label="Activity"
+
+                isActive={active.activity}
 
               />
 

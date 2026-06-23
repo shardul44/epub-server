@@ -1,7 +1,7 @@
 import express from 'express';
 import multer from 'multer';
 import { KitabooFxlService } from '../services/KitabooFxlService.js';
-import { kitabooFxlJobStore } from '../services/kitabooFxlJobStore.js';
+import { kitabooFxlJobStore, createdAtFromJobId } from '../services/kitabooFxlJobStore.js';
 import { PdfDocumentModel } from '../models/PdfDocument.js';
 import { KitabooZoneModel } from '../models/KitabooZone.js';
 import { successResponse, errorResponse } from '../utils/responseHandler.js';
@@ -97,7 +97,7 @@ router.get('/ready/:jobId', async (req, res) => {
         const hasWebp = await fs.access(webpDir).then(() => true).catch(() => false);
         const hasHighFi = await fs.access(highFiDir).then(() => true).catch(() => false);
         if (hasWebp || hasHighFi) {
-          kitabooFxlJobStore.restore(jobId, fromDb.pdfId);
+          kitabooFxlJobStore.restore(jobId, fromDb.pdfId, fromDb);
           job = kitabooFxlJobStore.get(jobId);
         } else {
           return successResponse(res, { ready: false });
@@ -261,18 +261,23 @@ async function buildKitabooJobsList(user, scope) {
   const fromDb = await KitabooZoneModel.getDistinctJobs();
   const recovered = fromDb
     .filter(({ jobId }) => !inMemoryIds.has(String(jobId)))
-    .map(({ jobId, pdfId }) => ({
-      jobId,
-      pdfId: String(pdfId),
-      pdfDocumentId: parseInt(pdfId, 10),
-      jobType: 'FXL',
-      id: jobId,
-      status: 'COMPLETED',
-      progressPercentage: 100,
-      currentStep: 'Complete',
-      createdAt: null,
-      completedAt: null,
-    }));
+    .map(({ jobId, pdfId, createdAt, updatedAt }) => {
+      const startAt = createdAtFromJobId(jobId) ?? createdAt;
+      const endAt = updatedAt ?? startAt;
+      return {
+        jobId,
+        pdfId: String(pdfId),
+        pdfDocumentId: parseInt(pdfId, 10),
+        jobType: 'FXL',
+        id: jobId,
+        status: 'COMPLETED',
+        progressPercentage: 100,
+        currentStep: 'Complete',
+        createdAt: startAt,
+        updatedAt: endAt,
+        completedAt: endAt,
+      };
+    });
   const merged = [...inMemory, ...recovered].sort((a, b) => {
     const dateA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
     const dateB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
@@ -398,7 +403,7 @@ router.get('/job/:jobId', async (req, res) => {
     if (!job) {
       const fromDb = await KitabooZoneModel.getJobByJobId(jobId);
       if (fromDb) {
-        kitabooFxlJobStore.restore(jobId, fromDb.pdfId);
+        kitabooFxlJobStore.restore(jobId, fromDb.pdfId, fromDb);
         job = kitabooFxlJobStore.get(jobId);
       }
     }
@@ -759,7 +764,7 @@ router.post('/save-zones/:jobId/:pageNumber', async (req, res) => {
     if (!job) {
       const fromDb = await KitabooZoneModel.getJobByJobId(jobId);
       if (fromDb) {
-        kitabooFxlJobStore.restore(jobId, fromDb.pdfId);
+        kitabooFxlJobStore.restore(jobId, fromDb.pdfId, fromDb);
         job = kitabooFxlJobStore.get(jobId);
       }
     }
@@ -785,7 +790,7 @@ router.post('/human-audio/:jobId/full', kitabooSingleBookAudioUpload.single('aud
     let job = kitabooFxlJobStore.get(jobId);
     if (!job) {
       const fromDb = await KitabooZoneModel.getJobByJobId(jobId);
-      if (fromDb) kitabooFxlJobStore.restore(jobId, fromDb.pdfId);
+      if (fromDb) kitabooFxlJobStore.restore(jobId, fromDb.pdfId, fromDb);
       job = kitabooFxlJobStore.get(jobId);
     }
     if (!job) return errorResponse(res, 'Job not found', 404);
@@ -811,7 +816,7 @@ router.post('/human-audio/:jobId/:pageNumber', kitabooHumanAudioUpload.single('a
     let job = kitabooFxlJobStore.get(jobId);
     if (!job) {
       const fromDb = await KitabooZoneModel.getJobByJobId(jobId);
-      if (fromDb) kitabooFxlJobStore.restore(jobId, fromDb.pdfId);
+      if (fromDb) kitabooFxlJobStore.restore(jobId, fromDb.pdfId, fromDb);
       job = kitabooFxlJobStore.get(jobId);
     }
     if (!job) return errorResponse(res, 'Job not found', 404);
@@ -839,7 +844,7 @@ router.post('/clean-page/:jobId/:pageNumber', kitabooCleanPageUpload.single('ima
     let job = kitabooFxlJobStore.get(jobId);
     if (!job) {
       const fromDb = await KitabooZoneModel.getJobByJobId(jobId);
-      if (fromDb) kitabooFxlJobStore.restore(jobId, fromDb.pdfId);
+      if (fromDb) kitabooFxlJobStore.restore(jobId, fromDb.pdfId, fromDb);
       job = kitabooFxlJobStore.get(jobId);
     }
     if (!job) return errorResponse(res, 'Job not found', 404);
@@ -906,7 +911,7 @@ router.post('/publish/:jobId', async (req, res) => {
     if (!job) {
       const fromDb = await KitabooZoneModel.getJobByJobId(jobId);
       if (fromDb) {
-        kitabooFxlJobStore.restore(jobId, fromDb.pdfId);
+        kitabooFxlJobStore.restore(jobId, fromDb.pdfId, fromDb);
         job = kitabooFxlJobStore.get(jobId);
       }
     }
@@ -1246,7 +1251,7 @@ async function ensureKitabooJobForSyncStudio(jobId) {
   if (!job) {
     const fromDb = await KitabooZoneModel.getJobByJobId(jobId);
     if (fromDb) {
-      kitabooFxlJobStore.restore(jobId, fromDb.pdfId);
+      kitabooFxlJobStore.restore(jobId, fromDb.pdfId, fromDb);
       job = kitabooFxlJobStore.get(jobId);
     }
   }

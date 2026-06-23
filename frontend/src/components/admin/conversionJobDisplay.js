@@ -2,11 +2,42 @@ export function jobIdOf(job) {
   return job?.id ?? job?.jobId;
 }
 
+export function jobCreatedAtMs(job) {
+  const raw = jobCreatedAtFromId(job) ?? job?.createdAt;
+  if (!raw) return NaN;
+  const t = new Date(raw).getTime();
+  return Number.isFinite(t) ? t : NaN;
+}
+
+/** FXL job ids are Date.now() at pipeline start. */
+export function jobCreatedAtFromId(job) {
+  const id = job?.id ?? job?.jobId;
+  if (id == null || id === '') return null;
+  const n = Number(id);
+  if (!Number.isFinite(n) || n < 1e11) return null;
+  const d = new Date(n);
+  return Number.isFinite(d.getTime()) ? d.toISOString() : null;
+}
+
+export function jobCompletedAtMs(job) {
+  const raw = job?.completedAt ?? job?.updatedAt;
+  if (!raw) return NaN;
+  const t = new Date(raw).getTime();
+  return Number.isFinite(t) ? t : NaN;
+}
+
+export function jobDurationMs(job) {
+  const start = jobCreatedAtMs(job);
+  const end = jobCompletedAtMs(job);
+  if (!Number.isFinite(start) || !Number.isFinite(end) || end < start) return null;
+  return Math.max(0, end - start);
+}
+
 export function durationSeconds(job) {
-  const start = job?.createdAt ? new Date(job.createdAt).getTime() : NaN;
-  const end = job?.completedAt ? new Date(job.completedAt).getTime() : NaN;
-  if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) return null;
-  const sec = (end - start) / 1000;
+  const ms = jobDurationMs(job);
+  if (ms == null) return null;
+  const sec = ms / 1000;
+  if (sec < 1) return '<1s';
   if (sec < 10) return `${sec.toFixed(1)}s`;
   if (sec < 120) return `${Math.round(sec)}s`;
   return `${(sec / 60).toFixed(1)}m`;

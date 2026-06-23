@@ -365,7 +365,6 @@
 .de-btn-primary {
   background: var(--brand-primary-gradient, linear-gradient(135deg, #4a9162 0%, #3d7a52 50%, #2d5f3f 100%));
   color: #fff;
-  box-shadow: 0 4px 14px var(--brand-primary-shadow, rgba(61, 122, 82, 0.22));
 }
 
 .de-btn-primary:hover:not(:disabled) {

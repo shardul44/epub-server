@@ -9,7 +9,12 @@ import {
   CartesianGrid,
   Tooltip,
 } from 'recharts';
-import { FileText, CheckCircle2, Clock, BarChart3 } from 'lucide-react';
+import {
+  UploadPdfIcon,
+  EpubCheckerIcon,
+  ConversionsIcon,
+  OrganizationsIcon,
+} from '../../components/icons/SidebarIcons';
 import { useConversionsQuery } from '../../hooks/queries/useConversionsQuery';
 import { adminService } from '../../services/adminService';
 import './PlatformAnalytics.css';
@@ -275,7 +280,7 @@ export default function PlatformAnalytics() {
         <section className="pan-kpis" aria-label="Key metrics">
           <div className="pan-kpi">
             <div className="pan-kpi-icon pan-kpi-icon--blue" aria-hidden>
-              <FileText size={20} />
+              <UploadPdfIcon />
             </div>
             <div className="pan-kpi-body">
               <div className="pan-kpi-label">Pages processed</div>
@@ -290,7 +295,7 @@ export default function PlatformAnalytics() {
 
           <div className="pan-kpi">
             <div className="pan-kpi-icon pan-kpi-icon--green" aria-hidden>
-              <CheckCircle2 size={20} />
+              <EpubCheckerIcon />
             </div>
             <div className="pan-kpi-body">
               <div className="pan-kpi-label">Success rate</div>
@@ -315,7 +320,7 @@ export default function PlatformAnalytics() {
 
           <div className="pan-kpi">
             <div className="pan-kpi-icon pan-kpi-icon--amber" aria-hidden>
-              <Clock size={20} />
+              <ConversionsIcon />
             </div>
             <div className="pan-kpi-body">
               <div className="pan-kpi-label">Avg conversion</div>
@@ -344,7 +349,7 @@ export default function PlatformAnalytics() {
 
           <div className="pan-kpi">
             <div className="pan-kpi-icon pan-kpi-icon--teal" aria-hidden>
-              <BarChart3 size={20} />
+              <OrganizationsIcon />
             </div>
             <div className="pan-kpi-body">
               <div className="pan-kpi-label">Active orgs</div>

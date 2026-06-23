@@ -13,21 +13,29 @@ import {
   Cell,
 } from 'recharts';
 import {
-  Briefcase,
-  UserCog,
-  Inbox,
-  Users,
-  CloudUpload,
-  RefreshCw,
   TrendingUp,
   TrendingDown,
 } from 'lucide-react';
+import {
+  OrganizationsIcon,
+  PlanRequestsIcon,
+  TeamUsersIcon,
+  UploadPdfIcon,
+  ConversionsIcon,
+} from '../../components/icons/SidebarIcons';
 import { useAppBootstrap } from '../../hooks/queries/useAppBootstrap';
 import { useConversionsQuery } from '../../hooks/queries/useConversionsQuery';
 import { adminService } from '../../services/adminService';
 import './AdminDashboard.css';
 
-const DONUT_COLORS = ['#87BA17', '#003317', '#2d6e1a', '#a8d870', '#6f9c0f', '#5a8018'];
+const DONUT_COLORS = [
+  'var(--adm-chart-1)',
+  'var(--adm-chart-2)',
+  'var(--adm-chart-3)',
+  'var(--adm-chart-4)',
+  'var(--adm-chart-5)',
+  'var(--adm-chart-6)',
+];
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 function startOfMondayWeek(d) {
@@ -221,28 +229,22 @@ export default function AdminDashboard() {
       <div className="adm-grid4">
         <Link to="/admin/organizations" className="adm-nav-card">
           <span className="adm-nav-icon" aria-hidden>
-            <Briefcase size={22} />
+            <OrganizationsIcon />
           </span>
           Organizations &amp; clients
         </Link>
         <Link to="/admin/plan-requests" className="adm-nav-card">
           <span className="adm-nav-icon" aria-hidden>
-            <Inbox size={22} />
+            <PlanRequestsIcon />
           </span>
           Plan requests
           {pendingPlanRequests > 0 && (
             <span className="adm-nav-badge">{pendingPlanRequests > 99 ? '99+' : pendingPlanRequests}</span>
           )}
         </Link>
-        <Link to="/admin/conversions" className="adm-nav-card">
-          <span className="adm-nav-icon" aria-hidden>
-            <RefreshCw size={22} />
-          </span>
-          View conversions
-        </Link>
         <Link to="/admin/users" className="adm-nav-card">
           <span className="adm-nav-icon" aria-hidden>
-            <UserCog size={22} />
+            <TeamUsersIcon />
           </span>
           Manage users
         </Link>
@@ -251,67 +253,43 @@ export default function AdminDashboard() {
       <div className="adm-grid4">
         <div className="adm-stat">
           <div className="adm-stat-icon adm-stat-icon--blue" aria-hidden>
-            <Briefcase size={22} strokeWidth={2} />
+            <OrganizationsIcon />
           </div>
           <div className="adm-stat-body">
             <span className="adm-stat-label">Organizations</span>
             <div className="adm-stat-value">{loading ? '—' : orgCount}</div>
-            <div
-              className={`adm-stat-trend ${
-                newOrgsThisMonth > 0 ? 'adm-stat-trend--up' : 'adm-stat-trend--muted'
-              }`}
-            >
-              {newOrgsThisMonth > 0 ? (
-                <>
-                  <TrendingUp size={14} strokeWidth={2.5} aria-hidden />+{newOrgsThisMonth} this month
-                </>
-              ) : (
-                'No new orgs this month'
-              )}
-            </div>
           </div>
         </div>
 
         <div className="adm-stat">
           <div className="adm-stat-icon adm-stat-icon--teal" aria-hidden>
-            <Users size={22} strokeWidth={2} />
+            <TeamUsersIcon />
           </div>
           <div className="adm-stat-body">
             <span className="adm-stat-label">Total users</span>
             <div className="adm-stat-value">{loading ? '—' : totalUsers.toLocaleString()}</div>
-            <div className="adm-stat-trend adm-stat-trend--muted">Across all organizations</div>
           </div>
         </div>
 
         <div className="adm-stat">
           <div className="adm-stat-icon adm-stat-icon--amber" aria-hidden>
-            <CloudUpload size={22} strokeWidth={2} />
+            <UploadPdfIcon />
           </div>
           <div className="adm-stat-body">
             <span className="adm-stat-label">PDF pages used</span>
             <div className="adm-stat-value">
               {loading ? '—' : totalPagesUsed.toLocaleString()}
             </div>
-            <div className={`adm-stat-trend adm-stat-trend--${pdfWeekTrend.tone}`}>
-              {pdfWeekTrend.tone === 'up' && <TrendingUp size={14} strokeWidth={2.5} aria-hidden />}
-              {pdfWeekTrend.tone === 'down' && <TrendingDown size={14} strokeWidth={2.5} aria-hidden />}
-              {pdfWeekTrend.text}
-            </div>
           </div>
         </div>
 
         <div className="adm-stat">
           <div className="adm-stat-icon adm-stat-icon--violet" aria-hidden>
-            <RefreshCw size={22} strokeWidth={2} />
+            <ConversionsIcon />
           </div>
           <div className="adm-stat-body">
             <span className="adm-stat-label">Conversions today</span>
             <div className="adm-stat-value">{loading ? '—' : todayJobCount}</div>
-            <div className={`adm-stat-trend adm-stat-trend--${convTodayTrend.tone}`}>
-              {convTodayTrend.tone === 'up' && <TrendingUp size={14} strokeWidth={2.5} aria-hidden />}
-              {convTodayTrend.tone === 'down' && <TrendingDown size={14} strokeWidth={2.5} aria-hidden />}
-              {convTodayTrend.text}
-            </div>
           </div>
         </div>
       </div>
@@ -360,19 +338,19 @@ export default function AdminDashboard() {
                   />
                   <YAxis hide domain={[0, 'dataMax + 3']} allowDataOverflow={false} />
                   <Tooltip
-                    cursor={{ fill: 'rgba(241, 245, 249, 0.5)' }}
+                    cursor={{ fill: 'rgba(135, 186, 23, 0.12)' }}
                     formatter={(v) => [v, 'PDF uploads']}
                     labelFormatter={(l) => l}
                     contentStyle={{
                       borderRadius: 10,
-                      border: '1px solid #e5e7eb',
+                      border: '1px solid var(--adm-border, #e4e6df)',
                       fontSize: 12,
                     }}
                   />
                   <Bar
                     dataKey="uploads"
                     name="uploads"
-                    fill="#3b82f6"
+                    fill="var(--adm-chart-bar)"
                     radius={[8, 8, 0, 0]}
                     maxBarSize={64}
                   />

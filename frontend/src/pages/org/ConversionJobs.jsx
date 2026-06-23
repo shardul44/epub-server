@@ -82,7 +82,7 @@ const FocusedJobBanner = memo(({ job, onDismiss, onNavigate }) => {
 
   return (
     <div className="cj-banner">
-      <button className="cj-banner-close" onClick={onDismiss} aria-label="Dismiss">
+      <button type="button" className="cj-banner-close" onClick={onDismiss} aria-label="Dismiss">
         <X size={14} />
       </button>
 
@@ -251,6 +251,7 @@ const ConversionJobs = () => {
   // ── Local UI state (ephemeral — not worth persisting) ─────────
   const [deleteModal, setDeleteModal] = useState({ open: false, job: null, loading: false });
   const [currentPage, setCurrentPage] = useState(1);
+  const suppressAutoFocusRef = useRef(false);
 
   // ── React Query (server state) ────────────────────────────────
   const { jobs, isPending, isLoading: loading, error: pollError, refresh } = useConversionsQuery({
@@ -287,9 +288,9 @@ const ConversionJobs = () => {
     ? jobs.find(j => String(j.id ?? j.jobId) === String(focusedJobId)) ?? null
     : null;
 
-  /* auto-focus first completed job (only if nothing is focused yet) */
+  /* auto-focus first completed job once on load; skip after user dismisses banner */
   useEffect(() => {
-    if (focusedJobId) return;
+    if (focusedJobId || suppressAutoFocusRef.current) return;
     const first = jobs.find(j => j.status === 'COMPLETED');
     if (first) dispatch(setFocusedJobId(String(first.id ?? first.jobId)));
   }, [jobs, focusedJobId, dispatch]);
@@ -432,7 +433,10 @@ const ConversionJobs = () => {
         {/* ── Focused job banner ── */}
         <FocusedJobBanner
           job={focusedJob}
-          onDismiss={() => dispatch(setFocusedJobId(null))}
+          onDismiss={() => {
+            suppressAutoFocusRef.current = true;
+            dispatch(setFocusedJobId(null));
+          }}
           onNavigate={handleFocusNavigate}
         />
 

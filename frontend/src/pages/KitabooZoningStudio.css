@@ -262,7 +262,7 @@
 .kitaboo-page-thumb-image-wrap {
   width: 100%;
   aspect-ratio: 3 / 4;
-  background: #ff0404;
+  background: #ffffff; 
   border: 1px solid #e5e7eb;
   border-radius: 6px;
   overflow: hidden;

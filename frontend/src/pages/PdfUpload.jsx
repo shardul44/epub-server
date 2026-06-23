@@ -130,15 +130,6 @@ const PdfUpload = () => {
     clearFile();
   };
 
-  // Auto-close success modal after 1 seconds and return to upload view.
-  useEffect(() => {
-    if (!uploadModalOpen || uploadModalStatus !== 'success') return undefined;
-    const closeTimer = setTimeout(() => {
-      dismissUploadModal();
-    }, 1000);
-    return () => clearTimeout(closeTimer);
-  }, [uploadModalOpen, uploadModalStatus]);
-
   /* ── file helpers ── */
   const validateAndSet = (f) => {
     setLocalError('');
@@ -235,9 +226,6 @@ const PdfUpload = () => {
             <p className="pu-main-sub">
               Add a PDF to your library. Open <strong>My PDFs</strong> and click <strong>Convert</strong> when you are ready to start.
             </p>
-            <span className="pu-encrypted-badge">
-              <ShieldCheck size={14} /> Encrypted upload
-            </span>
           </div>
 
           <form onSubmit={handleSubmit} noValidate>

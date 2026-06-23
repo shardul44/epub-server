@@ -429,7 +429,6 @@
   line-height: 1;
   width: 100%;
   transition: background 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
-  box-shadow: 0 4px 14px var(--brand-primary-shadow, rgba(0, 51, 23, 0.22));
 }
 
 .aw-run-btn svg { flex-shrink: 0; }
@@ -439,8 +438,8 @@
 }
 
 .aw-run-btn:hover:not(:disabled) {
-  background: linear-gradient(135deg, #4a9162 0%, var(--brand-primary-hover, #2d5f3f) 100%);
-  box-shadow: 0 6px 18px rgba(61, 122, 82, 0.32);
+  background: #87BA17;
+  box-shadow: 0 6px 18px rgba(135, 186, 23, 0.32); 
   transform: translateY(-1px);
 }
 

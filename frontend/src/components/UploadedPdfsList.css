@@ -249,7 +249,7 @@
 }
 
 .upl-row--highlight td {
-  background: var(--brand-primary-light, #e8f5ec) !important;
+  background: #ffffff !important;
 }
 
 .upl-name-cell {
@@ -437,7 +437,6 @@
   font-size: 12.5px;
   font-weight: 700;
   letter-spacing: 0.01em;
-  box-shadow: 0 8px 18px var(--brand-primary-shadow, rgba(61, 122, 82, 0.22));
   cursor: pointer;
   transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
 }

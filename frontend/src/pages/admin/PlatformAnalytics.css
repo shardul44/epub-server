@@ -104,6 +104,12 @@
   flex-shrink: 0;
 }
 
+.pan-kpi-icon svg {
+  width: 22px;
+  height: 22px;
+  display: block;
+}
+
 .pan-kpi-icon--blue {
   background: #eef4e6;
   color: #3a7a25;

@@ -73,6 +73,7 @@ const SystemLogs              = lazy(() => import('../pages/admin/SystemLogs'));
 const PlatformSetting         = lazy(() => import('../pages/admin/PlatformSetting'));
 const PlatformAnalytics       = lazy(() => import('../pages/admin/PlatformAnalytics'));
 const OrgTeam                 = lazy(() => import('../pages/org/OrgTeam'));
+const Activity                = lazy(() => import('../pages/Activity'));
 const Usage                   = lazy(() => import('../pages/org/usage'));
 const InteractiveBooks        = lazy(() => import('../pages/interactive/InteractiveBooks'));
 const InteractiveEditor       = lazy(() => import('../pages/interactive/InteractiveEditor'));
@@ -229,10 +230,13 @@ export default function AppRouter() {
           />
           <Route path="org/media-library" element={<Navigate to="/" replace />} />
           <Route path="org/usage"         element={<Navigate to="/usage" replace />} />
-          <Route path="activity"          element={<Navigate to="/" replace />} />
-          <Route path="admin/activity"    element={<Navigate to="/admin/dashboard" replace />} />
+          <Route path="activity"          element={lazyEl(Activity)} />
           </Route>
 
+          <Route
+            path="admin/activity"
+            element={<Navigate to="/admin/dashboard" replace />}
+          />
 
           {/* Platform-admin gated */}
           <Route

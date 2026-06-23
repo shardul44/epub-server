@@ -20,15 +20,21 @@
 /* ── Page header (matches .ds-topnav + title block) ────────────── */
 .ac-header {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 14px clamp(14px, 3vw, 32px) clamp(14px, 2.5vw, 20px);
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  width: 100%;
+  min-height: 70px;
+  height: auto;
+  padding: 12px clamp(14px, 3vw, 32px);
   background: #e6ebe8;
   border-bottom: 1px solid #e6ebe8;
   box-sizing: border-box;
   position: sticky;
   top: 0;
-  z-index: 40;
+  z-index: 50;
+  flex-shrink: 0;
 }
 
 .ac-header-left {

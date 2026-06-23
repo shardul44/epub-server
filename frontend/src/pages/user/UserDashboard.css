@@ -32,6 +32,7 @@
 .ds-root.ui-page .ds-navbar-btn--ghost {
   background: var(--surface-card, #fff);
   border-color: #e8ebe4;
+  font-family: Science Gothic, var(--font-brand, sans-serif);
 }
 
 .ds-root.ui-page .ds-navbar-btn--ghost:hover {
@@ -909,8 +910,8 @@
   color: #b45309;
 }
 .ud-insight-icon--blue {
-  background: var(--brand-primary-light, #e8f5ec);
-  color: var(--brand-primary, #3d7a52);
+  background: var(--brand-primary-light, #87BA17); 
+  color: var(--brand-primary, #ffffff);
 }
 .ud-insight-icon--purple {
   background: #eef6f0;

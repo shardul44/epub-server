@@ -192,6 +192,7 @@
   background: #003317; 
   color: #fff;
   border: 1px solid #003317;
+  font-family: Science Gothic, var(--font-brand, sans-serif);
 }
 .ds-navbar-btn--ghost:hover {
   background: #003317;

@@ -113,21 +113,6 @@
   line-height: 1.5;
 }
 
-.pu-encrypted-badge {
-  position: absolute;
-  top: 0;
-  right: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--brand-primary-hover, #2d5f3f);
-  background: var(--brand-primary-light, #e8f5ec);
-  border-radius: var(--radius-pill, 999px);
-  padding: 4px 12px;
-}
-.pu-encrypted-badge svg { font-size: 14px; }
 
 /* ── Field ─────────────────────────────────────────────────────── */
 .pu-field {
@@ -367,7 +352,6 @@
 
 .pu-layout-card--active {
   border-color: #d6e8ad;
-  background: #d6e8ad;
   box-shadow: 0 0 0 1px #87BA17;
 }
 
@@ -510,14 +494,14 @@
 }
 
 .pu-btn--primary {
-  background: var(--brand-primary-gradient);
+  background: #87BA17;
   color: #fff;
-  box-shadow: 0 4px 14px var(--brand-primary-shadow);
+  box-shadow: 0 4px 14px rgba(135, 186, 23, 0.32);
 }
 .pu-btn--primary:hover:not(:disabled) {
-  background: linear-gradient(135deg, #4a9162 0%, var(--brand-primary-hover, #2d5f3f) 100%);
+  background: #87BA17;
   transform: translateY(-1px);
-  box-shadow: 0 6px 18px rgba(61, 122, 82, 0.32);
+  box-shadow: 0 6px 18px rgba(135, 186, 23, 0.32);
 }
 .pu-btn--primary:active:not(:disabled) {
   transform: translateY(0);
@@ -724,12 +708,6 @@
 
   .pu-layout-title {
     flex-wrap: wrap;
-  }
-
-  .pu-encrypted-badge {
-    position: static;
-    margin-top: 10px;
-    width: fit-content;
   }
 
   .pu-main-header {

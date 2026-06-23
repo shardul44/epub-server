@@ -25,6 +25,7 @@ const TENANT_WORKFLOW_PREFIXES = [
   '/accessibility',
   '/interactive',
   '/usage',
+  '/activity',
   '/chapter-plan',
   '/reader/epub',
   '/media-overlay-sync',

@@ -1838,7 +1838,8 @@ ${xhtmlPages.map((p, i) => `    <li><a href="${p.xhtmlFileName}">Page ${p.pageNu
             status: 'COMPLETED',
             currentStep: steps[steps.length - 1].step,
             progressPercentage: 100,
-            epubFilePath: result.epubPath
+            epubFilePath: result.epubPath,
+            completedAt: new Date()
           });
           console.log(`[Job ${jobId}] PNG-to-XHTML conversion completed: ${result.epubPath}`);
           return;
@@ -1931,7 +1932,8 @@ ${xhtmlPages.map((p, i) => `    <li><a href="${p.xhtmlFileName}">Page ${p.pageNu
             status: 'COMPLETED',
             currentStep: steps[steps.length - 1].step,
             progressPercentage: 100,
-            epubFilePath: result.epubPath
+            epubFilePath: result.epubPath,
+            completedAt: new Date()
           });
 
           console.log(`[Job ${jobId}] Text-based EPUB3 conversion completed: ${result.epubPath}`);

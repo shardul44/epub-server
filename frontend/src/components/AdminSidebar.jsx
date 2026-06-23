@@ -9,15 +9,9 @@ import { useState, useEffect, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useLocation } from 'react-router-dom';
 import {
-  BarChart3,
-  Briefcase,
-  Package,
   Users,
   Settings,
-  CreditCard,
-  Terminal,
   FileText,
-  Inbox,
   LogOut,
   Menu,
   X,
@@ -27,7 +21,7 @@ import useLogout from '../hooks/useLogout';
 import { useAppBootstrap } from '../hooks/queries/useAppBootstrap';
 import { adminService } from '../services/adminService';
 import AppLogo from './AppLogo';
-import { DashboardIcon, ConversionsIcon } from './icons/SidebarIcons';
+import { DashboardIcon, ConversionsIcon, AnalyticsIcon, OrganizationsIcon, PlanRequestsIcon, PlansFeaturesIcon, BillingQuotasIcon, SystemLogsIcon } from './icons/SidebarIcons';
 import { PLATFORM_ADMIN_DASHBOARD } from '../utils/authRedirect';
 
 import './layout/Layout.css';
@@ -134,28 +128,28 @@ const AdminSidebar = ({ onCollapse }) => {
           
           <NavRow
             to="/admin/analytics"
-            icon={BarChart3}
+            icon={AnalyticsIcon}
             label="Analytics"
             isActive={active.analytics}
           />
           <span className="admin-sidebar-section-label">Management</span>
           <NavRow
             to="/admin/organizations"
-            icon={Briefcase}
+            icon={OrganizationsIcon}
             label="Organizations"
             isActive={active.orgs}
             end={<CountBadge count={orgCount} tone="blue" />}
           />
           <NavRow
             to="/admin/plan-requests"
-            icon={Inbox}
+            icon={PlanRequestsIcon}
             label="Plan requests"
             isActive={active.planRequests}
             end={<CountBadge count={pendingPlanRequests} tone="amber" />}
           />
           <NavRow
             to="/admin/plans"
-            icon={Package}
+            icon={PlansFeaturesIcon}
             label="Plans & Features"
             isActive={active.plans}
           />
@@ -175,13 +169,13 @@ const AdminSidebar = ({ onCollapse }) => {
           <span className="admin-sidebar-section-label">Configuration</span>
           <NavRow
             to="/admin/billing"
-            icon={CreditCard}
+            icon={BillingQuotasIcon}
             label="Billing & quotas"
             isActive={active.billing}
           />
           <NavRow
             to="/admin/system-logs"
-            icon={Terminal}
+            icon={SystemLogsIcon}
             label="System Logs"
             isActive={active.logs}
           />

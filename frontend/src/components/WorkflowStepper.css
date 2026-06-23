@@ -53,12 +53,11 @@
 
 
 .wf-step--active {
-  background: var(--wf-primary-lt);
   border-bottom-color: var(--wf-primary);
 }
 
 .wf-step--done {
-  background: var(--wf-green-lt);
+  border-bottom-color: var(--wf-primary);
 }
 
 .wf-step--locked {
@@ -87,7 +86,7 @@
 }
 
 .wf-step--done .wf-step-circle {
-  background: var(--wf-green);
+  background: var(--wf-primary);
   color: #fff;
 }
 
