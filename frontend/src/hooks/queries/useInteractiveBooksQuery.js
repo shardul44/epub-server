@@ -6,6 +6,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { queryKeys } from '../../lib/queryKeys';
 import { useListScope } from '../../context/ListScopeContext';
+import { useAuth } from '../../context/AuthContext';
 import { interactiveService } from '../../services/interactiveService';
 
 /**
@@ -14,13 +15,15 @@ import { interactiveService } from '../../services/interactiveService';
 export function useInteractiveBooksQuery({ enabled = true, scope: scopeOverride } = {}) {
   const queryClient = useQueryClient();
   const contextScope = useListScope();
+  const { user } = useAuth();
   const scope = scopeOverride ?? contextScope;
-  const listKey = queryKeys.interactive.list(scope);
+  const userId = user?.id ?? null;
+  const listKey = queryKeys.interactive.list(scope, userId);
 
   const query = useQuery({
     queryKey: listKey,
     queryFn: () => interactiveService.listBooks(),
-    enabled,
+    enabled: enabled && userId != null,
     staleTime: 30 * 1000,
     refetchOnWindowFocus: false,
     refetchOnReconnect: true,

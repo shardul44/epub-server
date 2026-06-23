@@ -1,13 +1,13 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import {
-  Activity as ActivityIcon,
   ChevronDown,
   Download,
   FileUp,
   Search,
   Users,
 } from 'lucide-react';
+import { ActivityIcon } from '../components/icons/SidebarIcons';
 import { useActivityQuery } from '../hooks/queries/useActivityQuery';
 import { useListScope } from '../context/ListScopeContext';
 import { useAuth } from '../context/AuthContext';
@@ -48,6 +48,20 @@ function buildCsv(rows, columns) {
   const header = columns.map((c) => escapeCsvCell(c.label)).join(',');
   const lines = rows.map((row) => columns.map((c) => escapeCsvCell(c.value(row))).join(','));
   return [header, ...lines].join('\r\n');
+}
+
+function ActivityTopNav({ title, subtitle }) {
+  return (
+    <header className="ds-topnav">
+      <div className="ds-topnav-left">
+        <div className="ds-topnav-title-block">
+          <div className="ds-topnav-title-row">
+            <h1 className="ds-topnav-title">{title}</h1>
+          </div>
+        </div>
+      </div>
+    </header>
+  );
 }
 
 export default function Activity() {
@@ -182,10 +196,13 @@ export default function Activity() {
 
   if (loading) {
     return (
-      <div className="act-root">
-        <div className="act-loading">
-          <div className="act-spinner" aria-hidden />
-          Loading activity…
+      <div className="ds-root">
+        <ActivityTopNav title={title} subtitle={subtitle} />
+        <div className="ds-container act-page">
+          <div className="act-loading">
+            <div className="act-spinner" aria-hidden />
+            Loading activity…
+          </div>
         </div>
       </div>
     );
@@ -195,19 +212,16 @@ export default function Activity() {
   const endIdx = Math.min(safePage * PAGE_SIZE, filteredRows.length);
 
   return (
-    <div className="act-root">
-      <div className="act-inner">
-        <header className="act-header">
-          <h1 className="act-title">{title}</h1>
-          <p className="act-subtitle">{subtitle}</p>
-        </header>
+    <div className="ds-root">
+      <ActivityTopNav title={title} subtitle={subtitle} />
 
+      <div className="ds-container act-page">
         {error && <div className="act-error">{error}</div>}
 
         <section className="act-stats" aria-label="Summary statistics">
           <div className="act-stat">
             <div className="act-stat-icon" aria-hidden>
-              <ActivityIcon size={22} strokeWidth={2} />
+              <ActivityIcon />
             </div>
             <div className="act-stat-body">
               <div className="act-stat-value">{stats.total}</div>

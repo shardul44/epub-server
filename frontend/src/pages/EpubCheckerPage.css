@@ -1,14 +1,24 @@
-/* EPUB Checker page — content & stepper (header uses shared Dashboard styles) */
+/* ═══════════════════════════════════════════════════════════════
+   EPUB Checker page — aligned with Dashboard design system
+   Page title: Science Gothic via Dashboard .ds-topnav-title
+   Body UI: Inter via var(--font-sans)
+   ═══════════════════════════════════════════════════════════════ */
 
-/* Full main column width (no 1400px cap); uses shared .ds-container gutters */
+/* Page header title — Science Gothic (matches Dashboard .ds-topnav-title) */
+.ds-root .ds-topnav-title {
+  font-family: Science Gothic, var(--font-brand, sans-serif);
+}
+
+/* ── Page shell ─────────────────────────────────────────────────── */
 .ds-container.ecc-page-shell {
-  padding: clamp(16px, 3vw, 28px) clamp(14px, 3vw, 32px) 0;
+  padding: clamp(16px, 3vw, 28px) clamp(14px, 3vw, 32px) clamp(20px, 4vw, 32px);
   min-width: 0;
   overflow-x: clip;
   box-sizing: border-box;
+  font-family: var(--font-sans, Inter);
 }
 
-/* Header right: nav tabs (same button style as Org dashboard navbar) */
+/* Header nav tabs (Checker / History / About) */
 .ecc-checker-header-actions {
   display: flex;
   align-items: center;
@@ -25,12 +35,29 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  font-family: var(--font-sans, Inter);
+  border-radius: var(--radius-pill, 999px);
+  padding: 0 14px;
+  height: 40px;
+  font-size: var(--text-base, 13px);
+  font-weight: var(--app-weight-semibold, 600);
+  border: 1px solid #e8ebe4;
+  background: var(--surface-card, #fff);
+  color: #374151;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.ecc-checker-header-actions .ds-navbar-btn:hover:not(:disabled):not(.ecc-checker-nav-active) {
+  background: var(--brand-primary-light, #e8f5ec);
+  border-color: var(--brand-primary-mid, #b8dcc4);
+  color: var(--brand-primary-hover, #2d5f3f);
 }
 
 .ecc-checker-header-actions .ds-navbar-btn.ecc-checker-nav-active {
-  background: #eff6ff;
-  color: #1d4ed8;
-  border-color: #bfdbfe;
+  background: #87BA17;
+  color: #fff;
+  border-color: #87BA17;
+  box-shadow: 0 2px 8px rgba(135, 186, 23, 0.28);
   cursor: default;
 }
 
@@ -59,6 +86,7 @@
     font-size: 11px;
     justify-content: center;
     min-height: 40px;
+    height: auto;
   }
 
   .ecc-checker-header-actions .ds-navbar-btn svg {
@@ -66,9 +94,10 @@
   }
 }
 
+/* ── Hero section ───────────────────────────────────────────────── */
 .ecc-hero {
   text-align: center;
-  padding: clamp(0.75rem, 2vw, 1rem) 0 clamp(1rem, 3vw, 1.5rem);
+  padding: clamp(0.5rem, 2vw, 0.75rem) 0 clamp(1rem, 3vw, 1.5rem);
   max-width: min(40rem, 100%);
   margin: 0 auto;
   min-width: 0;
@@ -77,17 +106,20 @@
 
 .ecc-hero h1 {
   margin: 0 0 0.75rem;
-  font-size: clamp(1.35rem, 3vw, 1.75rem);
-  font-weight: 700;
-  letter-spacing: -0.03em;
+  font-family: inherit;
+  font-size: clamp(1.125rem, 2.8vw, 1.375rem);
+  font-weight: var(--app-weight-bold, 700);
+  letter-spacing: var(--tracking-snug, -0.02em);
   color: #111827;
-  line-height: 1.25;
+  line-height: var(--leading-tight, 1.25);
 }
 
 .ecc-hero-desc {
   margin: 0 auto;
-  font-size: clamp(13px, 2.5vw, 14px);
-  line-height: 1.6;
+  font-family: inherit;
+  font-size: var(--text-md, 14px);
+  font-weight: var(--app-weight-normal, 400);
+  line-height: var(--leading-normal, 1.5);
   color: #6b7280;
   padding: 0 clamp(4px, 2vw, 12px);
 }
@@ -98,13 +130,14 @@
   justify-content: center;
   flex-wrap: wrap;
   gap: 0.5rem;
-  margin-top: 1.15rem;
+  margin-top: 1rem;
   padding: 0.45rem clamp(0.75rem, 3vw, 1rem);
-  border-radius: 999px;
-  font-size: clamp(0.78rem, 2.5vw, 0.84rem);
-  font-weight: 600;
+  border-radius: var(--radius-pill, 999px);
+  font-family: inherit;
+  font-size: var(--text-base, 13px);
+  font-weight: var(--app-weight-semibold, 600);
   border: 1px solid transparent;
-  transition: background 0.2s ease, border-color 0.2s ease;
+  transition: background 0.15s ease, border-color 0.15s ease;
   max-width: 100%;
   text-align: center;
   line-height: 1.4;
@@ -112,27 +145,28 @@
 
 .ecc-hero-badge code {
   word-break: break-word;
+  font-family: ui-monospace, monospace;
+  font-size: 0.92em;
 }
 
 .ecc-hero-badge--ok {
-  background: #ecfdf5;
-  border-color: #a7f3d0;
-  color: #047857;
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+  color: #15803d;
 }
 
 .ecc-hero-badge--loading {
-  background: #f1f5f9;
-  border-color: #e2e8f0;
-  color: #64748b;
+  background: var(--surface-muted, #f3f4f0);
+  border-color: #e8ebe4;
+  color: #6b7280;
 }
 
 .ecc-hero-badge--bad {
   background: #fef2f2;
   border-color: #fecaca;
-  color: #b91c1c;
+  color: #dc2626;
 }
 
-/* Lucide icons in hero status badges */
 .ecc-hero-badge-icon {
   flex-shrink: 0;
   color: inherit;
@@ -143,11 +177,10 @@
 }
 
 @keyframes ecc-spin-ico {
-  to {
-    transform: rotate(360deg);
-  }
+  to { transform: rotate(360deg); }
 }
 
+/* ── Step indicator ─────────────────────────────────────────────── */
 .ecc-stepper-wrap {
   width: 100%;
   max-width: 100%;
@@ -186,7 +219,7 @@
   left: calc(50% + 1.1rem);
   right: calc(-50% + 1.1rem);
   height: 2px;
-  background: #e2e8f0;
+  background: #e8ebe4;
   z-index: 0;
   pointer-events: none;
 }
@@ -196,7 +229,7 @@
 }
 
 .ecc-step--done::after {
-  background: linear-gradient(90deg, #2563eb, #e2e8f0);
+  background: linear-gradient(90deg, #87BA17, #e8ebe4);
 }
 
 .ecc-step-circle {
@@ -208,13 +241,14 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  font-family: inherit;
   font-size: 0.75rem;
-  font-weight: 700;
+  font-weight: var(--app-weight-bold, 700);
   line-height: 0;
-  background: #f1f5f9;
-  color: #64748b;
-  border: 2px solid #e2e8f0;
-  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+  background: var(--surface-muted, #f3f4f0);
+  color: #9ca3af;
+  border: 2px solid #e8ebe4;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .ecc-step-circle svg {
@@ -222,37 +256,44 @@
 }
 
 .ecc-step--active .ecc-step-circle {
-  background: #2563eb;
-  border-color: #1d4ed8;
+  background: #87BA17;
+  border-color: #87BA17;
   color: #fff;
-  box-shadow: 0 4px 14px -4px rgba(37, 99, 235, 0.55);
+  box-shadow: 0 4px 14px rgba(135, 186, 23, 0.32);
   transform: scale(1.05);
 }
 
 .ecc-step--done .ecc-step-circle {
-  background: #eff6ff;
-  border-color: #93c5fd;
-  color: #1d4ed8;
+  background: var(--brand-primary-light, #e8f5ec);
+  border-color: var(--brand-primary-mid, #b8dcc4);
+  color: var(--brand-primary-hover, #2d5f3f);
   font-size: 0.7rem;
 }
 
 .ecc-step--done .ecc-step-circle svg {
-  color: #1d4ed8;
+  color: var(--brand-primary-hover, #2d5f3f);
 }
 
 .ecc-step-label {
-  font-size: 0.7rem;
-  font-weight: 600;
-  color: #64748b;
+  font-family: inherit;
+  font-size: var(--text-sm, 11px);
+  font-weight: var(--app-weight-semibold, 600);
+  color: #9ca3af;
   text-align: center;
   line-height: 1.25;
   max-width: 5.5rem;
 }
 
 .ecc-step--active .ecc-step-label {
-  color: #1e293b;
+  color: #111827;
+  font-weight: var(--app-weight-bold, 700);
 }
 
+.ecc-step--done .ecc-step-label {
+  color: var(--brand-primary-hover, #2d5f3f);
+}
+
+/* ── Main content area ──────────────────────────────────────────── */
 .ecc-main {
   width: 100%;
   max-width: 100%;
@@ -266,7 +307,7 @@
   padding-top: 0.5rem;
 }
 
-/* Header nav — History / About modals */
+/* ── History / About modals ─────────────────────────────────────── */
 .ecc-modal-root {
   position: fixed;
   inset: 0;
@@ -276,6 +317,7 @@
   justify-content: center;
   padding: 16px;
   box-sizing: border-box;
+  font-family: var(--font-sans, Inter);
 }
 
 .ecc-modal-backdrop {
@@ -284,7 +326,7 @@
   margin: 0;
   padding: 0;
   border: none;
-  background: rgba(15, 23, 42, 0.45);
+  background: rgba(0, 51, 23, 0.35);
   cursor: pointer;
 }
 
@@ -295,10 +337,10 @@
   max-width: 440px;
   max-height: min(85vh, 560px);
   overflow: auto;
-  background: #ffffff;
-  border-radius: 12px;
-  border: 1px solid #e5e7eb;
-  box-shadow: 0 20px 50px -12px rgba(15, 23, 42, 0.35);
+  background: var(--surface-card, #fff);
+  border-radius: var(--radius-lg, 16px);
+  border: 1px solid #e8ebe4;
+  box-shadow: var(--shadow-elevated, 0 10px 30px rgba(15, 23, 42, 0.1));
 }
 
 .ecc-modal-header {
@@ -311,10 +353,11 @@
 
 .ecc-modal-header h2 {
   margin: 0;
-  font-size: 16px;
-  font-weight: 700;
+  font-family: inherit;
+  font-size: var(--text-lg, 16px);
+  font-weight: var(--app-weight-bold, 700);
   color: #111827;
-  letter-spacing: -0.02em;
+  letter-spacing: var(--tracking-snug, -0.02em);
 }
 
 .ecc-modal-close {
@@ -322,9 +365,9 @@
   width: 32px;
   height: 32px;
   border: none;
-  border-radius: 8px;
-  background: #f3f4f6;
-  color: #4b5563;
+  border-radius: var(--radius-sm, 8px);
+  background: var(--surface-muted, #f3f4f0);
+  color: #6b7280;
   line-height: 0;
   cursor: pointer;
   transition: background 0.15s ease, color 0.15s ease;
@@ -338,7 +381,7 @@
 }
 
 .ecc-modal-close:hover {
-  background: #e5e7eb;
+  background: #e6ebe8;
   color: #111827;
 }
 
@@ -346,8 +389,9 @@
 .ecc-modal-empty {
   margin: 0;
   padding: 10px 18px 0;
-  font-size: 13px;
-  line-height: 1.45;
+  font-family: inherit;
+  font-size: var(--text-base, 13px);
+  line-height: var(--leading-normal, 1.5);
   color: #6b7280;
 }
 
@@ -357,8 +401,9 @@
 
 .ecc-about-body {
   padding: 10px 18px 18px;
-  font-size: 13px;
-  line-height: 1.55;
+  font-family: inherit;
+  font-size: var(--text-base, 13px);
+  line-height: var(--leading-normal, 1.55);
   color: #374151;
 }
 
@@ -367,12 +412,12 @@
 }
 
 .ecc-about-body a {
-  color: #1d4ed8;
-  font-weight: 600;
+  color: var(--brand-primary-hover, #2d5f3f);
+  font-weight: var(--app-weight-semibold, 600);
 }
 
 .ecc-about-version {
-  font-size: 12px;
+  font-size: var(--text-sm-plus, 12px);
   color: #6b7280;
   word-break: break-word;
 }
@@ -390,7 +435,13 @@
   flex-direction: column;
   gap: 6px;
   padding: 12px 10px;
-  border-bottom: 1px solid #f3f4f6;
+  border-bottom: 1px solid #eef1ea;
+  transition: background 0.12s ease;
+}
+
+.ecc-history-item:hover {
+  background: var(--surface-warm, #fafaf7);
+  border-radius: var(--radius-sm, 8px);
 }
 
 .ecc-history-item:last-child {
@@ -405,8 +456,9 @@
 }
 
 .ecc-history-file {
-  font-weight: 600;
-  font-size: 13px;
+  font-family: inherit;
+  font-weight: var(--app-weight-semibold, 600);
+  font-size: var(--text-base, 13px);
   color: #111827;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -414,7 +466,8 @@
 }
 
 .ecc-history-title-sub {
-  font-size: 12px;
+  font-family: inherit;
+  font-size: var(--text-sm-plus, 12px);
   color: #6b7280;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -433,12 +486,13 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 11px;
-  font-weight: 700;
+  font-family: inherit;
+  font-size: var(--text-sm, 11px);
+  font-weight: var(--app-weight-bold, 700);
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: var(--tracking-caps, 0.04em);
   padding: 3px 8px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill, 999px);
 }
 
 .ecc-history-pill-icon {
@@ -446,37 +500,42 @@
 }
 
 .ecc-history-pill--ok {
-  background: #ecfdf5;
-  color: #047857;
+  background: #f0fdf4;
+  color: #15803d;
+  border: 1px solid #bbf7d0;
 }
 
 .ecc-history-pill--bad {
   background: #fef2f2;
-  color: #b91c1c;
+  color: #dc2626;
+  border: 1px solid #fecaca;
 }
 
 .ecc-history-time {
-  font-size: 11px;
+  font-family: inherit;
+  font-size: var(--text-sm, 11px);
   color: #9ca3af;
 }
 
 .ecc-modal-footer {
   padding: 10px 18px 16px;
-  border-top: 1px solid #f3f4f6;
+  border-top: 1px solid #eef1ea;
 }
 
 .ecc-modal-footer .ds-navbar-btn {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  font-family: inherit;
+  border-radius: var(--radius-pill, 999px);
 }
 
-/* ── Upload Success Modal ──────────────────────────────────────── */
+/* ── Upload success modal ───────────────────────────────────────── */
 .ecc-success-overlay {
   position: fixed;
   inset: 0;
   z-index: 9999;
-  background: rgba(0, 0, 0, 0.5);
+  background: rgba(0, 51, 23, 0.4);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -484,6 +543,7 @@
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
   animation: ecc-overlay-in 0.18s ease;
+  font-family: var(--font-sans, Inter);
 }
 
 @keyframes ecc-overlay-in {
@@ -493,8 +553,9 @@
 
 .ecc-success-modal {
   position: relative;
-  background: #ffffff;
-  border-radius: 20px;
+  background: var(--surface-card, #fff);
+  border-radius: var(--radius-lg, 16px);
+  border: 1px solid #e8ebe4;
   width: 100%;
   max-width: 400px;
   padding: 36px 32px 32px;
@@ -503,18 +564,15 @@
   align-items: center;
   gap: 16px;
   text-align: center;
-  box-shadow:
-    0 0 0 1px rgba(0,0,0,0.06),
-    0 24px 60px rgba(0,0,0,0.22);
+  box-shadow: var(--shadow-elevated, 0 10px 30px rgba(15, 23, 42, 0.1));
   animation: ecc-modal-pop 0.22s cubic-bezier(0.34, 1.4, 0.64, 1);
 }
 
 @keyframes ecc-modal-pop {
   from { transform: scale(0.88) translateY(12px); opacity: 0; }
-  to   { transform: scale(1)    translateY(0);    opacity: 1; }
+  to   { transform: scale(1) translateY(0); opacity: 1; }
 }
 
-/* Green ring icon */
 .ecc-success-icon-wrap {
   display: flex;
   align-items: center;
@@ -525,21 +583,21 @@
   width: 80px;
   height: 80px;
   border-radius: 50%;
-  background: #dcfce7;
-  color: #16a34a;
+  background: #f0fdf4;
+  color: #87BA17;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 0 0 8px rgba(22, 163, 74, 0.08);
+  border: 1px solid #bbf7d0;
+  box-shadow: 0 0 0 8px rgba(135, 186, 23, 0.08);
   animation: ecc-ring-pop 0.3s 0.1s cubic-bezier(0.34, 1.5, 0.64, 1) both;
 }
 
 @keyframes ecc-ring-pop {
   from { transform: scale(0.6); opacity: 0; }
-  to   { transform: scale(1);   opacity: 1; }
+  to   { transform: scale(1); opacity: 1; }
 }
 
-/* Body text */
 .ecc-success-body {
   display: flex;
   flex-direction: column;
@@ -548,17 +606,20 @@
 }
 
 .ecc-success-title {
-  font-size: 20px;
-  font-weight: 800;
+  font-family: inherit;
+  font-size: var(--text-xl, 18px);
+  font-weight: var(--app-weight-bold, 700);
   color: #111827;
   margin: 0;
-  letter-spacing: -0.3px;
+  letter-spacing: var(--tracking-snug, -0.02em);
 }
 
 .ecc-success-sub {
-  font-size: 14px;
+  font-family: inherit;
+  font-size: var(--text-md, 14px);
   color: #6b7280;
   margin: 0;
+  line-height: var(--leading-normal, 1.5);
 }
 
 .ecc-success-filename {
@@ -567,11 +628,13 @@
   gap: 6px;
   margin-top: 4px;
   padding: 5px 12px;
-  background: #f3f4f6;
-  border-radius: 8px;
-  font-size: 12.5px;
+  background: var(--surface-muted, #f3f4f0);
+  border: 1px solid #e8ebe4;
+  border-radius: var(--radius-md, 12px);
+  font-family: inherit;
+  font-size: var(--text-sm-plus, 12px);
   color: #374151;
-  font-weight: 500;
+  font-weight: var(--app-weight-medium, 500);
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -583,29 +646,34 @@
   color: #6b7280;
 }
 
-/* Got it button */
 .ecc-success-btn {
   display: inline-flex;
   align-items: center;
   gap: 7px;
   padding: 11px 32px;
-  background: #2563eb; 
+  background: #87BA17;
   color: #fff;
   border: none;
-  border-radius: 12px;
-  font-size: 15px;
-  font-weight: 700;
+  border-radius: var(--radius-pill, 999px);
+  font-family: inherit;
+  font-size: var(--text-md, 14px);
+  font-weight: var(--app-weight-semibold, 600);
   cursor: pointer;
-  transition: background 0.15s, transform 0.12s;
+  transition: background 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
   margin-top: 4px;
+  box-shadow: 0 4px 14px var(--brand-primary-shadow, rgba(0, 51, 23, 0.22));
 }
-.ecc-success-btn:hover {
-  background: #2563eb;
-  transform: translateY(-1px);
-}
-.ecc-success-btn:active { transform: scale(0.97); }
 
-/* Close X */
+.ecc-success-btn:hover {
+  background: linear-gradient(135deg, #4a9162 0%, var(--brand-primary-hover, #2d5f3f) 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(61, 122, 82, 0.32);
+}
+
+.ecc-success-btn:active {
+  transform: scale(0.97);
+}
+
 .ecc-success-close {
   position: absolute;
   top: 14px;
@@ -613,22 +681,71 @@
   width: 30px;
   height: 30px;
   border: none;
-  background: #f3f4f6;
-  border-radius: 8px;
+  background: var(--surface-muted, #f3f4f0);
+  border-radius: var(--radius-sm, 8px);
   cursor: pointer;
   color: #6b7280;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: background 0.15s, color 0.15s, transform 0.15s;
+  transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
 }
+
 .ecc-success-close:hover {
-  background: #e5e7eb;
+  background: #e6ebe8;
   color: #111827;
   transform: rotate(90deg);
 }
 
-/* ── Responsive (stepper & layout) ───────────────────────────── */
+/* ── Results: align shared aw-* wizard styles with Dashboard ────── */
+.ecc-page-shell .aw-stat-dot--total {
+  background: #87BA17;
+}
+
+.ecc-page-shell .aw-stat-card.aw-stat-total .aw-stat-label {
+  color: #2d5f3f;
+}
+
+.ecc-page-shell .aw-stat-stripe--total {
+  background: linear-gradient(90deg, #87BA17 60%, #d6e8ad 100%);
+}
+
+.ecc-page-shell .aw-success-content strong {
+  color: #003317;
+}
+
+.ecc-page-shell .aw-success-content p {
+  color: var(--brand-primary-hover, #2d5f3f);
+}
+
+.ecc-page-shell .aw-download-btn,
+.ecc-page-shell .aw-ai-btn,
+.ecc-page-shell .aw-save-btn {
+  background: #87BA17;
+  box-shadow: 0 4px 14px var(--brand-primary-shadow, rgba(0, 51, 23, 0.22));
+}
+
+.ecc-page-shell .aw-download-btn:hover,
+.ecc-page-shell .aw-ai-btn:hover:not(:disabled),
+.ecc-page-shell .aw-save-btn:hover:not(:disabled) {
+  background: linear-gradient(135deg, #4a9162 0%, var(--brand-primary-hover, #2d5f3f) 100%);
+  box-shadow: 0 6px 18px rgba(61, 122, 82, 0.32);
+  filter: none;
+}
+
+.ecc-page-shell .aw-tab-count--active {
+  background: #87BA17;
+  color: #fff;
+}
+
+.ecc-page-shell .aw-pagination-page.is-active {
+  background: #87BA17;
+  color: #ffffff;
+  border-color: #87BA17;
+  box-shadow: 0 4px 14px var(--brand-primary-shadow, rgba(0, 51, 23, 0.22));
+}
+
+/* ── Responsive ─────────────────────────────────────────────────── */
 @media (max-width: 900px) {
   .ecc-stepper {
     min-width: 34rem;
@@ -673,7 +790,7 @@
 
   .ecc-success-modal {
     padding: 28px 20px 24px;
-    border-radius: 16px;
+    border-radius: var(--radius-lg, 16px);
   }
 
   .ecc-success-btn {

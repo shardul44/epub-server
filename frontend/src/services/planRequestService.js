@@ -10,11 +10,12 @@ export const planRequestService = {
       })
       .then((r) => r.data?.data ?? r.data),
 
-  submitAddon: (addonKey, memberNote) =>
+  submitAddon: ({ requestedPages, requestedSeats }, memberNote) =>
     api
       .post('/org/plan-requests', {
         requestType: 'addon',
-        addonKey: String(addonKey),
+        requestedPages: Number(requestedPages) || 0,
+        requestedSeats: Number(requestedSeats) || 0,
         ...(memberNote ? { memberNote: String(memberNote) } : {}),
       })
       .then((r) => r.data?.data ?? r.data),
@@ -27,9 +28,22 @@ export const planRequestService = {
   adminPendingCount: () =>
     api.get('/admin/plan-requests/pending-count').then((r) => r.data.data?.count ?? 0),
 
-  approve: (id, adminNote) =>
-    api.post(`/admin/plan-requests/${id}/approve`, { adminNote }).then((r) => r.data.data),
+  approve: (id, options = '') => {
+    const body =
+      typeof options === 'string'
+        ? { adminNote: options || undefined }
+        : {
+            adminNote: options.adminNote || undefined,
+            ...(options.approvedPages != null ? { approvedPages: options.approvedPages } : {}),
+            ...(options.approvedSeats != null ? { approvedSeats: options.approvedSeats } : {}),
+          };
+    return api.post(`/admin/plan-requests/${id}/approve`, body).then((r) => r.data.data);
+  },
 
-  reject: (id, adminNote) =>
-    api.post(`/admin/plan-requests/${id}/reject`, { adminNote }).then((r) => r.data.data),
+  reject: (id, adminNote = '') =>
+    api
+      .post(`/admin/plan-requests/${id}/reject`, {
+        adminNote: adminNote || undefined,
+      })
+      .then((r) => r.data.data),
 };

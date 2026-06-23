@@ -17,8 +17,8 @@
   animation: toaster-in 180ms ease-out;
 }
 
-.toaster--info    { background: #7f9cf5; }
-.toaster--success { background: #2563eb; }
+.toaster--info    { background: #87BA17; }
+.toaster--success { background: #87BA17; }
 .toaster--warning { background: #ffa500; }
 .toaster--error   { background: #dc2626; }
 

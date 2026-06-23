@@ -12,9 +12,7 @@ import {
   FileText,
   RefreshCw,
   CheckCircle,
-  Clock,
   ArrowRight,
-  AlertTriangle,
   Eye,
   Image,
   Music,
@@ -28,7 +26,14 @@ import DashboardHeader from '../../components/layout/Header';
 import MainContent from '../../components/layout/MainContent';
 import RecentActivityPanel from '../../components/dashboard/RecentActivityPanel';
 import QuickActionsFab from '../../components/dashboard/QuickActionsFab';
+import {
+  TotalJobsKpiIcon,
+  CompletedJobsKpiIcon,
+  InProgressJobsKpiIcon,
+  FailedJobsKpiIcon,
+} from '../../components/icons/KpiIcons';
 import '../Dashboard.css';
+import './orgDashboard.css';
 
 /* ─── helpers ─────────────────────────────────────────────────────────────── */
 
@@ -218,10 +223,6 @@ const OrgDashboard = () => {
       {/* ── Welcome Banner ── */}
       <div className="ds-welcome">
         <div className="ds-welcome-left">
-          <span className="ds-welcome-badge">
-            <span className="ds-badge-dot" />
-            Welcome back
-          </span>
           <h2 className="ds-welcome-title">
             Good to see you, {firstName}
           </h2>
@@ -230,9 +231,7 @@ const OrgDashboard = () => {
             <strong>{stats.totalPdfs} queued</strong>. Pick up where you left off or start a new conversion.
           </p>
           <div className="ds-welcome-actions">
-            <Link to="/conversions" className="wb-btn wb-btn--primary">
-              Resume work <ArrowRight size={16} />
-            </Link>
+           
             <Link to="/pdfs/upload" className="wb-btn wb-btn--secondary">
               <FileText size={16} /> Upload PDF
             </Link>
@@ -276,8 +275,8 @@ const OrgDashboard = () => {
             {/* Total Jobs */}
             <div className="ds-stat-tile">
               <div className="ds-tile-top">
-                <span className="ds-tile-icon tile-icon--blue">
-                  <FileText size={18} />
+                <span className="ds-tile-icon">
+                  <TotalJobsKpiIcon />
                 </span>
                 <span className="ds-tile-badge badge--blue">
                   {stats.totalConversions > 0 ? 'org-wide' : 'no jobs yet'}
@@ -290,8 +289,8 @@ const OrgDashboard = () => {
             {/* Completed */}
             <div className="ds-stat-tile">
               <div className="ds-tile-top">
-                <span className="ds-tile-icon tile-icon--green">
-                  <CheckCircle size={18} />
+                <span className="ds-tile-icon">
+                  <CompletedJobsKpiIcon />
                 </span>
                 <span className="ds-tile-badge badge--green">
                   {successRate}% success
@@ -304,8 +303,8 @@ const OrgDashboard = () => {
             {/* In Progress */}
             <div className="ds-stat-tile">
               <div className="ds-tile-top">
-                <span className="ds-tile-icon tile-icon--amber">
-                  <Clock size={18} />
+                <span className="ds-tile-icon">
+                  <InProgressJobsKpiIcon />
                 </span>
                 <span className="ds-tile-badge badge--amber">
                   {stats.inProgress} active
@@ -318,8 +317,8 @@ const OrgDashboard = () => {
             {/* Failed */}
             <div className="ds-stat-tile">
               <div className="ds-tile-top">
-                <span className="ds-tile-icon tile-icon--red">
-                  <AlertTriangle size={18} />
+                <span className="ds-tile-icon">
+                  <FailedJobsKpiIcon />
                 </span>
                 <span className="ds-tile-badge badge--red">
                   {stats.failed > 0 ? 'needs attention' : 'all clear'}
@@ -359,7 +358,7 @@ const OrgDashboard = () => {
             <div className="ds-team-avatars" style={{ marginBottom: 20 }}>
               {teamData.members.slice(0, 4).map((m, i) => {
                 const initial = (m.name || m.email || '?')[0].toUpperCase();
-                const colors  = ['#4f46e5','#4f46e5','#4f46e5','#4f46e5'];
+                const colors  = ['#87BA17'];
                 return (
                   <span
                     key={m.id ?? i}

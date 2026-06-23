@@ -10,6 +10,7 @@
  */
 
 import { createSlice } from '@reduxjs/toolkit';
+import { resetUserData } from '../../store/sessionActions';
 
 const initialState = {
   showUpgrade: false,
@@ -25,6 +26,9 @@ const usageSlice = createSlice({
     openAddOnsModal(state)   { state.showAddOns  = true; },
     closeAddOnsModal(state)  { state.showAddOns  = false; },
     resetUsageUI()           { return initialState; },
+  },
+  extraReducers: (builder) => {
+    builder.addCase(resetUserData, () => initialState);
   },
 });
 

@@ -7,6 +7,20 @@ const jobsByJobId = new Map();
 
 const STATUS = { PENDING: 'PENDING', IN_PROGRESS: 'IN_PROGRESS', COMPLETED: 'COMPLETED', FAILED: 'FAILED' };
 
+/** FXL job ids are Date.now() at start — recover createdAt when in-memory timestamps are lost. */
+export function createdAtFromJobId(jobId) {
+  const n = Number(jobId);
+  if (!Number.isFinite(n) || n < 1e11) return null;
+  const d = new Date(n);
+  return Number.isFinite(d.getTime()) ? d.toISOString() : null;
+}
+
+function toIso(value) {
+  if (!value) return null;
+  const d = value instanceof Date ? value : new Date(value);
+  return Number.isFinite(d.getTime()) ? d.toISOString() : null;
+}
+
 export const kitabooFxlJobStore = {
   get(jobId) {
     return jobsByJobId.get(String(jobId)) || null;
@@ -28,8 +42,10 @@ export const kitabooFxlJobStore = {
       jobType: 'FXL',
       id: jobId,
       previewReady: !!job.previewReady,
-      createdAt: job.createdAt,
-      completedAt: job.status === STATUS.COMPLETED ? job.updatedAt || job.createdAt : null
+      createdAt: job.createdAt ?? createdAtFromJobId(jobId),
+      completedAt:
+        job.completedAt ??
+        (job.status === STATUS.COMPLETED ? job.updatedAt || job.createdAt || createdAtFromJobId(jobId) : null),
     })).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
   },
 
@@ -84,7 +100,9 @@ export const kitabooFxlJobStore = {
     job.extractionLevel = extractionLevel || 'sentence';
     job.previewReady = false;
     job.error = null;
-    job.updatedAt = new Date().toISOString();
+    const now = new Date().toISOString();
+    job.completedAt = now;
+    job.updatedAt = now;
   },
 
   fail(jobId, errorMessage) {
@@ -101,8 +119,10 @@ export const kitabooFxlJobStore = {
   },
 
   /** Restore a completed job from DB (e.g. after server restart) so studio can open. */
-  restore(jobId, pdfId) {
+  restore(jobId, pdfId, timestamps = {}) {
     const now = new Date().toISOString();
+    const createdAt = createdAtFromJobId(jobId) ?? toIso(timestamps.createdAt) ?? now;
+    const completedAt = toIso(timestamps.completedAt) ?? toIso(timestamps.updatedAt) ?? now;
     const job = {
       jobId: String(jobId),
       pdfId: String(pdfId),
@@ -111,8 +131,9 @@ export const kitabooFxlJobStore = {
       currentStep: 'Complete',
       error: null,
       pages: null,
-      createdAt: now,
-      updatedAt: now
+      createdAt,
+      updatedAt: completedAt,
+      completedAt,
     };
     jobsByJobId.set(String(jobId), job);
     return job;

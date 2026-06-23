@@ -495,11 +495,11 @@ export default function InteractiveEditorEnhanced() {
             </div>
           </div>
           <div className="irr-header-actions">
-            <Link to="/interactive" className="irr-btn irr-btn-secondary">
+            <Link to="/interactive" className="iee-btn iee-btn-ghost">
               <ArrowLeft size={18} strokeWidth={2} aria-hidden />
               Back to books
             </Link>
-            <Link to={`/interactive/reader/${book.id}`} className="irr-btn irr-btn-primary">
+            <Link to={`/interactive/reader/${book.id}`} className="iee-btn iee-btn-primary">
               <Eye size={18} strokeWidth={2} aria-hidden />
               Preview reader
             </Link>

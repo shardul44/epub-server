@@ -222,7 +222,9 @@ export class KitabooZoneModel {
   /** List distinct FXL jobs that have zones in DB (for recovering jobs after server restart). */
   static async getDistinctJobs(user = null, options = {}) {
     try {
-      let sql = `SELECT DISTINCT kz.job_id, kz.pdf_document_id
+      let sql = `SELECT kz.job_id, kz.pdf_document_id,
+        MIN(kz.created_at) AS created_at,
+        MAX(kz.updated_at) AS updated_at
          FROM kitaboo_zones kz`;
       const params = [];
       if (user) {
@@ -232,9 +234,14 @@ export class KitabooZoneModel {
       } else {
         sql += ` WHERE kz.job_id IS NOT NULL AND kz.job_id != ''`;
       }
-      sql += ' ORDER BY kz.job_id';
+      sql += ' GROUP BY kz.job_id, kz.pdf_document_id ORDER BY kz.job_id';
       const [rows] = await pool.execute(sql, params);
-      return rows.map(r => ({ jobId: String(r.job_id), pdfId: r.pdf_document_id }));
+      return rows.map((r) => ({
+        jobId: String(r.job_id),
+        pdfId: r.pdf_document_id,
+        createdAt: r.created_at ?? null,
+        updatedAt: r.updated_at ?? null,
+      }));
     } catch (err) {
       // Table may not exist yet — return empty list instead of crashing
       if (err.code === 'ER_NO_SUCH_TABLE' || err.message?.includes("doesn't exist")) {
@@ -244,15 +251,25 @@ export class KitabooZoneModel {
     }
   }
 
-  /** Get one FXL job by jobId from DB (for recovering when opening studio). Returns { jobId, pdfId } or null. */
+  /** Get one FXL job by jobId from DB (for recovering when opening studio). Returns { jobId, pdfId, createdAt?, updatedAt? } or null. */
   static async getJobByJobId(jobId) {
     try {
       const [rows] = await pool.execute(
-        'SELECT job_id, pdf_document_id FROM kitaboo_zones WHERE job_id = ? LIMIT 1',
+        `SELECT job_id, pdf_document_id,
+          MIN(created_at) AS created_at,
+          MAX(updated_at) AS updated_at
+         FROM kitaboo_zones WHERE job_id = ?
+         GROUP BY job_id, pdf_document_id
+         LIMIT 1`,
         [String(jobId)]
       );
       if (rows.length === 0) return null;
-      return { jobId: String(rows[0].job_id), pdfId: rows[0].pdf_document_id };
+      return {
+        jobId: String(rows[0].job_id),
+        pdfId: rows[0].pdf_document_id,
+        createdAt: rows[0].created_at ?? null,
+        updatedAt: rows[0].updated_at ?? null,
+      };
     } catch (err) {
       if (err.code === 'ER_NO_SUCH_TABLE' || err.message?.includes("doesn't exist")) {
         return null;

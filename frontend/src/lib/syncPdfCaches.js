@@ -1,4 +1,5 @@
 import { queryKeys } from './queryKeys';
+import { getActiveQueryUserId } from './queryUser';
 
 /**
  * Insert or replace a PDF in the scoped list cache (instant UI update).
@@ -6,9 +7,9 @@ import { queryKeys } from './queryKeys';
  * @param {'own'|'org'} scope
  * @param {object} pdf
  */
-export function upsertPdfInListCache(queryClient, scope, pdf) {
+export function upsertPdfInListCache(queryClient, scope, pdf, userId = getActiveQueryUserId()) {
   if (!pdf?.id) return;
-  const listKey = queryKeys.pdfs.list(scope);
+  const listKey = queryKeys.pdfs.list(scope, userId);
   queryClient.setQueryData(listKey, (prev) => {
     const list = Array.isArray(prev) ? prev : [];
     const idStr = String(pdf.id);
@@ -22,11 +23,11 @@ export function upsertPdfInListCache(queryClient, scope, pdf) {
  * @param {import('@tanstack/react-query').QueryClient} queryClient
  * @param {string|number} pdfId
  */
-export function removePdfFromListCaches(queryClient, pdfId, scope = 'org') {
+export function removePdfFromListCaches(queryClient, pdfId, scope = 'org', userId = getActiveQueryUserId()) {
   const idStr = String(pdfId);
   const scopes = scope ? [scope] : ['own', 'org'];
   for (const s of scopes) {
-    queryClient.setQueryData(queryKeys.pdfs.list(s), (prev) => {
+    queryClient.setQueryData(queryKeys.pdfs.list(s, userId), (prev) => {
       if (!Array.isArray(prev)) return prev;
       return prev.filter((p) => p?.id != null && String(p.id) !== idStr);
     });

@@ -7,8 +7,7 @@ import AdminDashboard from './admin/AdminDashboard';
 import UserDashboard from './user/UserDashboard';
 
 /**
- * Route `/` — role-specific home: org admin, platform admin, or member dashboard.
- * Members warm the `own`-scoped conversions cache; org admin uses org-wide scope.
+ * Shared dashboard shell — rendered at `/dashboard` (tenant) or `/admin/dashboard` (platform).
  */
 const Dashboard = () => {
   const { user } = useAuth();

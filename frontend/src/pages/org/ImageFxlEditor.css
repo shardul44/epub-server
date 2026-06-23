@@ -4,15 +4,15 @@
    ═══════════════════════════════════════════════════════════════ */
 
 :root {
-  --ife-blue:     #2563eb;
+  --ife-blue:     #87BA17;
   --ife-purple:   #7c3aed;
-  --ife-blue-lt:  #eff6ff;
-  --ife-blue-mid: #dbeafe;
+  --ife-blue-lt:   #003317;
+  --ife-blue-mid: #003317;
   --ife-green:    #22c55e;
-  --ife-green-lt: #f0fdf4;
+  --ife-green-lt: #71eb96;
   --ife-border:   #e5e7eb;
-  --ife-bg:       #f7f7f2;
-  --ife-white:    #ffffff;
+  --ife-bg:       #ffffff;
+  --ife-white:    #e6ebe8;
   --ife-text:     #111827;
   --ife-muted:    #6b7280;
   --ife-topbar-h: 70px;
@@ -28,7 +28,6 @@
   min-width: 0;
   flex: 1;
   background: var(--ife-bg);
-  overflow: hidden;
   overflow-x: clip;
 }
 
@@ -40,7 +39,7 @@
   min-height: var(--ife-topbar-h);
   height: auto;
   padding: 12px 18px;
-  background: var(--ife-white);
+  background: var(--ife-white); 
   border-bottom: 1px solid var(--ife-border);
   flex-shrink: 0;
   gap: 12px;
@@ -52,10 +51,13 @@
   min-width: 0;
 }
 .ife-topbar-title {
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--ife-text);
+  font-family: Science Gothic, var(--font-brand, sans-serif);
+  font-size: var(--text-page-title, clamp(1.25rem, 2.8vw, 1.625rem));
+  font-weight: var(--app-weight-bold, 600);
+  color: #003317;
   margin: 0;
+  letter-spacing: var(--tracking-title, -0.4px);
+  line-height: var(--leading-tight, 1.25);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -68,21 +70,22 @@
 }
 
 .ife-back-btn {
+  font-family: Science Gothic;
   display: inline-flex;
   align-items: center;
   gap: 5px;
   padding: 12px 10px;
   border-radius: 6px;
-  border: 1px solid var(--ife-border);
-  background: var(--ife-white);
-  color: var(--ife-blue);
+  border: 1px solid #003317;
+  background: #003317;
+  color: #ffffff;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
   transition: background 0.15s, color 0.15s;
 }
-.ife-back-btn:hover { background: #f3f4f6; color: var(--ife-text); }
+.ife-back-btn:hover { background: #003317; color: #ffffff; }
 
 /* ── Spinner ───────────────────────────────────────────────────── */
 .ife-spinner {
@@ -199,9 +202,9 @@
   margin-top: 2px;
 }
 .ife-selector-info--warn {
-  background: #fffbeb;
-  border-color: #fde68a;
-  color: #92400e;
+  background: #003317;
+  border-color: #003317;
+  color: #87BA17;
 }
 
 .ife-selector-loading {
@@ -533,6 +536,7 @@
   line-height: 1.25;
   display: -webkit-box;
   -webkit-line-clamp: 2;
+  line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
@@ -702,10 +706,7 @@
     min-height: 0;
   }
 
-  .ife-topbar-title {
-    font-size: 14px;
-    white-space: normal;
-  }
+  .ife-topbar-title { white-space: normal; }
 
   .ife-back-btn {
     font-size: 12px;
@@ -744,7 +745,7 @@
   }
 
   .ife-topbar-title {
-    font-size: 13px;
+    font-size: var(--text-hero-title, clamp(1.25rem, 2.5vw, 1.5rem));
   }
 
   .ife-topbar-right {

@@ -5605,13 +5605,13 @@ const SyncStudio = () => {
       {/* Header */}
       <header className="studio-header">
         <div className="header-left">
-          <button onClick={() => navigate(`/epub-image-editor/${jobId}`)} className="btn-back">
-            <ChevronLeft size={16} style={{ marginRight: '4px', verticalAlign: 'middle' }} /> Back
-          </button>
           <h1>Sync Studio</h1>
           <span className="job-badge">Job #{jobId}</span>
         </div>
         <div className="header-right">
+          <button onClick={() => navigate(`/epub-image-editor/${jobId}`)} className="btn-back">
+            <ChevronLeft size={16} style={{ marginRight: '4px', verticalAlign: 'middle' }} /> Back
+          </button>
           <button
             onClick={async () => {
               setShowAudioScript(true);

@@ -1,18 +1,15 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Accessibility,
-  ArrowUpDown,
   BookOpen,
   Building2,
   Check,
   FileCheck,
   FileText,
-  Grid3x3,
   LayoutList,
   Lock,
   Menu,
   Plus,
-  Search,
   Settings,
   Sparkles,
   Star,
@@ -23,16 +20,76 @@ import ConfirmModal from '../../components/Loadingmodal';
 import { adminService } from '../../services/adminService';
 import './AdminPlans.css';
 
+const CONVERSION_TYPES = [
+  { id: 'reflowable', label: 'Reflowable', subtitle: 'Adaptive layout', category: 'Reflowable' },
+  { id: 'fxl', label: 'FXL', subtitle: 'Fixed layout', category: 'Hi-fi FXL' },
+  { id: 'general', label: 'General', subtitle: 'Cross-cutting tools', category: 'Tools' },
+];
+
 const FEATURE_TAXONOMY = [
-  { id: 'reflowable_pdf_to_epub', label: 'Reflowable Pdf to EPub', category: 'Reflowable', keys: ['reflowable.pdf_to_epub', 'conversion.basic'] },
-  { id: 'reflowable_audio_sync', label: 'Reflowable Audio Sync', category: 'Reflowable', keys: ['reflowable.audio_sync', 'sync_studio'] },
-  { id: 'hifi_fxl_pdf_to_epub', label: 'Hi-fi FXL Pdf to EPub', category: 'Hi-fi FXL', keys: ['hifi_fxl.pdf_to_epub', 'kitaboo.import'] },
-  { id: 'hifi_fxl_audio_sync', label: 'Hi-fi FXL Audio Sync', category: 'Hi-fi FXL', keys: ['hifi_fxl.audio_sync'] },
-  { id: 'reflowable_epub_audio_sync', label: 'Reflowable EPUB to Audio Sync', category: 'Reflowable', keys: ['reflowable_epub.audio_sync'] },
-  { id: 'hifi_fxl_epub_audio_sync', label: 'Hi-fi FXL EPUB to Audio Sync', category: 'Hi-fi FXL', keys: ['hifi_fxl_epub.audio_sync'] },
-  { id: 'accessibility', label: 'Accessibility', category: 'Tools', keys: ['accessibility', 'accessibility_tools'] },
-  { id: 'epub_checker', label: 'Epub Checker', category: 'Tools', keys: ['epub_checker', 'epub_tools'] },
-  { id: 'interactive_books', label: 'Interactive Books', category: 'Tools', keys: ['interactive_books', 'interactive.content'] },
+  {
+    id: 'reflowable_pdf_to_epub',
+    label: 'Reflowable PDF to EPUB',
+    hint: 'Convert adaptive-layout PDFs.',
+    category: 'Reflowable',
+    keys: ['reflowable.pdf_to_epub', 'conversion.basic'],
+  },
+  {
+    id: 'reflowable_audio_sync',
+    label: 'Reflowable Audio Sync',
+    hint: 'Studio sync for reflowable books.',
+    category: 'Reflowable',
+    keys: ['reflowable.audio_sync', 'sync_studio'],
+  },
+  {
+    id: 'reflowable_epub_audio_sync',
+    label: 'Reflowable EPUB to Audio',
+    hint: 'Generate narration from reflowable EPUB.',
+    category: 'Reflowable',
+    keys: ['reflowable_epub.audio_sync'],
+  },
+  {
+    id: 'hifi_fxl_pdf_to_epub',
+    label: 'FXL PDF to EPUB',
+    hint: 'Convert fixed-layout PDFs.',
+    category: 'Hi-fi FXL',
+    keys: ['hifi_fxl.pdf_to_epub', 'kitaboo.import'],
+  },
+  {
+    id: 'hifi_fxl_audio_sync',
+    label: 'FXL Audio Sync',
+    hint: 'Studio sync for fixed-layout books.',
+    category: 'Hi-fi FXL',
+    keys: ['hifi_fxl.audio_sync'],
+  },
+  {
+    id: 'hifi_fxl_epub_audio_sync',
+    label: 'FXL EPUB to Audio',
+    hint: 'Generate narration from FXL EPUB.',
+    category: 'Hi-fi FXL',
+    keys: ['hifi_fxl_epub.audio_sync'],
+  },
+  {
+    id: 'accessibility',
+    label: 'Accessibility',
+    hint: 'Remediation and accessibility tooling.',
+    category: 'Tools',
+    keys: ['accessibility', 'accessibility_tools'],
+  },
+  {
+    id: 'epub_checker',
+    label: 'EPUB Checker',
+    hint: 'Validate EPUB packages.',
+    category: 'Tools',
+    keys: ['epub_checker', 'epub_tools'],
+  },
+  {
+    id: 'interactive_books',
+    label: 'Interactive Books',
+    hint: 'Build and edit interactive content.',
+    category: 'Tools',
+    keys: ['interactive_books', 'interactive.content'],
+  },
 ];
 
 const FEATURE_BY_KEY = FEATURE_TAXONOMY.reduce((acc, item) => {
@@ -58,18 +115,6 @@ function collectPlanFeaturesByBucket(planFeatures) {
   return [...byBucket.values()];
 }
 
-const FEATURE_ICONS = {
-  accessibility: Accessibility,
-  epub_checker: FileCheck,
-  interactive_books: BookOpen,
-  reflowable_pdf_to_epub: FileText,
-  reflowable_audio_sync: Waves,
-  reflowable_epub_audio_sync: Waves,
-  hifi_fxl_pdf_to_epub: Sparkles,
-  hifi_fxl_audio_sync: Waves,
-  hifi_fxl_epub_audio_sync: Waves,
-};
-
 function toFeatureBucket(featureKey) {
   return FEATURE_BY_KEY.get(featureKey) || null;
 }
@@ -82,13 +127,32 @@ function featureLabel(featureKey, descriptionByKey) {
   return featureKey;
 }
 
-function featureCategory(featureKey) {
-  return toFeatureBucket(featureKey)?.category || 'Other';
+function catalogKeyForBucket(bucket, catalogList) {
+  for (const key of bucket.keys) {
+    const found = catalogList.find((c) => c.featureKey === key);
+    if (found) return found.featureKey;
+  }
+  return bucket.keys[0];
 }
 
-function FeatureIcon({ featureKey, size = 16 }) {
-  const bucket = toFeatureBucket(featureKey);
-  const Icon = (bucket && FEATURE_ICONS[bucket.id]) || FileText;
+function isBucketInCatalog(bucket, catalogList) {
+  return bucket.keys.some((key) => catalogList.some((c) => c.featureKey === key));
+}
+
+const FEATURE_ICONS = {
+  accessibility: Accessibility,
+  epub_checker: FileCheck,
+  interactive_books: BookOpen,
+  reflowable_pdf_to_epub: FileText,
+  reflowable_audio_sync: Waves,
+  reflowable_epub_audio_sync: Waves,
+  hifi_fxl_pdf_to_epub: Sparkles,
+  hifi_fxl_audio_sync: Waves,
+  hifi_fxl_epub_audio_sync: Waves,
+};
+
+function FeatureIcon({ bucketId, size = 20 }) {
+  const Icon = FEATURE_ICONS[bucketId] || FileText;
   return <Icon size={size} strokeWidth={2} aria-hidden />;
 }
 
@@ -153,9 +217,7 @@ export default function AdminPlans() {
   const [selectedPlanId, setSelectedPlanId] = useState(null);
   const [detail, setDetail] = useState(null);
 
-  const [featureSearch, setFeatureSearch] = useState('');
-  const [featureCategoryFilter, setFeatureCategoryFilter] = useState('all');
-  const [featureSort, setFeatureSort] = useState('az');
+  const [selectedTypeId, setSelectedTypeId] = useState('reflowable');
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deletingPlanId, setDeletingPlanId] = useState(null);
 
@@ -242,6 +304,10 @@ export default function AdminPlans() {
       void openPlan(plans[0].id);
     }
   }, [initialLoad, plans, selectedPlanId, openPlan]);
+
+  useEffect(() => {
+    setSelectedTypeId('reflowable');
+  }, [selectedPlanId]);
 
   const createPlan = async (e) => {
     e.preventDefault();
@@ -355,49 +421,27 @@ export default function AdminPlans() {
       ),
     );
   }, [detail?.features, descriptionByKey]);
-  const catalogByBucket = new Map();
-  catalog.forEach((c) => {
-    const bucket = toFeatureBucket(c.featureKey);
-    if (!bucket) return;
-    if (!catalogByBucket.has(bucket.id)) catalogByBucket.set(bucket.id, c);
-  });
-  const catalogSorted = [...catalogByBucket.values()].sort((a, b) =>
-    featureLabel(a.featureKey, descriptionByKey).localeCompare(
-      featureLabel(b.featureKey, descriptionByKey),
-    ),
+
+  const keysOnPlan = useMemo(
+    () => new Set(onPlanBuckets.map((g) => g.bucket.id)),
+    [onPlanBuckets],
   );
-  const keysOnPlan = new Set(onPlanBuckets.map((g) => g.bucket.id));
-  const availableFromCatalog = catalogSorted.filter((c) => {
-    const bucketId = toFeatureBucket(c.featureKey)?.id;
-    return !bucketId || !keysOnPlan.has(bucketId);
-  });
 
-  const catalogCategories = useMemo(() => {
-    const set = new Set();
-    catalogSorted.forEach((c) => set.add(featureCategory(c.featureKey)));
-    return ['all', ...[...set].sort()];
-  }, [catalogSorted]);
+  const selectedType = CONVERSION_TYPES.find((t) => t.id === selectedTypeId) ?? CONVERSION_TYPES[0];
 
-  const filteredCatalog = useMemo(() => {
-    let list = [...availableFromCatalog];
-    const q = featureSearch.trim().toLowerCase();
-    if (q) {
-      list = list.filter((c) => {
-        const label = featureLabel(c.featureKey, descriptionByKey).toLowerCase();
-        const key = (c.featureKey || '').toLowerCase();
-        return label.includes(q) || key.includes(q);
-      });
+  const typeFeatures = useMemo(() => {
+    return FEATURE_TAXONOMY.filter(
+      (item) => item.category === selectedType.category && isBucketInCatalog(item, catalog),
+    ).sort((a, b) => a.label.localeCompare(b.label));
+  }, [selectedType.category, catalog]);
+
+  const toggleFeatureBucket = (bucket, isOn) => {
+    if (isOn) {
+      void removeFeatureBucket(bucket.id);
+    } else {
+      void addFeatureToPlan(catalogKeyForBucket(bucket, catalog));
     }
-    if (featureCategoryFilter !== 'all') {
-      list = list.filter((c) => featureCategory(c.featureKey) === featureCategoryFilter);
-    }
-    list.sort((a, b) => {
-      const la = featureLabel(a.featureKey, descriptionByKey);
-      const lb = featureLabel(b.featureKey, descriptionByKey);
-      return featureSort === 'za' ? lb.localeCompare(la) : la.localeCompare(lb);
-    });
-    return list;
-  }, [availableFromCatalog, featureSearch, featureCategoryFilter, featureSort, descriptionByKey]);
+  };
 
   const selectedPlan = plans.find((p) => p.id === selectedPlanId);
   const catalogLen = catalog.length;
@@ -530,9 +574,9 @@ export default function AdminPlans() {
                       </span>
                       <div className="apl-features-head">
                         <h2 id="apl-features-title" className="apl-features-title">
-                          Features — {selectedPlan.name}
+                          {selectedPlan.name}
                         </h2>
-                        <p className="apl-features-hint">Click a feature to toggle it.</p>
+                        <p className="apl-features-hint">Pick a type, then toggle features.</p>
                       </div>
                     </div>
                     <button
@@ -546,125 +590,79 @@ export default function AdminPlans() {
                     </button>
                   </div>
 
-                  <div className="apl-block">
-                    <span className="apl-section-label">Currently on this plan</span>
-                    <div className="apl-tag-grid">
-                      {onPlanBuckets.map(({ bucket, features }) => {
-                        const rep = features[0];
-                        const aliasHint =
-                          features.length > 1
-                            ? ` (${features.map((x) => x.featureKey).join(', ')})`
-                            : '';
+                  <div className="apl-features-step">
+                    <div className="apl-step-head">
+                      <span className="apl-step-num" aria-hidden>
+                        1
+                      </span>
+                      <span className="apl-step-label">Choose conversion type</span>
+                    </div>
+                    <div className="apl-type-grid" role="tablist" aria-label="Conversion type">
+                      {CONVERSION_TYPES.map((type) => {
+                        const isActive = type.id === selectedTypeId;
                         return (
                           <button
-                            key={bucket.id}
+                            key={type.id}
                             type="button"
-                            className="apl-tag apl-tag--on"
-                            disabled={togglingBucketId === bucket.id}
-                            onClick={() => void removeFeatureBucket(bucket.id)}
-                            title={`${bucket.label}${aliasHint} — Remove from plan`}
+                            role="tab"
+                            aria-selected={isActive}
+                            className={`apl-type-tile${isActive ? ' apl-type-tile--selected' : ''}`}
+                            onClick={() => setSelectedTypeId(type.id)}
                           >
-                            <span className="apl-tag-leading">
-                              <FeatureIcon featureKey={rep.featureKey} />
-                            </span>
-                            <span className="apl-tag-label">
-                              {featureLabel(rep.featureKey, descriptionByKey)}
-                            </span>
-                            <span className="apl-tag-check" aria-hidden>
-                              <Check size={12} strokeWidth={3} />
-                            </span>
+                            <span className="apl-type-tile-title">{type.label}</span>
+                            <span className="apl-type-tile-sub">{type.subtitle}</span>
                           </button>
                         );
                       })}
                     </div>
-                    {!onPlanBuckets.length && (
-                      <p className="apl-empty">No features yet — add from the catalog below.</p>
-                    )}
                   </div>
 
-                  <div className="apl-block">
-                    <span className="apl-section-label">Add from catalog</span>
-                    <div className="apl-catalog-toolbar">
-                      <div className="apl-search-wrap">
-                        <Search className="apl-search-icon" size={18} aria-hidden />
-                        <input
-                          type="search"
-                          className="apl-search"
-                          placeholder="Search features..."
-                          value={featureSearch}
-                          onChange={(e) => setFeatureSearch(e.target.value)}
-                          aria-label="Search features"
-                        />
-                      </div>
-                      <div className="apl-catalog-filters">
-                        <label className="apl-filter-btn">
-                          <Grid3x3 size={15} aria-hidden />
-                          <select
-                            className="apl-filter-select"
-                            value={featureCategoryFilter}
-                            onChange={(e) => setFeatureCategoryFilter(e.target.value)}
-                            aria-label="Filter by category"
-                          >
-                            {catalogCategories.map((cat) => (
-                              <option key={cat} value={cat}>
-                                {cat === 'all' ? 'All Categories' : cat}
-                              </option>
-                            ))}
-                          </select>
-                        </label>
-                        <label className="apl-filter-btn">
-                          <ArrowUpDown size={15} aria-hidden />
-                          <select
-                            className="apl-filter-select"
-                            value={featureSort}
-                            onChange={(e) => setFeatureSort(e.target.value)}
-                            aria-label="Sort features"
-                          >
-                            <option value="az">Sort: A-Z</option>
-                            <option value="za">Sort: Z-A</option>
-                          </select>
-                        </label>
-                      </div>
+                  <div className="apl-features-step apl-features-step--toggles">
+                    <div className="apl-step-head">
+                      <span className="apl-step-num" aria-hidden>
+                        2
+                      </span>
+                      <span className="apl-step-label">
+                        Toggle features — {selectedType.label}
+                      </span>
                     </div>
-
-                    {filteredCatalog.length > 0 ? (
-                      <div className="apl-tag-grid apl-tag-grid--catalog">
-                        {filteredCatalog.map((c) => (
-                          <button
-                            key={c.featureKey}
-                            type="button"
-                            className="apl-tag apl-tag--off"
-                            disabled={
-                              togglingBucketId === (toFeatureBucket(c.featureKey)?.id ?? c.featureKey)
-                            }
-                            onClick={() => void addFeatureToPlan(c.featureKey)}
-                            title={`${c.featureKey} — Add to plan`}
-                          >
-                            <span className="apl-tag-leading">
-                              <FeatureIcon featureKey={c.featureKey} />
-                            </span>
-                            <span className="apl-tag-label">{featureLabel(c.featureKey, descriptionByKey)}</span>
-                            <span className="apl-tag-add" aria-hidden>
-                              <Plus size={12} strokeWidth={3} />
-                            </span>
-                          </button>
-                        ))}
-                      </div>
-                    ) : availableFromCatalog.length === 0 && catalogLen > 0 ? (
-                      <div className="apl-all-set">
-                        <div className="apl-all-set-box" aria-hidden>
-                          <Plus size={32} strokeWidth={1.5} />
-                        </div>
-                        <div className="apl-all-set-text">
-                          <p className="apl-all-set-title">
-                            All set! <span className="apl-confetti" aria-hidden>🎉</span>
-                          </p>
-                          <p className="apl-all-set-sub">All catalog features are already added to this plan.</p>
-                        </div>
-                      </div>
+                    {typeFeatures.length > 0 ? (
+                      <ul className="apl-feature-list">
+                        {typeFeatures.map((bucket) => {
+                          const isOn = keysOnPlan.has(bucket.id);
+                          const isBusy = togglingBucketId === bucket.id;
+                          return (
+                            <li key={bucket.id} className="apl-feature-list-item">
+                              <button
+                                type="button"
+                                className={`apl-feature-card${isOn ? ' apl-feature-card--on' : ''}`}
+                                disabled={isBusy}
+                                aria-pressed={isOn}
+                                aria-label={`${isOn ? 'Remove' : 'Add'} ${bucket.label}`}
+                                onClick={() => toggleFeatureBucket(bucket, isOn)}
+                              >
+                                <span className="apl-feature-card-icon" aria-hidden>
+                                  <FeatureIcon bucketId={bucket.id} />
+                                </span>
+                                <span className="apl-feature-card-text">
+                                  <span className="apl-feature-card-title">{bucket.label}</span>
+                                  <span className="apl-feature-card-hint">{bucket.hint}</span>
+                                </span>
+                                {isOn && (
+                                  <span className="apl-feature-card-check" aria-hidden>
+                                    <Check size={12} strokeWidth={3} />
+                                  </span>
+                                )}
+                              </button>
+                            </li>
+                          );
+                        })}
+                      </ul>
                     ) : (
                       <p className="apl-empty">
-                        {catalogLen ? 'No features match your search.' : 'No keys in the feature catalog yet.'}
+                        {catalogLen
+                          ? `No ${selectedType.label.toLowerCase()} features in the catalog yet.`
+                          : 'No keys in the feature catalog yet.'}
                       </p>
                     )}
                   </div>

@@ -13,6 +13,8 @@ import {
   Mic2,
 } from 'lucide-react';
 import { useListScope } from '../../context/ListScopeContext';
+import { useAuth } from '../../context/AuthContext';
+import { logMount, logUnmount } from '../../lib/sessionDebug';
 import { useConversionsQuery } from '../../hooks/queries/useConversionsQuery';
 import { useConversionActions, resolveJobType, isFixedLayout } from '../../hooks/useConversionActions';
 import useAppDispatch from '../../hooks/useAppDispatch';
@@ -28,6 +30,7 @@ import {
   clearActionError,
 } from '../../features/conversions/conversionsSlice';
 import JobCard, { JobGrid } from '../../components/JobCard';
+import { jobDisplayFileName } from '../../components/admin/conversionJobDisplay';
 import ConfirmModal from '../../components/Loadingmodal';
 import './ConversionJobs.css';
 
@@ -79,7 +82,7 @@ const FocusedJobBanner = memo(({ job, onDismiss, onNavigate }) => {
 
   return (
     <div className="cj-banner">
-      <button className="cj-banner-close" onClick={onDismiss} aria-label="Dismiss">
+      <button type="button" className="cj-banner-close" onClick={onDismiss} aria-label="Dismiss">
         <X size={14} />
       </button>
 
@@ -167,7 +170,7 @@ const JobRow = memo(({ job, onDelete, onStop, onRetry, onOpenEditor }) => {
           </span>
         </div>
       </td>
-      <td className="cj-row-pdf">{job.pdfFilename || (job.pdfDocumentId ?? job.pdfId)}</td>
+      <td className="cj-row-pdf">{jobDisplayFileName(job, String(job.pdfDocumentId ?? job.pdfId ?? '—'))}</td>
       <td>
         <span className={`cj-status-pill ${STATUS_CLASS[job.status] ?? 'cj-badge--info'}`}>
           {job.status.replace(/_/g, ' ')}
@@ -178,7 +181,7 @@ const JobRow = memo(({ job, onDelete, onStop, onRetry, onOpenEditor }) => {
           <div className="cj-progress-track">
             <div className="cj-progress-fill" style={{
               width: `${pct}%`,
-              background: job.status === 'COMPLETED' ? '#22c55e' : '#2563eb',
+              background: job.status === 'COMPLETED' ? '#22c55e' : 'var(--brand-primary, #3d7a52)',
             }} />
           </div>
           <span className="cj-row-pct">{pct}%</span>
@@ -232,6 +235,12 @@ const ConversionJobs = () => {
   const location = useLocation();
   const dispatch = useAppDispatch();
   const listScope = useListScope();
+  const { user } = useAuth();
+
+  useEffect(() => {
+    logMount('ConversionJobs', { userId: user?.id, role: user?.role, pathname: location.pathname });
+    return () => logUnmount('ConversionJobs');
+  }, [user?.id, user?.role, location.pathname]);
 
   // ── Redux UI state ────────────────────────────────────────────
   const focusedJobId   = useAppSelector(selectFocusedJobId);
@@ -242,6 +251,7 @@ const ConversionJobs = () => {
   // ── Local UI state (ephemeral — not worth persisting) ─────────
   const [deleteModal, setDeleteModal] = useState({ open: false, job: null, loading: false });
   const [currentPage, setCurrentPage] = useState(1);
+  const suppressAutoFocusRef = useRef(false);
 
   // ── React Query (server state) ────────────────────────────────
   const { jobs, isPending, isLoading: loading, error: pollError, refresh } = useConversionsQuery({
@@ -278,9 +288,9 @@ const ConversionJobs = () => {
     ? jobs.find(j => String(j.id ?? j.jobId) === String(focusedJobId)) ?? null
     : null;
 
-  /* auto-focus first completed job (only if nothing is focused yet) */
+  /* auto-focus first completed job once on load; skip after user dismisses banner */
   useEffect(() => {
-    if (focusedJobId) return;
+    if (focusedJobId || suppressAutoFocusRef.current) return;
     const first = jobs.find(j => j.status === 'COMPLETED');
     if (first) dispatch(setFocusedJobId(String(first.id ?? first.jobId)));
   }, [jobs, focusedJobId, dispatch]);
@@ -423,7 +433,10 @@ const ConversionJobs = () => {
         {/* ── Focused job banner ── */}
         <FocusedJobBanner
           job={focusedJob}
-          onDismiss={() => dispatch(setFocusedJobId(null))}
+          onDismiss={() => {
+            suppressAutoFocusRef.current = true;
+            dispatch(setFocusedJobId(null));
+          }}
           onNavigate={handleFocusNavigate}
         />
 

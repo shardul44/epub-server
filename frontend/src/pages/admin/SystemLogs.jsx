@@ -9,19 +9,10 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
-  MoreVertical,
-  Copy,
   ArrowUpDown,
 } from 'lucide-react';
 import { adminService } from '../../services/adminService';
 import './SystemLogs.css';
-
-const LEVELS = [
-  { value: 'all', label: 'All levels' },
-  { value: 'INFO', label: 'Info' },
-  { value: 'WARN', label: 'Warn' },
-  { value: 'ERROR', label: 'Error' },
-];
 
 const TIME_RANGES = [
   { value: 'all', label: 'All time' },
@@ -58,13 +49,6 @@ function formatStatusTime(value) {
     second: '2-digit',
     hour12: true,
   });
-}
-
-function levelTone(level) {
-  const u = String(level || 'INFO').toUpperCase();
-  if (u === 'WARN') return 'warn';
-  if (u === 'ERROR') return 'error';
-  return 'info';
 }
 
 function normalizeLog(log) {
@@ -108,64 +92,12 @@ function inTimeRange(ts, range) {
 }
 
 function buildPlainLine(log) {
-  return `[${formatTableTime(log.ts)}] ${log.level} ${log.event} - ${log.title}${log.detail && log.detail !== '—' ? ` (${log.detail})` : ''}`;
+  return `[${formatTableTime(log.ts)}] ${log.event} - ${log.title}${log.detail && log.detail !== '—' ? ` (${log.detail})` : ''}`;
 }
 
-function LevelBadge({ level }) {
-  const tone = levelTone(level);
-  return (
-    <span className={`slog-level slog-level--${tone}`}>
-      <span className="slog-level-dot" aria-hidden />
-      {String(level || 'INFO').toUpperCase()}
-    </span>
-  );
-}
-
-function RowMenu({ log, onCopy }) {
-  const [open, setOpen] = useState(false);
-  const ref = useRef(null);
-
-  useEffect(() => {
-    if (!open) return undefined;
-    const close = (e) => {
-      if (ref.current && !ref.current.contains(e.target)) setOpen(false);
-    };
-    document.addEventListener('mousedown', close);
-    return () => document.removeEventListener('mousedown', close);
-  }, [open]);
-
-  return (
-    <div className="slog-row-menu" ref={ref}>
-      <button
-        type="button"
-        className="slog-row-menu-btn"
-        aria-label="Row actions"
-        aria-expanded={open}
-        onClick={() => setOpen((o) => !o)}
-      >
-        <MoreVertical size={18} />
-      </button>
-      {open && (
-        <div className="slog-row-menu-pop" role="menu">
-          <button
-            type="button"
-            role="menuitem"
-            onClick={() => {
-              setOpen(false);
-              onCopy(log);
-            }}
-          >
-            <Copy size={14} />
-            Copy log line
-          </button>
-        </div>
-      )}
-    </div>
-  );
-}
+const QUERY_PARAMS = { limit: 500 };
 
 export default function SystemLogs() {
-  const [level, setLevel] = useState('all');
   const [timeRange, setTimeRange] = useState('all');
   const [search, setSearch] = useState('');
   const [sortDir, setSortDir] = useState('desc');
@@ -174,15 +106,9 @@ export default function SystemLogs() {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const filtersRef = useRef(null);
 
-  const queryParams = useMemo(() => {
-    const p = { limit: 500 };
-    if (level && level !== 'all') p.level = level;
-    return p;
-  }, [level]);
-
   const logsQuery = useQuery({
-    queryKey: ['admin', 'system-logs', queryParams],
-    queryFn: () => adminService.getSystemLogs(queryParams),
+    queryKey: ['admin', 'system-logs', QUERY_PARAMS],
+    queryFn: () => adminService.getSystemLogs(QUERY_PARAMS),
     staleTime: 0,
     refetchInterval: () =>
       typeof document !== 'undefined' && document.hidden ? false : 10000,
@@ -203,7 +129,6 @@ export default function SystemLogs() {
           log.title,
           log.detail,
           log.message,
-          log.level,
           log.organizationName,
           log.ipAddress,
         ]
@@ -226,7 +151,7 @@ export default function SystemLogs() {
 
   useEffect(() => {
     setPage(1);
-  }, [search, level, timeRange, rowsPerPage]);
+  }, [search, timeRange, rowsPerPage]);
 
   useEffect(() => {
     if (page > totalPages) setPage(totalPages);
@@ -260,14 +185,6 @@ export default function SystemLogs() {
     URL.revokeObjectURL(url);
   }, [filtered]);
 
-  const copyLine = useCallback(async (log) => {
-    try {
-      await navigator.clipboard.writeText(buildPlainLine(log));
-    } catch {
-      /* ignore */
-    }
-  }, []);
-
   const generatedAt = logsQuery.data?.generatedAt
     ? new Date(logsQuery.data.generatedAt)
     : new Date();
@@ -295,25 +212,6 @@ export default function SystemLogs() {
             <p className="slog-sub">Real-time platform event logs for debugging and auditing.</p>
           </div>
           <div className="slog-page-actions">
-            <span className="slog-live-pill" title="Polling every 10 seconds">
-              <span className="slog-live-dot" aria-hidden />
-              Live
-            </span>
-            <label className="slog-select-wrap">
-              <span className="visually-hidden">Filter by level</span>
-              <select
-                className="slog-select"
-                value={level}
-                onChange={(e) => setLevel(e.target.value)}
-              >
-                {LEVELS.map((o) => (
-                  <option key={o.value} value={o.value}>
-                    {o.label}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown size={14} className="slog-select-chevron" aria-hidden />
-            </label>
             <label className="slog-select-wrap slog-select-wrap--calendar">
               <Calendar size={15} className="slog-select-icon" aria-hidden />
               <select
@@ -403,19 +301,6 @@ export default function SystemLogs() {
                   </div>
                 )}
               </div>
-              <button
-                type="button"
-                className="slog-refresh-btn"
-                onClick={() => logsQuery.refetch()}
-                disabled={logsQuery.isFetching}
-                aria-label="Refresh logs"
-                title="Refresh"
-              >
-                <RefreshCw
-                  size={18}
-                  className={logsQuery.isFetching ? 'slog-spin-icon' : ''}
-                />
-              </button>
             </div>
           </header>
 
@@ -433,17 +318,15 @@ export default function SystemLogs() {
                       <ArrowUpDown size={14} aria-hidden />
                     </button>
                   </th>
-                  <th>Level</th>
                   <th>Message</th>
                   <th>IP Address</th>
                   <th>Organization</th>
-                  <th className="slog-th-actions" aria-label="Actions" />
                 </tr>
               </thead>
               <tbody>
                 {pageItems.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="slog-empty-cell">
+                    <td colSpan={4} className="slog-empty-cell">
                       No log entries match your filters.
                     </td>
                   </tr>
@@ -451,9 +334,6 @@ export default function SystemLogs() {
                   pageItems.map((log) => (
                     <tr key={log.id}>
                       <td className="slog-td-time">{formatTableTime(log.ts)}</td>
-                      <td>
-                        <LevelBadge level={log.level} />
-                      </td>
                       <td className="slog-td-message">
                         <span className="slog-msg-title">{log.title}</span>
                         {log.detail && log.detail !== '—' && (
@@ -465,9 +345,6 @@ export default function SystemLogs() {
                       </td>
                       <td className="slog-td-muted">
                         {log.organizationName || '—'}
-                      </td>
-                      <td className="slog-td-actions">
-                        <RowMenu log={log} onCopy={copyLine} />
                       </td>
                     </tr>
                   ))

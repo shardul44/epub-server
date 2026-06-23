@@ -2279,7 +2279,9 @@ const KitabooZoningStudio = () => {
 
             {/* ── Canvas ── */}
             <div className="kitaboo-canvas-container" ref={canvasContainerRef}>
-              <canvas id="kitaboo-canvas" />
+              <div className="kitaboo-canvas-scroll-inner">
+                <canvas id="kitaboo-canvas" />
+              </div>
             </div>
           </main>
 

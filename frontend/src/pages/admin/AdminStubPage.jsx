@@ -34,7 +34,7 @@ export default function AdminStubPage() {
         <p>{meta.subtitle}</p>
       </div>
       <p style={{ color: '#64748b', fontSize: 15, marginTop: 8 }}>
-        This page is coming soon. Use the sidebar to navigate to live tools (Dashboard, Activity,
+        This page is coming soon. Use the sidebar to navigate to live tools (Dashboard,
         Organizations, Plans, Conversions).
       </p>
     </div>

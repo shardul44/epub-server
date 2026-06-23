@@ -9,6 +9,7 @@
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { queryKeys } from '../../lib/queryKeys';
+import { useAuth } from '../../context/AuthContext';
 import api from '../../services/api';
 
 function apiErrorMessage(err, fallback) {
@@ -40,11 +41,13 @@ async function fetchPlans() {
  */
 export function useUsageQuery({ enabled = true } = {}) {
   const queryClient = useQueryClient();
+  const { user } = useAuth();
+  const userId = user?.id ?? null;
 
   const query = useQuery({
-    queryKey:             queryKeys.usage.license(),
+    queryKey:             queryKeys.usage.license(userId),
     queryFn:              fetchLicense,
-    enabled,
+    enabled:              enabled && userId != null,
     staleTime:            5 * 60 * 1000,  // 5 min
     refetchOnWindowFocus: false,
     refetchOnReconnect:   false,
@@ -52,7 +55,7 @@ export function useUsageQuery({ enabled = true } = {}) {
   });
 
   const refresh = () =>
-    queryClient.invalidateQueries({ queryKey: queryKeys.usage.license() });
+    queryClient.invalidateQueries({ queryKey: queryKeys.usage.license(userId) });
 
   const errorMessage = query.error
     ? apiErrorMessage(query.error, 'Failed to load usage data')

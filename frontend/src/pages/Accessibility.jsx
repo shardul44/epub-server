@@ -90,7 +90,7 @@ const RecentChecks = ({ recentList }) => (
       <ul className="ac-recent-list">
         {recentList.slice(0, 7).map((item, idx) => {
           const scoreColor = item.score >= 90 ? '#16a34a'
-                           : item.score >= 70 ? '#2563eb'
+                           : item.score >= 70 ? '#3d7a52'
                            : item.score >= 50 ? '#d97706'
                            : '#dc2626';
           return (
@@ -166,14 +166,8 @@ const Accessibility = () => {
       <div className="ac-header">
         <div className="ac-header-left">
           <h1 className="ac-title">Accessibility Checker</h1>
-          <span className="ac-badge ac-badge-blue">WCAG AA</span>
-          <span className="ac-badge ac-badge-green">NEW: AI Fix</span>
         </div>
-        <p className="ac-subtitle">
-          {listScope === 'own'
-            ? 'Upload your EPUB, review violations, apply AI-assisted fixes, re-validate, and download a WCAG\u00a0AA-compliant file.'
-            : 'Upload an EPUB for your organization, review violations, apply AI-assisted fixes, re-validate, and download a WCAG\u00a0AA-compliant file.'}
-        </p>
+       
       </div>
 
       {/* ── Wizard (upload + fix panels) ── */}

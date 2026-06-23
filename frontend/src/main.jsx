@@ -22,6 +22,7 @@ import store from './store/store.js';
 import { queryClient } from './lib/queryClient.js';
 import App from './App.jsx';
 import Toaster from './layouts/Toaster.jsx';
+import './theme.css';
 import './index.css';
 
 ReactDOM.createRoot(document.getElementById('root')).render(

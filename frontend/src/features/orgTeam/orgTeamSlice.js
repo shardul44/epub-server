@@ -10,6 +10,7 @@
  *   - error           — last mutation error
  */
 import { createSlice } from '@reduxjs/toolkit';
+import { resetUserData } from '../../store/sessionActions';
 
 const initialState = {
   search:          '',
@@ -31,6 +32,9 @@ const orgTeamSlice = createSlice({
     setError(state, action)           { state.error           = action.payload; },
     clearError(state)                 { state.error           = ''; },
     resetOrgTeamUI()                  { return initialState; },
+  },
+  extraReducers: (builder) => {
+    builder.addCase(resetUserData, () => initialState);
   },
 });
 

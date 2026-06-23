@@ -1,35 +1,57 @@
 /* ═══════════════════════════════════════════════════════════════
-   EpubReaderPage — matches FXL Sync Studio header/layout style
+   EpubReaderPage — aligned with Dashboard design system
    ═══════════════════════════════════════════════════════════════ */
 
-/* ── Root ──────────────────────────────────────────────────────── */
 .erp-root {
+  --erp-bg: var(--surface-page, #f7f7f2);
+  --erp-surface: var(--surface-card, #ffffff);
+  --erp-border: #e8ebe4;
+  --erp-text: #111827;
+  --erp-muted: #6b7280;
+  --erp-accent: #87BA17;
+  --erp-accent-hover: #2d5f3f;
+  --erp-accent-dark: #003317;
+  --erp-accent-lt: #e8f5ec;
+  --erp-accent-mid: #b8dcc4;
+  --erp-topbar-bg: #e6ebe8;
+  --erp-radius: var(--radius-lg, 16px);
+  --erp-shadow: var(--shadow-card, 0 4px 16px rgba(15, 23, 42, 0.08));
+  --erp-focus-ring: rgba(135, 186, 23, 0.14);
+
   display: flex;
   flex-direction: column;
   height: 100%;
   min-height: 100vh;
-  background: #f9fafb;
+  background: var(--erp-bg);
+  color: var(--erp-text);
+  font-family: var(--font-sans, Inter);
   overflow: hidden;
 }
 
-/* ── Header ────────────────────────────────────────────────────── */
+/* ── Header (matches Dashboard .ds-topnav) ─────────────────────── */
 .erp-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 10px;
   flex-shrink: 0;
-  height: 70px;
-  padding: 0 16px;
-  background: #ffffff;
-  border-bottom: 1px solid #e5e7eb;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+  min-height: 70px;
+  height: auto;
+  padding: 12px clamp(14px, 3vw, 32px);
+  background: var(--erp-topbar-bg);
+  border-bottom: 1px solid var(--erp-topbar-bg);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  box-sizing: border-box;
 }
 
 .erp-header-left {
   display: flex;
   align-items: center;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 8px 12px;
   min-width: 0;
   flex: 1;
 }
@@ -45,53 +67,60 @@
 .erp-btn-back {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 6px 12px;
-  font-size: 13px;
-  font-weight: 500;
-  color: #6b7280;
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
+  gap: 6px;
+  padding: 0 14px;
+  height: 40px;
+  font-family: Science Gothic;
+  font-size: var(--app-text-sm, 14px);
+  font-weight: var(--app-weight-semibold, 600);
+  color: #ffffff;
+  background: #003317;
+  border: 1px solid #003317;
   border-radius: 6px;
   cursor: pointer;
   white-space: nowrap;
-  transition: background 0.15s, color 0.15s, border-color 0.15s;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
   flex-shrink: 0;
 }
 
 .erp-btn-back:hover {
-  background: #f9fafb;
-  color: #111827;
-  border-color: #d1d5db;
+  background: #003317;
+  color: #ffffff;
+  border-color: #003317;
 }
 
 /* ── Title ─────────────────────────────────────────────────────── */
 .erp-title {
   display: flex;
   align-items: center;
-  gap: 7px;
-  font-size: 15px;
-  font-weight: 700;
-  color: #111827;
+  gap: 8px;
+  font-family: Science Gothic, var(--font-brand, sans-serif);
+  font-size: var(--text-page-title, clamp(1.25rem, 2.8vw, 1.625rem));
+  font-weight: var(--app-weight-bold, 600);
+  color: var(--erp-accent-dark);
   margin: 0;
+  letter-spacing: var(--tracking-title, -0.4px);
+  line-height: var(--leading-tight, 1.25);
   white-space: nowrap;
 }
 
 .erp-title-icon {
-  color: #2563eb;
+  color: var(--erp-accent);
   flex-shrink: 0;
 }
 
-/* ── Job badge ─────────────────────────────────────────────────── */
+/* ── Job badge (matches Dashboard .ds-topnav-badge) ────────────── */
 .erp-job-badge {
   display: inline-flex;
   align-items: center;
-  padding: 3px 10px;
-  border-radius: 20px;
-  background: #eff6ff;
-  color: #2563eb;
-  font-size: 11.5px;
-  font-weight: 700;
+  padding: 2px 10px;
+  border-radius: var(--radius-pill, 999px);
+  background: var(--erp-accent-lt);
+  color: var(--erp-accent-hover);
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid var(--erp-accent-mid);
+  letter-spacing: 0.2px;
   white-space: nowrap;
   flex-shrink: 0;
 }
@@ -100,9 +129,9 @@
 .erp-type-badge {
   display: inline-flex;
   align-items: center;
-  padding: 3px 8px;
-  border-radius: 4px;
-  font-size: 10.5px;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill, 999px);
+  font-size: 10px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -110,13 +139,15 @@
 }
 
 .erp-type-badge--fxl {
-  background: #eff6ff;
-  color: #1d4ed8;
+  background: var(--erp-accent-lt);
+  color: var(--erp-accent-hover);
+  border: 1px solid var(--erp-accent-mid);
 }
 
 .erp-type-badge--reflow {
   background: #f0fdf4;
   color: #15803d;
+  border: 1px solid #bbf7d0;
 }
 
 /* ── New tab button ────────────────────────────────────────────── */
@@ -124,22 +155,30 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 12px;
-  font-size: 13px;
-  font-weight: 500;
-  color: #374151;
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
+  padding: 0 14px;
+  height: 40px;
+  font-family:Science Gothic;
+  font-size: var(--app-text-sm, 14px);
+  font-weight: var(--app-weight-semibold, 600);
+  color: #ffffff;
+  background: #003317;
+  border: 1px solid #003317;
   border-radius: 6px;
   cursor: pointer;
   white-space: nowrap;
-  transition: background 0.15s, color 0.15s, border-color 0.15s;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  box-shadow: var(--app-shadow-xs, 0 1px 2px rgba(0, 0, 0, 0.04));
 }
 
 .erp-btn-newtab:hover {
-  background: #f9fafb;
-  color: #111827;
-  border-color: #d1d5db;
+  background: var(--erp-accent-lt);
+  color: var(--erp-accent-hover);
+  border-color: var(--erp-accent-mid);
+}
+
+.erp-btn-newtab:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--erp-focus-ring);
 }
 
 /* ── Body / reader area ────────────────────────────────────────── */
@@ -149,17 +188,26 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: #f3f4f6;
-  padding: 16px;
+  background: var(--erp-bg);
+  padding: clamp(14px, 2.5vw, 24px) clamp(14px, 3vw, 32px);
+  box-sizing: border-box;
 }
 
-/* Ensure the epub reader component fills the available space */
+/* Reader card — matches Dashboard card surface */
 .erp-body .sync-studio-epub-root {
   flex: 1;
   min-height: 0;
-  border-radius: 8px;
+  border-radius: var(--erp-radius);
   overflow: hidden;
-  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.08);
+  border: 1px solid var(--erp-border);
+  box-shadow: var(--erp-shadow);
+  background: var(--erp-surface);
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.erp-body .sync-studio-epub-root:hover {
+  border-color: #d4e8da;
+  box-shadow: var(--shadow-elevated, 0 10px 30px rgba(15, 23, 42, 0.1));
 }
 
 .erp-body .sync-studio-epub-stage {
@@ -169,17 +217,63 @@
 /* ── Responsive ────────────────────────────────────────────────── */
 @media (max-width: 768px) {
   .erp-header {
-    height: auto;
-    padding: 10px 12px;
+    padding: 10px 16px;
+    align-items: flex-start;
+  }
+
+  .erp-header-left {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .erp-header-right {
+    margin-left: auto;
     flex-wrap: wrap;
-    gap: 8px;
+    justify-content: flex-end;
   }
 
   .erp-title {
-    font-size: 14px;
+    white-space: normal;
+    font-size: var(--text-hero-title, clamp(1.25rem, 2.5vw, 1.5rem));
   }
 
   .erp-body {
-    padding: 8px;
+    padding: 12px 16px;
+  }
+}
+
+@media (max-width: 640px) {
+  .erp-header-right {
+    width: 100%;
+    margin-left: 0;
+    justify-content: stretch;
+  }
+
+  .erp-btn-newtab,
+  .erp-btn-back {
+    flex: 1 1 auto;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    padding: 0 14px;
+    height: 40px;
+    font-family:Science Gothic;
+    min-height: 40px;
+  }
+}
+
+@media (max-width: 480px) {
+  .erp-header-right {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .erp-btn-newtab,
+  .erp-btn-back {
+    width: 100%;
+  }
+
+  .erp-body {
+    padding: 10px 14px;
   }
 }

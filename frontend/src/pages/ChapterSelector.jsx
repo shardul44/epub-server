@@ -292,11 +292,14 @@ const ChapterSelector = () => {
   if (loading) {
     return (
       <div className="cs-page">
-        <div className="cs-navbar">
-          <button className="cs-back-btn" onClick={() => navigate('/pdfs/upload')}>
-            <ArrowLeft size={16} /> Upload PDF
+        <header className="cs-navbar">
+          <div className="cs-navbar-left">
+            <h1 className="cs-navbar-title">Chapter Plan</h1>
+          </div>
+          <button type="button" className="cs-back-btn" onClick={() => navigate('/pdfs/upload')}>
+            <ArrowLeft size={15} /> Upload PDF
           </button>
-        </div>
+        </header>
         <div className="cs-loading">
           <Loader2 size={32} className="cs-spinner" />
           <p>Loading PDF details…</p>
@@ -309,11 +312,14 @@ const ChapterSelector = () => {
   if (!pdf) {
     return (
       <div className="cs-page">
-        <div className="cs-navbar">
-          <button className="cs-back-btn" onClick={() => navigate('/pdfs/upload')}>
-            <ArrowLeft size={16} /> Upload PDF
+        <header className="cs-navbar">
+          <div className="cs-navbar-left">
+            <h1 className="cs-navbar-title">Chapter Plan</h1>
+          </div>
+          <button type="button" className="cs-back-btn" onClick={() => navigate('/pdfs/upload')}>
+            <ArrowLeft size={15} /> Upload PDF
           </button>
-        </div>
+        </header>
         <div className="cs-empty">
           <FileText size={48} />
           <h3>PDF not found</h3>
@@ -327,13 +333,14 @@ const ChapterSelector = () => {
     <div className="cs-page">
 
       {/* ── Navbar ── */}
-      <div className="cs-navbar">
-         <span className="cs-navbar-title">Chapter Plan</span>
-        <button className="cs-back-btn" onClick={() => navigate('/pdfs/upload')}>
-          <ArrowLeft size={15} />
-          <span>Upload PDF</span>
+      <header className="cs-navbar">
+        <div className="cs-navbar-left">
+          <h1 className="cs-navbar-title">Chapter Plan</h1>
+        </div>
+        <button type="button" className="cs-back-btn" onClick={() => navigate('/pdfs/upload')}>
+          <ArrowLeft size={15} /> Upload PDF
         </button>
-      </div>
+      </header>
 
       {/* ── Page header ── */}
       <div className="cs-header">

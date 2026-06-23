@@ -13,23 +13,29 @@ import {
   Cell,
 } from 'recharts';
 import {
-  Briefcase,
-  Package,
-  Activity,
-  UserCog,
-  Inbox,
-  Users,
-  CloudUpload,
-  RefreshCw,
   TrendingUp,
   TrendingDown,
 } from 'lucide-react';
+import {
+  OrganizationsIcon,
+  PlanRequestsIcon,
+  TeamUsersIcon,
+  UploadPdfIcon,
+  ConversionsIcon,
+} from '../../components/icons/SidebarIcons';
 import { useAppBootstrap } from '../../hooks/queries/useAppBootstrap';
 import { useConversionsQuery } from '../../hooks/queries/useConversionsQuery';
 import { adminService } from '../../services/adminService';
 import './AdminDashboard.css';
 
-const DONUT_COLORS = ['#2563eb', '#14b8a6', '#8b5cf6', '#f59e0b', '#ec4899', '#64748b'];
+const DONUT_COLORS = [
+  'var(--adm-chart-1)',
+  'var(--adm-chart-2)',
+  'var(--adm-chart-3)',
+  'var(--adm-chart-4)',
+  'var(--adm-chart-5)',
+  'var(--adm-chart-6)',
+];
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 function startOfMondayWeek(d) {
@@ -62,28 +68,6 @@ function countPdfUploadsOnLocalDay(activities, dayStart) {
     const t = new Date(row.createdAt);
     return !Number.isNaN(t.getTime()) && t >= dayStart && t <= end;
   }).length;
-}
-
-function activityFileName(row) {
-  let m = row.metadata;
-  if (typeof m === 'string') {
-    try {
-      m = JSON.parse(m);
-    } catch {
-      m = null;
-    }
-  }
-  if (m && typeof m === 'object') {
-    if (m.filename) return String(m.filename);
-    if (m.originalFilename) return String(m.originalFilename);
-    if (m.fileName) return String(m.fileName);
-  }
-  const s = row.summary || '';
-  const m1 = s.match(/Uploaded\s+(.+)$/i);
-  if (m1) return m1[1].trim().slice(0, 120);
-  const m2 = s.match(/["']([^"']+\.pdf)["']/i);
-  if (m2) return m2[1];
-  return '—';
 }
 
 function startOfMonth(d) {
@@ -212,15 +196,9 @@ export default function AdminDashboard() {
     return DAYS.map((label, i) => {
       const day = addDays(base, i);
       const uploads = countPdfUploadsOnLocalDay(activities ?? [], day);
-      const jobs = countJobsBetween(
-        allJobs,
-        day,
-        addDays(day, 1),
-      );
-      const volume = uploads > 0 ? uploads : jobs;
-      return { day: label, uploads, jobs, volume };
+      return { day: label, uploads };
     });
-  }, [activities, allJobs, volumeRange]);
+  }, [activities, volumeRange]);
 
   const planDistribution = useMemo(() => {
     const map = new Map();
@@ -232,13 +210,6 @@ export default function AdminDashboard() {
     const total = rows.reduce((s, r) => s + r.value, 0) || 1;
     return rows.map((r) => ({ ...r, pct: Math.round((r.value / total) * 1000) / 10 }));
   }, [organizations]);
-
-  const recentRows = useMemo(() => {
-    const list = [...(activities ?? [])].sort(
-      (a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0),
-    );
-    return list.slice(0, 8);
-  }, [activities]);
 
   const loadError = [bootErr, orgErrObj?.message, jobsErr].filter(Boolean).join(' · ');
   const loading = bootLoading || orgsLoading || jobsLoading || usersLoading;
@@ -258,28 +229,22 @@ export default function AdminDashboard() {
       <div className="adm-grid4">
         <Link to="/admin/organizations" className="adm-nav-card">
           <span className="adm-nav-icon" aria-hidden>
-            <Briefcase size={22} />
+            <OrganizationsIcon />
           </span>
           Organizations &amp; clients
         </Link>
         <Link to="/admin/plan-requests" className="adm-nav-card">
           <span className="adm-nav-icon" aria-hidden>
-            <Inbox size={22} />
+            <PlanRequestsIcon />
           </span>
           Plan requests
           {pendingPlanRequests > 0 && (
             <span className="adm-nav-badge">{pendingPlanRequests > 99 ? '99+' : pendingPlanRequests}</span>
           )}
         </Link>
-        <Link to="/admin/activity" className="adm-nav-card">
-          <span className="adm-nav-icon" aria-hidden>
-            <Activity size={22} />
-          </span>
-          View activity
-        </Link>
         <Link to="/admin/users" className="adm-nav-card">
           <span className="adm-nav-icon" aria-hidden>
-            <UserCog size={22} />
+            <TeamUsersIcon />
           </span>
           Manage users
         </Link>
@@ -288,67 +253,43 @@ export default function AdminDashboard() {
       <div className="adm-grid4">
         <div className="adm-stat">
           <div className="adm-stat-icon adm-stat-icon--blue" aria-hidden>
-            <Briefcase size={22} strokeWidth={2} />
+            <OrganizationsIcon />
           </div>
           <div className="adm-stat-body">
             <span className="adm-stat-label">Organizations</span>
             <div className="adm-stat-value">{loading ? '—' : orgCount}</div>
-            <div
-              className={`adm-stat-trend ${
-                newOrgsThisMonth > 0 ? 'adm-stat-trend--up' : 'adm-stat-trend--muted'
-              }`}
-            >
-              {newOrgsThisMonth > 0 ? (
-                <>
-                  <TrendingUp size={14} strokeWidth={2.5} aria-hidden />+{newOrgsThisMonth} this month
-                </>
-              ) : (
-                'No new orgs this month'
-              )}
-            </div>
           </div>
         </div>
 
         <div className="adm-stat">
           <div className="adm-stat-icon adm-stat-icon--teal" aria-hidden>
-            <Users size={22} strokeWidth={2} />
+            <TeamUsersIcon />
           </div>
           <div className="adm-stat-body">
             <span className="adm-stat-label">Total users</span>
             <div className="adm-stat-value">{loading ? '—' : totalUsers.toLocaleString()}</div>
-            <div className="adm-stat-trend adm-stat-trend--muted">Across all organizations</div>
           </div>
         </div>
 
         <div className="adm-stat">
           <div className="adm-stat-icon adm-stat-icon--amber" aria-hidden>
-            <CloudUpload size={22} strokeWidth={2} />
+            <UploadPdfIcon />
           </div>
           <div className="adm-stat-body">
             <span className="adm-stat-label">PDF pages used</span>
             <div className="adm-stat-value">
               {loading ? '—' : totalPagesUsed.toLocaleString()}
             </div>
-            <div className={`adm-stat-trend adm-stat-trend--${pdfWeekTrend.tone}`}>
-              {pdfWeekTrend.tone === 'up' && <TrendingUp size={14} strokeWidth={2.5} aria-hidden />}
-              {pdfWeekTrend.tone === 'down' && <TrendingDown size={14} strokeWidth={2.5} aria-hidden />}
-              {pdfWeekTrend.text}
-            </div>
           </div>
         </div>
 
         <div className="adm-stat">
           <div className="adm-stat-icon adm-stat-icon--violet" aria-hidden>
-            <RefreshCw size={22} strokeWidth={2} />
+            <ConversionsIcon />
           </div>
           <div className="adm-stat-body">
             <span className="adm-stat-label">Conversions today</span>
             <div className="adm-stat-value">{loading ? '—' : todayJobCount}</div>
-            <div className={`adm-stat-trend adm-stat-trend--${convTodayTrend.tone}`}>
-              {convTodayTrend.tone === 'up' && <TrendingUp size={14} strokeWidth={2.5} aria-hidden />}
-              {convTodayTrend.tone === 'down' && <TrendingDown size={14} strokeWidth={2.5} aria-hidden />}
-              {convTodayTrend.text}
-            </div>
           </div>
         </div>
       </div>
@@ -378,7 +319,7 @@ export default function AdminDashboard() {
             </div>
           </div>
           <div className="adm-chart adm-chart--bars">
-            {volumeChart.every((d) => d.uploads === 0 && d.jobs === 0) ? (
+            {volumeChart.every((d) => d.uploads === 0) ? (
               <div className="adm-empty">No data for this range yet.</div>
             ) : (
               <ResponsiveContainer width="100%" height="100%">
@@ -397,26 +338,19 @@ export default function AdminDashboard() {
                   />
                   <YAxis hide domain={[0, 'dataMax + 3']} allowDataOverflow={false} />
                   <Tooltip
-                    cursor={{ fill: 'rgba(241, 245, 249, 0.5)' }}
-                    formatter={(v, name) => [v, name === 'uploads' ? 'PDF uploads' : 'Conversions']}
+                    cursor={{ fill: 'rgba(135, 186, 23, 0.12)' }}
+                    formatter={(v) => [v, 'PDF uploads']}
                     labelFormatter={(l) => l}
                     contentStyle={{
                       borderRadius: 10,
-                      border: '1px solid #e5e7eb',
+                      border: '1px solid var(--adm-border, #e4e6df)',
                       fontSize: 12,
                     }}
                   />
                   <Bar
-                    dataKey="jobs"
-                    name="jobs"
-                    fill="#dbeafe"
-                    radius={[8, 8, 0, 0]}
-                    maxBarSize={64}
-                  />
-                  <Bar
                     dataKey="uploads"
                     name="uploads"
-                    fill="#3b82f6"
+                    fill="var(--adm-chart-bar)"
                     radius={[8, 8, 0, 0]}
                     maxBarSize={64}
                   />
@@ -488,56 +422,7 @@ export default function AdminDashboard() {
         </div>
       </div>
 
-      <div className="adm-row2">
-        <div className="adm-panel">
-          <div className="adm-panel-head">
-            <div>
-              <h2 className="adm-panel-title">Recent activity</h2>
-              <p className="adm-panel-sub">Latest events across all organizations</p>
-            </div>
-            <Link to="/admin/activity" className="adm-link-btn">
-              View all
-            </Link>
-          </div>
-          <div className="adm-table-wrap">
-            <table className="adm-table">
-              <thead>
-                <tr>
-                  <th>Time</th>
-                  <th>File</th>
-                  <th>User</th>
-                  <th>Org</th>
-                </tr>
-              </thead>
-              <tbody>
-                {recentRows.map((r) => {
-                  const t = r.createdAt ? new Date(r.createdAt) : null;
-                  const clock =
-                    t && !Number.isNaN(t.getTime())
-                      ? t.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
-                      : '—';
-                  const day =
-                    t && !Number.isNaN(t.getTime())
-                      ? t.toLocaleDateString([], { month: 'short', day: 'numeric' })
-                      : '';
-                  return (
-                    <tr key={r.id}>
-                      <td>
-                        <div style={{ fontWeight: 600, color: '#111827' }}>{clock}</div>
-                        <div style={{ fontSize: '0.75rem', color: '#9ca3af' }}>{day}</div>
-                      </td>
-                      <td>{activityFileName(r)}</td>
-                      <td>{r.actorEmail || r.actorName || r.userId || '—'}</td>
-                      <td>{r.organizationName || r.organizationId || '—'}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-            {!recentRows.length && <div className="adm-empty">No activity rows yet.</div>}
-          </div>
-        </div>
-
+      <div className="adm-row2 adm-row2--single">
         <div className="adm-panel">
           <div className="adm-panel-head">
             <div>

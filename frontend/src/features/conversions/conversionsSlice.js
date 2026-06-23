@@ -13,6 +13,7 @@
  */
 
 import { createSlice } from '@reduxjs/toolkit';
+import { resetUserData } from '../../store/sessionActions';
 
 const initialState = {
   /** ID of the job shown in the FocusedJobBanner. null = no banner. */
@@ -47,6 +48,9 @@ const conversionsSlice = createSlice({
     resetConversionsUI() {
       return initialState;
     },
+  },
+  extraReducers: (builder) => {
+    builder.addCase(resetUserData, () => initialState);
   },
 });
 

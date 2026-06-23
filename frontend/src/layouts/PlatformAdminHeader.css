@@ -8,7 +8,7 @@
   flex-shrink: 0;
   min-height: 70px;
   padding: 10px 24px;
-  background: #ffffff;
+  background: #e6ebe8; 
   border-bottom: 1px solid #e5e7eb;
   box-sizing: border-box;
   z-index: 5;
@@ -16,14 +16,11 @@
 
 .pah-title {
   margin: 0;
-  font-size: 1.125rem;
+  font-size: 1.3rem;
   font-weight: 700;
+  
   font-family:
-    system-ui,
-    -apple-system,
-    'Segoe UI',
-    Roboto,
-    sans-serif;
+    Science Gothic;
   letter-spacing: -0.02em;
   line-height: 1.2;
 }
@@ -33,7 +30,7 @@
 }
 
 .pah-title-accent {
-  color: #2563eb;
+  color: #87BA17;
 }
 
 .pah-right {
@@ -54,9 +51,9 @@
   min-width: 0;
   height: 40px;
   padding: 0 14px;
-  border: 1px solid #e5e7eb;
+  border: 1px solid #ffffff;
   border-radius: 999px;
-  background: #f9fafb;
+  background: #ffffff;
   box-sizing: border-box;
   transition:
     border-color 0.15s ease,
@@ -71,7 +68,7 @@
 
 .pah-search-icon {
   display: flex;
-  color: #9ca3af;
+  color: #003317;
   flex-shrink: 0;
 }
 
@@ -86,7 +83,7 @@
 }
 
 .pah-search-input::placeholder {
-  color: #9ca3af;
+  color: #003317; 
 }
 
 .pah-icon-btn {
@@ -96,10 +93,10 @@
   width: 40px;
   height: 40px;
   flex-shrink: 0;
-  border: 1px solid #e5e7eb;
+  border: 1px solid #003317;
   border-radius: 10px;
   background: #ffffff;
-  color: #4b5563;
+  color: #003317;  
   cursor: pointer;
   transition:
     background 0.15s ease,
@@ -108,15 +105,15 @@
 }
 
 .pah-icon-btn:hover {
-  background: #f9fafb;
-  border-color: #d1d5db;
+  background: #ffffff;
+  border-color: #003317;
   color: #111827;
 }
 
 .pah-icon-btn--active {
-  background: #eff6ff;
-  border-color: #93c5fd;
-  color: #2563eb;
+  background: #ffffff;  
+  border-color: #ffffff;  
+  color: #003317;  
 }
 
 .pah-notif-wrap {
@@ -131,7 +128,7 @@
   height: 18px;
   padding: 0 5px;
   border-radius: 9px;
-  background: #f59e0b;
+  background: #87BA17;
   color: #fff;
   font-size: 10px;
   font-weight: 700;
@@ -149,8 +146,8 @@
   max-height: min(420px, 70vh);
   display: flex;
   flex-direction: column;
-  background: #fff;
-  border: 1px solid #e5e7eb;
+  background: #ffffff;
+  border: 1px solid #ffffff;
   border-radius: 12px;
   box-shadow: 0 12px 40px rgba(15, 23, 42, 0.14);
   z-index: 100;
@@ -163,7 +160,7 @@
   justify-content: space-between;
   gap: 8px;
   padding: 14px 16px;
-  border-bottom: 1px solid #f3f4f6;
+  border-bottom: 1px solid #ffffff;
 }
 
 .pah-notif-title {
@@ -178,8 +175,8 @@
   font-weight: 600;
   padding: 3px 8px;
   border-radius: 20px;
-  background: #fef3c7;
-  color: #b45309;
+  background: #87BA17; 
+  color: #ffffff;
 }
 
 .pah-notif-list {
@@ -201,7 +198,7 @@
 }
 
 .pah-notif-item:hover {
-  background: #f9fafb;
+  background: #ffffff;
 }
 
 .pah-notif-item-icon {
@@ -209,16 +206,16 @@
   width: 32px;
   height: 32px;
   border-radius: 8px;
-  background: #ede9fe;
-  color: #6d28d9;
+  background: #ffffff;
+  color: #003317;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .pah-notif-item-icon--addon {
-  background: #dcfce7;
-  color: #15803d;
+  background: #ffffff;
+  color: #003317;
 }
 
 .pah-notif-item-body {
@@ -238,12 +235,12 @@
 
 .pah-notif-item-meta {
   font-size: 12px;
-  color: #6b7280;
+  color: #003317;
 }
 
 .pah-notif-item-desc {
   font-size: 11px;
-  color: #9ca3af;
+  color: #003317;
 }
 
 .pah-notif-item-right {
@@ -264,23 +261,23 @@
 }
 
 .pah-notif-status--pending {
-  background: #fef3c7;
-  color: #b45309;
+  background: #87BA17; 
+  color: #ffffff;
 }
 
 .pah-notif-status--approved {
-  background: #dcfce7;
-  color: #15803d;
+  background: #87BA17; 
+  color: #ffffff;
 }
 
 .pah-notif-status--rejected {
-  background: #fee2e2;
-  color: #b91c1c;
+  background: #87BA17; 
+  color: #ffffff;
 }
 
 .pah-notif-time {
   font-size: 11px;
-  color: #9ca3af;
+  color: #003317;
 }
 
 .pah-notif-empty {
@@ -288,12 +285,12 @@
   padding: 24px 16px;
   text-align: center;
   font-size: 13px;
-  color: #9ca3af;
+  color: #003317;
 }
 
 .pah-notif-foot {
   padding: 10px 12px;
-  border-top: 1px solid #f3f4f6;
+  border-top: 1px solid #ffffff;
   background: #fafafa;
 }
 
@@ -307,13 +304,13 @@
   border-radius: 8px;
   font-size: 13px;
   font-weight: 600;
-  color: #2563eb;
+  color: #87BA17;
   text-decoration: none;
   transition: background 0.12s ease;
 }
 
 .pah-notif-view-all:hover {
-  background: #eff6ff;
+  background: #ffffff;
 }
 
 @media (max-width: 900px) {

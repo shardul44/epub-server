@@ -10,8 +10,8 @@
   --ass-green: #2563eb;
   --ass-green-lt: #f0fdf4;
   --ass-border: #e5e7eb;
-  --ass-bg: #f7f7f2;
-  --ass-white: #ffffff;
+  --ass-bg: #ffffff;
+  --ass-white: #e6ebe8;
   --ass-text: #111827;
   --ass-muted: #6b7280;
   --ass-topbar-h: 70px;
@@ -43,10 +43,13 @@
 }
 
 .ass-topbar-title {
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--ass-text);
+  font-family: Science Gothic, var(--font-brand, sans-serif);
+  font-size: var(--text-page-title, clamp(1.25rem, 2.8vw, 1.625rem));
+  font-weight: var(--app-weight-bold, 600);
+  color: #003317;
   margin: 0;
+  letter-spacing: var(--tracking-title, -0.4px);
+  line-height: var(--leading-tight, 1.25);
 }
 
 .ass-topbar-title--grow {
@@ -67,10 +70,11 @@
   align-items: center;
   gap: 5px;
   padding: 12px 10px; 
+  font-family: Science Gothic;
   border-radius: 6px;
-  border: 1px solid var(--ass-border);
-  background: var(--ass-white);
-  color: var(--ass-muted);
+  border: 1px solid #003317;
+  background: #003317;
+  color: #ffffff;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
@@ -79,8 +83,8 @@
 }
 
 .ass-back-btn:hover {
-  background: #f9fafb;
-  color: var(--ass-text);
+  background: #003317;
+  color: #ffffff;
 }
 
 /* ── Error bar ─────────────────────────────────────────────────── */
@@ -466,7 +470,8 @@
   color: var(--ass-text);
   line-height: 1.25;
   display: -webkit-box;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 2; 
+  line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
@@ -650,7 +655,7 @@
   }
 
   .ass-topbar-title {
-    font-size: 14px;
+    white-space: normal;
   }
 
   .ass-topbar-right {
@@ -679,7 +684,7 @@
 
 @media (max-width: 480px) {
   .ass-topbar-title {
-    font-size: 13px;
+    font-size: var(--text-hero-title, clamp(1.25rem, 2.5vw, 1.5rem));
     flex: 1 1 100%;
   }
 

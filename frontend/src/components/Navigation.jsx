@@ -17,11 +17,9 @@ import {
   FileText,
   RefreshCw,
   Film,
-  FolderOpen,
   Building2,
   LayoutTemplate,
   Users,
-  Activity,
   LogOut,
   ChevronDown,
   Gauge,
@@ -164,7 +162,6 @@ const Navigation = () => {
         <>
           <NavItem to="/admin/organizations" icon={Building2}    label="Organizations" isActive={isActive('/admin/organizations')} />
           <NavItem to="/admin/plans"         icon={LayoutTemplate} label="Plans"        isActive={isActive('/admin/plans')} />
-          <NavItem to="/activity"            icon={Activity}     label="Activity"      isActive={isActive('/activity')} />
         </>
       );
     }
@@ -181,7 +178,6 @@ const Navigation = () => {
             </>
           )}
           <NavItem to="/exports"           icon={Film}          label="Exports"       isActive={isActive('/exports')} />
-          <NavItem to="/org/media-library" icon={FolderOpen}    label="Media"         isActive={isActive('/org/media-library')} />
           <NavItem to="/org/usage"         icon={Gauge}         label="Usage"         isActive={isActive('/org/usage')} />
           <NavItem to="/org/team"          icon={Users}         label="Team"          isActive={isActive('/org/team')} />
         </>

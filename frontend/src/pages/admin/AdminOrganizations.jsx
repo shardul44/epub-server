@@ -26,6 +26,17 @@ function fmtNum(n) {
   return Number.isFinite(x) ? x.toLocaleString() : '—';
 }
 
+function localDateStr(d = new Date()) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function closeGlobalSearch() {
+  window.dispatchEvent(new CustomEvent('admin-global-search:close'));
+}
+
 export default function AdminOrganizations() {
   const dispatch = useAppDispatch();
   const [list, setList] = useState([]);
@@ -36,7 +47,6 @@ export default function AdminOrganizations() {
   const firstFetch = useRef(true);
 
   const [name, setName] = useState('');
-  const [slug, setSlug] = useState('');
   const [planId, setPlanId] = useState('');
   const [memberSeatLimit, setMemberSeatLimit] = useState('');
   const [pdfPageQuota, setPdfPageQuota] = useState('');
@@ -117,7 +127,6 @@ export default function AdminOrganizations() {
       }
       const payload = {
         name,
-        slug: slug || undefined,
         planId: planId ? parseInt(planId, 10) : undefined,
         memberSeatLimit: seat,
         pdfPageQuota: pages,
@@ -126,7 +135,6 @@ export default function AdminOrganizations() {
       };
       await adminService.createOrganization(payload);
       setName('');
-      setSlug('');
       setMemberSeatLimit('');
       setPdfPageQuota('');
       setValidFrom('');
@@ -173,6 +181,7 @@ export default function AdminOrganizations() {
   };
 
   const openManageUsers = async (org) => {
+    closeGlobalSearch();
     setUsersModalError('');
     setUsersModalOrg(org);
     setAdminName('');
@@ -247,6 +256,23 @@ export default function AdminOrganizations() {
     }
   };
 
+  const nameTrimmed = String(name).trim();
+  const planSelected = Boolean(String(planId).trim());
+  const seatValue = parseInt(String(memberSeatLimit).trim(), 10);
+  const quotaValue = parseInt(String(pdfPageQuota).trim(), 10);
+  const vf = String(validFrom).trim().slice(0, 10);
+  const vu = String(validUntil).trim().slice(0, 10);
+  const canCreate =
+    Boolean(nameTrimmed) &&
+    planSelected &&
+    Number.isFinite(seatValue) &&
+    seatValue > 0 &&
+    Number.isFinite(quotaValue) &&
+    quotaValue > 0 &&
+    Boolean(vf) &&
+    Boolean(vu) &&
+    vu >= vf;
+
   if (initialLoad) {
     return (
       <div className="aorg-root">
@@ -273,14 +299,6 @@ export default function AdminOrganizations() {
         <section className="aorg-card" aria-labelledby="aorg-new-title">
           <div className="aorg-card-head">
             <h2 id="aorg-new-title">New Organization</h2>
-            <button
-              type="submit"
-              form="aorg-create-form"
-              className="aorg-btn-create"
-              disabled={submitting}
-            >
-              + Create
-            </button>
           </div>
           <form id="aorg-create-form" className="aorg-form" onSubmit={create}>
             <div className="aorg-grid">
@@ -296,19 +314,6 @@ export default function AdminOrganizations() {
                   placeholder="e.g. Acme Corp"
                   required
                   autoComplete="organization"
-                />
-              </div>
-              <div className="aorg-field">
-                <label className="aorg-label" htmlFor="aorg-slug">
-                  Slug (optional)
-                </label>
-                <input
-                  id="aorg-slug"
-                  className="aorg-input"
-                  value={slug}
-                  onChange={(e) => setSlug(e.target.value)}
-                  placeholder="auto from name"
-                  autoComplete="off"
                 />
               </div>
               <div className="aorg-field">
@@ -355,6 +360,7 @@ export default function AdminOrganizations() {
                     className="aorg-input"
                     type="date"
                     value={validFrom}
+                    min={localDateStr()}
                     onChange={(e) => setValidFrom(e.target.value)}
                     required
                   />
@@ -362,22 +368,6 @@ export default function AdminOrganizations() {
                 <span className="aorg-hint">Subscription start (YYYY-MM-DD).</span>
               </div>
               <div className="aorg-field">
-                <label className="aorg-label" htmlFor="aorg-until">
-                  Valid until<span className="aorg-req">*</span>
-                </label>
-                <div className="aorg-date-wrap">
-                  <input
-                    id="aorg-until"
-                    className="aorg-input"
-                    type="date"
-                    value={validUntil}
-                    onChange={(e) => setValidUntil(e.target.value)}
-                    required
-                  />
-                </div>
-                <span className="aorg-hint">Must be on or after valid from.</span>
-              </div>
-              <div className="aorg-field aorg-field--full">
                 <label className="aorg-label" htmlFor="aorg-quota">
                   PDF page quota<span className="aorg-req">*</span>
                 </label>
@@ -392,10 +382,32 @@ export default function AdminOrganizations() {
                   required
                 />
                 <span className="aorg-hint">
-                  Total pages allowed for the subscription period. Create requires a positive number; unlimited-style
-                  quotas can be adjusted later via organization update APIs where supported.
+                  Total PDF pages allowed for this subscription period. Enter a positive number. Quotas can be updated
+                  later if needed.
                 </span>
               </div>
+              <div className="aorg-field">
+                <label className="aorg-label" htmlFor="aorg-until">
+                  Valid until<span className="aorg-req">*</span>
+                </label>
+                <div className="aorg-date-wrap">
+                  <input
+                    id="aorg-until"
+                    className="aorg-input"
+                    type="date"
+                    value={validUntil}
+                    min={validFrom || localDateStr()}
+                    onChange={(e) => setValidUntil(e.target.value)}
+                    required
+                  />
+                </div>
+                <span className="aorg-hint">Must be on or after valid from.</span>
+              </div>
+            </div>
+            <div className="aorg-form-actions">
+              <button type="submit" className="aorg-btn-create" disabled={submitting || !canCreate}>
+                + Create
+              </button>
             </div>
           </form>
         </section>
@@ -485,6 +497,7 @@ export default function AdminOrganizations() {
           <div
             className="aorg-modal-backdrop"
             role="presentation"
+            onMouseDown={(e) => e.stopPropagation()}
             onClick={(e) => e.target === e.currentTarget && closeUsersModal()}
           >
             <div
@@ -492,6 +505,7 @@ export default function AdminOrganizations() {
               role="dialog"
               aria-modal="true"
               aria-labelledby="aorg-users-modal-title"
+              onMouseDown={(e) => e.stopPropagation()}
             >
               <div className="aorg-modal-head">
                 <div>

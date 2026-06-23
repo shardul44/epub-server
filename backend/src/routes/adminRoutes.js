@@ -659,10 +659,12 @@ router.post('/plan-requests/:id/approve', async (req, res) => {
   try {
     const id = parseInt(req.params.id, 10);
     if (!id || Number.isNaN(id)) return badRequestResponse(res, 'Invalid request id');
-    const { adminNote } = req.body || {};
+    const { adminNote, approvedPages, approvedSeats } = req.body || {};
     const dto = await PlanRequestService.approve(id, {
       reviewerUserId: req.user.id,
       adminNote: adminNote ? String(adminNote).slice(0, 2000) : null,
+      ...(approvedPages != null ? { approvedPages } : {}),
+      ...(approvedSeats != null ? { approvedSeats } : {}),
     });
     return successResponse(res, dto);
   } catch (e) {
@@ -687,6 +689,7 @@ router.post('/plan-requests/:id/reject', async (req, res) => {
     const id = parseInt(req.params.id, 10);
     if (!id || Number.isNaN(id)) return badRequestResponse(res, 'Invalid request id');
     const { adminNote } = req.body || {};
+    // Ignore approvedPages / approvedSeats on reject — quota is never applied for rejected requests.
     const dto = await PlanRequestService.reject(id, {
       reviewerUserId: req.user.id,
       adminNote: adminNote ? String(adminNote).slice(0, 2000) : null,

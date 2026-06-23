@@ -1,27 +1,20 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
-  LayoutGrid,
-  Upload,
   RefreshCw,
-  ArrowLeftRight,
   Film,
-  FolderOpen,
-  Accessibility,
-  ClipboardCheck,
   BookOpen,
-  Activity,
-  SlidersVertical,
   Menu,
   X,
   LogOut,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import useLogout from '../../hooks/useLogout';
-import { hasAnyFeature, hasFeature, WORKFLOW_LIBRARY_FEATURES } from '../../utils/features';
+import { hasFeature } from '../../utils/features';
 import { useSidebarBadges } from '../../hooks/useSidebarBadges';
-import { useAppBootstrap } from '../../hooks/queries/useAppBootstrap';
 import AppLogo from '../AppLogo';
+import { DashboardIcon, UploadPdfIcon, ConversionsIcon, EpubCheckerIcon, InteractiveIcon, AccessibilityIcon } from '../icons/SidebarIcons';
+import { TENANT_DASHBOARD } from '../../utils/authRedirect';
 
 import './Layout.css';
 import './UserAppSidebar.css';
@@ -124,9 +117,6 @@ export default function UserAppSidebar({ onCollapse }) {
   const onLogout = useLogout();
   const [mobileOpen, setMobileOpen] = useState(false);
   const { conversionCount } = useSidebarBadges();
-  const { activities } = useAppBootstrap();
-
-  const activityCount = Array.isArray(activities) ? activities.length : 0;
 
   useEffect(() => {
     setMobileOpen(false);
@@ -140,7 +130,7 @@ export default function UserAppSidebar({ onCollapse }) {
 
   const active = useMemo(
     () => ({
-      home: path === '/' || path === '',
+      home: path === TENANT_DASHBOARD || path === '/' || path === '',
       pdfsUpload: path.startsWith('/pdfs/upload'),
       epubSync: path.startsWith('/epub-sync-import'),
       conversions:
@@ -162,11 +152,9 @@ export default function UserAppSidebar({ onCollapse }) {
         path.startsWith('/fxl-sync-studio'),
       convDownload: path.startsWith('/conversions/download'),
       exports: path.startsWith('/exports'),
-      mediaLibrary: path.startsWith('/media-library'),
       accessibility: path.startsWith('/accessibility'),
       epubChecker: path.startsWith('/epub-checker'),
       interactive: path.startsWith('/interactive'),
-      activity: path.startsWith('/activity'),
     }),
     [path],
   );
@@ -179,7 +167,6 @@ export default function UserAppSidebar({ onCollapse }) {
     planFeatures.includes('hifi_fxl_epub.audio_sync');
   const showSyncStudio = hasFeature(user, 'sync_studio');
   const showDownload = showConversion || showKitaboo || showEpubSyncImport || showSyncStudio;
-  const showLibrary = hasAnyFeature(user, WORKFLOW_LIBRARY_FEATURES);
   const showExports = showConversion || showEpubSyncImport;
   const showAccessibility = hasFeature(user, 'accessibility_tools');
   const showEpubTools = hasFeature(user, 'epub_tools');
@@ -217,22 +204,21 @@ export default function UserAppSidebar({ onCollapse }) {
             <AppLogo size={40} />
           </div>
           <div className="user-sidebar-brand-text">
-            <span className="user-sidebar-brand-title">PDF to EPUB</span>
+            <span className="user-sidebar-brand-title">TUNR</span>
             <span className="user-sidebar-brand-subtitle user-sidebar-brand-tag">
-              Conversion Studio
+              Conversion
             </span>
           </div>
         </div>
 
         <nav className="sidebar-nav">
           <span className="user-sidebar-section-label">Workflow</span>
-
-          <NavRow to="/" icon={LayoutGrid} label="Dashboard" isActive={active.home} />
+          <NavRow to={TENANT_DASHBOARD} icon={DashboardIcon} label="Dashboard" isActive={active.home} />
 
           {(showConversion || showKitaboo) && (
             <NavRow
               to="/pdfs/upload"
-              icon={Upload}
+              icon={UploadPdfIcon}
               label="Upload PDF"
               isActive={active.pdfsUpload}
             />
@@ -247,7 +233,7 @@ export default function UserAppSidebar({ onCollapse }) {
           )}
           {showWorkflowNav && (
             <ExpandableNav
-              icon={ArrowLeftRight}
+              icon={ConversionsIcon}
               label="Conversions"
               isActive={active.conversions}
               navigateTo={
@@ -282,18 +268,10 @@ export default function UserAppSidebar({ onCollapse }) {
             </ExpandableNav>
           )}
 
-          {showLibrary && <span className="user-sidebar-section-label">Library</span>}
+          {showExports && <span className="user-sidebar-section-label">Library</span>}
 
           {showExports && (
             <NavRow to="/exports" icon={Film} label="Exports" isActive={active.exports} />
-          )}
-          {showLibrary && (
-            <NavRow
-              to="/media-library"
-              icon={FolderOpen}
-              label="Media Library"
-              isActive={active.mediaLibrary}
-            />
           )}
 
           {showToolsSection && (
@@ -303,7 +281,7 @@ export default function UserAppSidebar({ onCollapse }) {
           {showAccessibility && (
             <NavRow
               to="/accessibility"
-              icon={Accessibility}
+              icon={AccessibilityIcon}
               label="Accessibility"
               isActive={active.accessibility}
             />
@@ -311,7 +289,7 @@ export default function UserAppSidebar({ onCollapse }) {
           {showEpubTools && (
             <NavRow
               to="/epub-checker"
-              icon={ClipboardCheck}
+              icon={EpubCheckerIcon}
               label="EPUB Checker"
               isActive={active.epubChecker}
             />
@@ -319,21 +297,12 @@ export default function UserAppSidebar({ onCollapse }) {
           {showInteractive && (
             <NavRow
               to="/interactive"
-              icon={SlidersVertical}
+              icon={InteractiveIcon}
               label="Interactive"
               isActive={active.interactive}
             />
           )}
 
-          <span className="user-sidebar-section-label">Account</span>
-
-          <NavRow
-            to="/activity"
-            icon={Activity}
-            label="Activity"
-            isActive={active.activity}
-            end={<CountBadge count={activityCount} tone="rose" />}
-          />
         </nav>
 
         <div className="user-sidebar-footer">

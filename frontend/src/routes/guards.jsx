@@ -17,7 +17,9 @@ import {
   selectUser,
   selectAuthStatus,
 } from '../features/auth/authSlice';
+import { getRoleDashboardPath } from '../utils/authRedirect';
 import { hasAnyFeature, hasFeature } from '../utils/features';
+import { redirectPlatformAdminFromTenantPath } from '../utils/tenantRoutes';
 import RouteFallback from '../layouts/RouteFallback';
 
 /**
@@ -34,7 +36,6 @@ import RouteFallback from '../layouts/RouteFallback';
 export function RequireAuth() {
   const user     = useAppSelector(selectUser);
   const status   = useAppSelector(selectAuthStatus);
-  const location = useLocation();
 
   // While the boot /auth/me request is still in flight, show a neutral
   // placeholder. Returning null here would unmount the whole tree and
@@ -48,7 +49,7 @@ export function RequireAuth() {
   }
 
   if (!user) {
-    return <Navigate to="/login" replace state={{ from: location }} />;
+    return <Navigate to="/login" replace />;
   }
 
   return <Outlet />;
@@ -62,34 +63,37 @@ export function RequireAuth() {
  *     <Route path="org/team" element={<OrgTeam />} />
  *   </Route>
  */
-export function RequireRole({ role, redirectTo = '/' }) {
+export function RequireRole({ role, redirectTo }) {
   const user   = useAppSelector(selectUser);
   const status = useAppSelector(selectAuthStatus);
+  const fallback = redirectTo ?? getRoleDashboardPath(user);
 
   if (status === 'loading') return <RouteFallback />;
-  if (user?.role !== role)  return <Navigate to={redirectTo} replace />;
+  if (user?.role !== role)  return <Navigate to={fallback} replace />;
   return <Outlet />;
 }
 
 /**
  * RequireFeature — restrict to a plan feature flag.
  */
-export function RequireFeature({ featureKey, redirectTo = '/' }) {
+export function RequireFeature({ featureKey, redirectTo }) {
   const user   = useAppSelector(selectUser);
   const status = useAppSelector(selectAuthStatus);
+  const fallback = redirectTo ?? getRoleDashboardPath(user);
 
   if (status === 'loading')           return <RouteFallback />;
-  if (!hasFeature(user, featureKey))  return <Navigate to={redirectTo} replace />;
+  if (!hasFeature(user, featureKey))  return <Navigate to={fallback} replace />;
   return <Outlet />;
 }
 
 /** Allow route when the user has at least one of the listed plan features. */
-export function RequireAnyFeature({ featureKeys, redirectTo = '/' }) {
+export function RequireAnyFeature({ featureKeys, redirectTo }) {
   const user   = useAppSelector(selectUser);
   const status = useAppSelector(selectAuthStatus);
+  const fallback = redirectTo ?? getRoleDashboardPath(user);
 
   if (status === 'loading') return <RouteFallback />;
-  if (!hasAnyFeature(user, featureKeys)) return <Navigate to={redirectTo} replace />;
+  if (!hasAnyFeature(user, featureKeys)) return <Navigate to={fallback} replace />;
   return <Outlet />;
 }
 
@@ -101,7 +105,7 @@ export function RequirePlatformAdmin({ children }) {
   const user   = useAppSelector(selectUser);
   const status = useAppSelector(selectAuthStatus);
   if (status === 'loading')                return <RouteFallback />;
-  if (user?.role !== 'platform_admin')     return <Navigate to="/" replace />;
+  if (user?.role !== 'platform_admin')     return <Navigate to={getRoleDashboardPath(user)} replace />;
   return children;
 }
 
@@ -109,7 +113,7 @@ export function RequireOrgAdmin({ children }) {
   const user   = useAppSelector(selectUser);
   const status = useAppSelector(selectAuthStatus);
   if (status === 'loading')          return <RouteFallback />;
-  if (user?.role !== 'org_admin')    return <Navigate to="/" replace />;
+  if (user?.role !== 'org_admin')    return <Navigate to={getRoleDashboardPath(user)} replace />;
   return children;
 }
 
@@ -117,6 +121,27 @@ export function RequirePlanFeature({ featureKey, children }) {
   const user   = useAppSelector(selectUser);
   const status = useAppSelector(selectAuthStatus);
   if (status === 'loading')              return <RouteFallback />;
-  if (!hasFeature(user, featureKey))     return <Navigate to="/" replace />;
+  if (!hasFeature(user, featureKey))     return <Navigate to={getRoleDashboardPath(user)} replace />;
   return children;
+}
+
+/**
+ * RequireTenantUser — blocks platform_admin from org/member workflow routes.
+ *
+ * Platform admins hitting /conversions see ConversionJobs + ALL platform jobs
+ * from the API (not stale cache). Redirect to the admin surface instead.
+ */
+export function RequireTenantUser() {
+  const user     = useAppSelector(selectUser);
+  const status   = useAppSelector(selectAuthStatus);
+  const location = useLocation();
+
+  if (status === 'loading') return <RouteFallback />;
+
+  if (user?.role === 'platform_admin') {
+    const target = redirectPlatformAdminFromTenantPath(location.pathname);
+    return <Navigate to={target} replace state={null} />;
+  }
+
+  return <Outlet />;
 }

@@ -3,9 +3,15 @@ import { useQuery } from '@tanstack/react-query';
 import { useConversionsQuery } from './queries/useConversionsQuery';
 import { conversionService } from '../services/conversionService';
 import { kitabooService } from '../services/kitabooService';
-import { jobIdOf } from '../components/admin/conversionJobDisplay';
+import {
+  jobIdOf,
+  mergeConversionJobLayers,
+  applyFresherProgressFields,
+} from '../components/admin/conversionJobDisplay';
 
 export { jobIdOf };
+
+const ACTIVE_STATUSES = new Set(['IN_PROGRESS', 'PENDING', 'PROCESSING']);
 
 /**
  * Merge list-row job data with GET /conversions/:id or Kitaboo job detail.
@@ -15,15 +21,21 @@ export { jobIdOf };
 export function useMergedConversionJob(jobIdStr, listJobOverride = null) {
   const { allJobs, isLoading: listLoading } = useConversionsQuery({ enabled: true });
 
-  const listJob = useMemo(() => {
-    if (listJobOverride) return listJobOverride;
+  const listJobFromCache = useMemo(() => {
     if (!jobIdStr) return null;
-    return (Array.isArray(allJobs) ? allJobs : []).find(
-      (j) => String(jobIdOf(j)) === String(jobIdStr),
+    return (
+      (Array.isArray(allJobs) ? allJobs : []).find(
+        (j) => String(jobIdOf(j)) === String(jobIdStr),
+      ) ?? null
     );
-  }, [allJobs, jobIdStr, listJobOverride]);
+  }, [allJobs, jobIdStr]);
 
-  const isFxlFromList = String(listJob?.jobType || '').toUpperCase() === 'FXL';
+  const listJob = useMemo(
+    () => mergeConversionJobLayers(listJobOverride, listJobFromCache),
+    [listJobOverride, listJobFromCache],
+  );
+
+  const isFxlFromList = String(listJob?.jobType || listJobOverride?.jobType || '').toUpperCase() === 'FXL';
 
   const detailQuery = useQuery({
     queryKey: ['admin', 'conversion-job-detail', jobIdStr, isFxlFromList ? 'fxl' : 'reflow'],
@@ -52,14 +64,24 @@ export function useMergedConversionJob(jobIdStr, listJobOverride = null) {
       return { job: null, source: null };
     },
     enabled: Boolean(jobIdStr) && (!listLoading || Boolean(listJobOverride)),
-    staleTime: 30 * 1000,
+    staleTime: 0,
+    refetchInterval: (query) => {
+      const detailJob = query.state.data?.job;
+      const status = String(listJob?.status ?? detailJob?.status ?? '').toUpperCase();
+      return ACTIVE_STATUSES.has(status) ? 3000 : false;
+    },
+    refetchIntervalInBackground: true,
   });
 
   const merged = useMemo(() => {
-    const d = detailQuery.data?.job;
-    if (!listJob && !d) return null;
-    return { ...(listJob || {}), ...(d || {}) };
-  }, [listJob, detailQuery.data]);
+    const d = detailQuery.data?.job ?? null;
+    if (!listJobOverride && !listJobFromCache && !d) return null;
+    const combined = mergeConversionJobLayers(listJobOverride, listJobFromCache, d);
+    if (combined && listJobFromCache && d) {
+      applyFresherProgressFields(combined, listJobFromCache, d);
+    }
+    return combined;
+  }, [listJobOverride, listJobFromCache, detailQuery.data]);
 
   return {
     merged,

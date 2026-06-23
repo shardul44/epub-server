@@ -10,6 +10,7 @@
  *   - error           — last error message
  */
 import { createSlice } from '@reduxjs/toolkit';
+import { resetUserData } from '../../store/sessionActions';
 
 const initialState = {
   selectedJobId: null,
@@ -30,6 +31,9 @@ const audioSyncSlice = createSlice({
     setError(state, action)         { state.error         = action.payload; },
     clearError(state)               { state.error         = ''; },
     resetAudioSyncUI()              { return initialState; },
+  },
+  extraReducers: (builder) => {
+    builder.addCase(resetUserData, () => initialState);
   },
 });
 

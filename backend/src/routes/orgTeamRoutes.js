@@ -103,8 +103,21 @@ router.post(
       }
 
       if (requestType === 'addon') {
+        const requestedPages = Math.max(0, Math.floor(Number(body.requestedPages) || 0));
+        const requestedSeats = Math.max(0, Math.floor(Number(body.requestedSeats) || 0));
+
+        if (requestedPages > 0 || requestedSeats > 0) {
+          const dto = await PlanRequestService.createQuotaRequest({
+            organizationId: orgId,
+            userId,
+            requestedPages,
+            requestedSeats,
+          });
+          return successResponse(res, dto, 201);
+        }
+
         if (!addonKey) {
-          return badRequestResponse(res, 'addonKey is required for add-on requests');
+          return badRequestResponse(res, 'Please enter pages, seats, or both.');
         }
         const dto = await PlanRequestService.createAddonRequest({
           organizationId: orgId,
@@ -118,7 +131,11 @@ router.post(
       return badRequestResponse(res, 'requestType must be upgrade or addon');
     } catch (error) {
       if (error.code === 'DUPLICATE') return badRequestResponse(res, error.message);
-      if (error.code === 'NOT_FOUND' || error.code === 'INVALID_ADDON') {
+      if (
+        error.code === 'NOT_FOUND' ||
+        error.code === 'INVALID_ADDON' ||
+        error.code === 'INVALID_QUOTA'
+      ) {
         return badRequestResponse(res, error.message);
       }
       if (error?.errno === 1146 || /plan_requests/i.test(String(error?.message || ''))) {

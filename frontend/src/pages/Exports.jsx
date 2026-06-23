@@ -2,23 +2,30 @@ import { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { buildEpubReaderPath } from '../utils/epubReaderUrl';
 import { conversionService } from '../services/conversionService';
+import { kitabooService } from '../services/kitabooService';
+import { isEpubSourceJob } from '../utils/conversionJobKey';
 import api from '../services/api';
 import { useQueryClient } from '@tanstack/react-query';
 import { queryKeys } from '../lib/queryKeys';
 import { useConversionsQuery } from '../hooks/queries/useConversionsQuery';
 import { useListScope } from '../context/ListScopeContext';
+import useAppDispatch from '../hooks/useAppDispatch';
+import { showToast } from '../slices/uiSlice';
+import ConfirmModal from '../components/Loadingmodal';
 import {
   Download,
   Search,
   FileText,
   ChevronDown,
-  CheckCircle,
-  Clock,
-  Hourglass,
-  AlertCircle,
   LayoutGrid,
   List,
 } from 'lucide-react';
+import {
+  TotalJobsKpiIcon,
+  CompletedJobsKpiIcon,
+  InProgressJobsKpiIcon,
+  FailedJobsKpiIcon,
+} from '../components/icons/KpiIcons';
 import ExportCard, { ExportGrid, ExportCardSkeleton } from '../components/ExportCard';
 import { formatFileSize } from '../components/PdfCard';
 import './Exports.css';
@@ -55,12 +62,30 @@ const SORT_OPTIONS = [
 ];
 
 const STAT_CARDS = [
-  { key: 'total', label: 'Total Exports', icon: FileText, tone: 'blue' },
-  { key: 'completed', label: 'Completed', icon: CheckCircle, tone: 'green' },
-  { key: 'rendering', label: 'Rendering', icon: Clock, tone: 'orange' },
-  { key: 'queued', label: 'Queued', icon: Hourglass, tone: 'purple' },
-  { key: 'failed', label: 'Failed', icon: AlertCircle, tone: 'red' },
+  { key: 'total', label: 'Total Exports', Icon: TotalJobsKpiIcon, badgeTone: 'blue' },
+  { key: 'completed', label: 'Completed', Icon: CompletedJobsKpiIcon, badgeTone: 'green' },
+  { key: 'rendering', label: 'Rendering', Icon: InProgressJobsKpiIcon, badgeTone: 'amber' },
+  { key: 'failed', label: 'Failed', Icon: FailedJobsKpiIcon, badgeTone: 'red' },
 ];
+
+function statBadgeText(key, stats, listScope) {
+  const total = stats.total || 0;
+  const successRate = total > 0 ? Math.round((stats.completed / total) * 100) : 0;
+
+  switch (key) {
+    case 'total':
+      if (total === 0) return 'no exports yet';
+      return listScope === 'org' ? 'org-wide' : 'your exports';
+    case 'completed':
+      return `${successRate}% success`;
+    case 'rendering':
+      return `${stats.rendering} active`;
+    case 'failed':
+      return stats.failed > 0 ? 'needs attention' : 'all clear';
+    default:
+      return '';
+  }
+}
 
 function jobSortTime(job) {
   const raw = job.completedAt ?? job.updatedAt ?? job.createdAt;
@@ -75,11 +100,15 @@ function jobTitle(job) {
 const Exports = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const dispatch = useAppDispatch();
   const listScope = useListScope();
 
   const { jobs, isLoading: loading, error: fetchError } = useConversionsQuery({ statusFilter: 'all' });
 
   const [error, setError] = useState('');
+  const [deleteModal, setDeleteModal] = useState({ open: false, job: null, loading: false });
+  const deleteJobRef = useRef(null);
+  const deletingRef = useRef(false);
   const [activeTab, setActiveTab] = useState('All');
   const [search, setSearch] = useState('');
   const [language, setLanguage] = useState('All Languages');
@@ -92,7 +121,6 @@ const Exports = () => {
     total: jobs.length,
     completed: jobs.filter((j) => j.status === 'COMPLETED').length,
     rendering: jobs.filter((j) => j.status === 'IN_PROGRESS').length,
-    queued: jobs.filter((j) => j.status === 'PENDING').length,
     failed: jobs.filter((j) => ['FAILED', 'CANCELLED'].includes(j.status)).length,
   }), [jobs]);
 
@@ -146,9 +174,16 @@ const Exports = () => {
   const handleDownload = async (job) => {
     const jobId = job.id ?? job.jobId;
     try {
-      await conversionService.downloadEpub(jobId, { jobType: job.jobType });
-    } catch {
-      setError('Download failed. Please try again.');
+      if (job.jobType === 'FXL' && !isEpubSourceJob(job)) {
+        await kitabooService.downloadFxlEpub(jobId, null, null, {
+          skipAutoPublish: false,
+          forcePublish: true,
+        });
+      } else {
+        await conversionService.downloadEpub(jobId, { jobType: job.jobType });
+      }
+    } catch (err) {
+      setError(err?.message || 'Download failed. Please try again.');
     }
   };
 
@@ -176,8 +211,20 @@ const Exports = () => {
     navigate('/conversions', { state: { focusJobId: jobId } });
   };
 
-  const handleDelete = async (job) => {
+  const handleDelete = useCallback((job) => {
+    deleteJobRef.current = job;
+    setDeleteModal({ open: true, job, loading: false });
+  }, []);
+
+  const confirmDelete = useCallback(async () => {
+    if (deletingRef.current) return;
+    const job = deleteJobRef.current;
+    if (!job) return;
+
     const jobId = job.id ?? job.jobId;
+    deletingRef.current = true;
+    setDeleteModal((prev) => ({ ...prev, loading: true }));
+
     try {
       if (job.jobType === 'FXL') {
         try {
@@ -188,11 +235,20 @@ const Exports = () => {
       } else {
         await conversionService.deleteConversionJob(jobId);
       }
-      queryClient.invalidateQueries({ queryKey: queryKeys.conversions.all() });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.conversions.all() });
+      setDeleteModal({ open: false, job: null, loading: false });
+      deleteJobRef.current = null;
+      dispatch(showToast({ type: 'success', message: 'Export deleted successfully.' }));
     } catch (err) {
-      setError(err.message || 'Failed to delete export');
+      setDeleteModal((prev) => ({ ...prev, loading: false }));
+      dispatch(showToast({
+        type: 'error',
+        message: err.message || 'Failed to delete export',
+      }));
+    } finally {
+      deletingRef.current = false;
     }
-  };
+  }, [queryClient, dispatch]);
 
   const handleCardClick = (job) => {
     if (job.status === 'COMPLETED') {
@@ -250,17 +306,20 @@ const Exports = () => {
         <div className="exp-stats-bar">
 
           <div className="exp-stats-cards">
-            {STAT_CARDS.map(({ key, label, icon: Icon, tone }) => (
-              <div key={key} className={`exp-stat-card exp-stat-card--${tone}`}>
-                <span className={`exp-stat-icon exp-stat-icon--${tone}`}>
-                  <Icon size={18} />
-                </span>
-                <div className="exp-stat-body">
-                  <span className="exp-stat-label">{label}</span>
-                  <span className="exp-stat-value">
-                    {loading ? '—' : stats[key]}
+            {STAT_CARDS.map(({ key, label, Icon, badgeTone }) => (
+              <div key={key} className="exp-stat-card">
+                <div className="exp-stat-top">
+                  <span className="exp-stat-icon">
+                    <Icon />
+                  </span>
+                  <span className={`exp-stat-badge exp-stat-badge--${badgeTone}`}>
+                    {loading ? '—' : statBadgeText(key, stats, listScope)}
                   </span>
                 </div>
+                <div className="exp-stat-value">
+                  {loading ? '—' : stats[key]}
+                </div>
+                <div className="exp-stat-label">{label}</div>
               </div>
             ))}
           </div>
@@ -491,6 +550,24 @@ const Exports = () => {
         </div>
 
       </div>
+
+      <ConfirmModal
+        isOpen={deleteModal.open}
+        onClose={() => {
+          if (!deleteModal.loading) {
+            setDeleteModal({ open: false, job: null, loading: false });
+            deleteJobRef.current = null;
+          }
+        }}
+        onConfirm={confirmDelete}
+        title="Delete Export?"
+        subtitle=""
+        message="Are you sure you want to delete this export? This action cannot be undone."
+        confirmLabel="Delete"
+        cancelLabel="Cancel"
+        variant="danger"
+        loading={deleteModal.loading}
+      />
     </div>
   );
 };

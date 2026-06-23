@@ -1,27 +1,722 @@
-/* ═══════════════════════════════════════════════════════════════
-   OrgAdminSidebar.css
-   -------------------
-   The org-admin sidebar now uses the SHARED Platform Admin design
-   system. All visual styles live in:
-       - components/layout/Layout.css     (sidebar + sidebar-link)
-       - components/AdminSidebar.css      (brand, sections, badges,
-                                          expandable + sub-items,
-                                          footer, mobile drawer)
+/*
+ * Org admin rail — self-contained: `.layout--org-admin` shell + `user-sidebar-*`
+ * Mirrors UserAppSidebar.css exactly; scoped to `.org-admin-sidebar` so Platform
+ * Admin (AdminSidebar) keeps its own styles under the same layout shell.
+ */
 
-   This file is kept so existing imports continue to resolve and so we
-   have a single place to add org-only sidebar tweaks in the future.
-   ═══════════════════════════════════════════════════════════════ */
-
-/* Make sure legacy `.sb-item--expandable` selectors used elsewhere keep
-   working visually — the class is also applied to the new expandable button
-   in OrgAdminSidebar.jsx, but its styling now comes from
-   `.sidebar-link.sidebar-link--expandable` in AdminSidebar.css. */
-.sb-item--expandable {
-  /* No-op: visual styles applied via .sidebar-link--expandable. */
+/* ── Design tokens (scoped to org admin sidebar) ── */
+.layout--org-admin aside.sidebar.org-admin-sidebar {
+  /* --user-sb-glass-bg-hover: #003317; */
+  --font-sans: Inter;
+  --font-brand: Science Gothic;
+  --font-mono: SemiBold;
+  --app-weight-medium: 500;
+  --app-weight-semibold: 600;
+  --app-weight-bold: 700;
+  --text-md: 14px;
+  --text-lg: 16px;
+  --text-sm: 11px;
+  --user-sb-gold: #003317;
+  --user-sb-connector: #003317;
+  --user-sb-profile-bg: #003317;
 }
 
-/* Ensure the org-admin sidebar background matches the admin shell (white)
-   even if older rules from elsewhere try to apply the Linear-style gray. */
-.layout--org-admin aside.sidebar {
-  background: #ffffff;
+/* ── Shell: fixed rail under .layout--org-admin ── */
+.layout--org-admin aside.sidebar.org-admin-sidebar {
+  top: 0;
+  bottom: 0;
+  min-height: 100vh;
+  height: 100vh;
+  width: var(--sb-width);
+  box-sizing: border-box;
+  z-index: 200;
+  background: var(--sidebar-gradient);
+  border-right: 1px solid #cecece;
+  isolation: isolate;
+  font-family: var(--font-sans);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-width: 0;
+}
+
+.org-admin-sidebar .sidebar-nav {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+
+.org-admin-sidebar .user-sidebar-brand,
+.org-admin-sidebar .user-sidebar-footer {
+  flex-shrink: 0;
+}
+
+.layout--org-admin aside.sidebar.org-admin-sidebar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 120% 40% at 50% 0%, rgba(255, 255, 255, 0.06) 0%, transparent 55%),
+    radial-gradient(ellipse 80% 30% at 50% 100%, rgba(0, 0, 0, 0.08) 0%, transparent 50%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.layout--org-admin aside.sidebar.org-admin-sidebar > * {
+  position: relative;
+  z-index: 1;
+}
+
+.layout--org-admin.layout--sb-collapsed aside.sidebar.org-admin-sidebar {
+  width: var(--sb-width-collapsed);
+}
+
+/* ── Nav links: glassmorphism + gold edge indicator ── */
+.layout--org-admin aside.sidebar.org-admin-sidebar .sidebar-link {
+  margin: 3px 12px;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  border-left: none !important;
+  border-right: none !important;
+  color: #797979;
+  font-size: var(--text-md, 14px);
+  font-weight: var(--app-weight-medium, 500);
+  line-height: 1.25;
+  position: relative;
+  overflow: visible;
+  transition:
+    background 0.2s ease,
+    box-shadow 0.2s ease,
+    color 0.2s ease;
+}
+
+.layout--org-admin aside.sidebar.org-admin-sidebar .sidebar-link .sidebar-icon {
+  color: #A2A2A2;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.layout--org-admin aside.sidebar.org-admin-sidebar .sidebar-link:hover {
+  background: var(--user-sb-glass-bg-hover);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  color: #A2A2A2;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.layout--org-admin aside.sidebar.org-admin-sidebar .sidebar-link:hover .sidebar-icon {
+  color: #A2A2A2;
+}
+
+.layout--org-admin aside.sidebar.org-admin-sidebar .sidebar-link.active {
+  background: var(--user-sb-glass-bg);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--user-sb-glass-border) !important;
+  color: #003317;
+  font-weight: var(--app-weight-semibold, 600);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 2px 10px rgba(0, 0, 0, 0.08);
+}
+
+.layout--org-admin aside.sidebar.org-admin-sidebar .sidebar-link.active .sidebar-icon {
+  color: #003317;
+}
+
+.layout--org-admin aside.sidebar.org-admin-sidebar .sidebar-link.active::after {
+  content: '';
+  position: absolute;
+  left: -12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 5px;
+  height: 35px;
+  border-radius: 0 3px 3px 0;
+  background: var(--user-sb-gold);
+  box-shadow: 0 0 10px rgba(212, 175, 55, 0.35);
+}
+
+/* Collapsed / icon rail */
+.layout--org-admin.layout--sb-collapsed aside.sidebar.org-admin-sidebar .sidebar-link {
+  justify-content: center;
+  gap: 0;
+  padding: 12px 8px;
+  margin: 3px 6px;
+}
+
+.layout--org-admin.layout--sb-collapsed aside.sidebar.org-admin-sidebar .sidebar-link.active::after {
+  left: auto;
+  right: -6px;
+  border-radius: 3px 0 0 3px;
+}
+
+/* Expandable row button */
+.layout--org-admin aside.sidebar.org-admin-sidebar .sidebar-link.sidebar-link--expandable {
+  width: calc(100% - 24px);
+  background: none;
+  border: none;
+  border-left: none !important;
+  border-right: none !important;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+  padding: 10px 14px;
+  margin: 3px 12px;
+  border-radius: var(--radius-md);
+  color: #A2A2A2;
+  font-size: var(--text-md, 14px);
+  font-weight: var(--app-weight-medium, 500);
+  line-height: 1.25;
+  position: relative;
+  overflow: visible;
+  transition:
+    background 0.2s ease,
+    box-shadow 0.2s ease,
+    color 0.2s ease;
+}
+
+.layout--org-admin aside.sidebar.org-admin-sidebar .sidebar-link.sidebar-link--expandable:hover {
+  background: var(--user-sb-glass-bg-hover);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  color: #003317;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.layout--org-admin aside.sidebar.org-admin-sidebar .sidebar-link.sidebar-link--expandable.active {
+  background: var(--user-sb-glass-bg);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--user-sb-glass-border) !important;
+  color:#003317 ;
+  font-weight: var(--app-weight-semibold, 600);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 2px 10px rgba(0, 0, 0, 0.08);
+}
+
+.layout--org-admin aside.sidebar.org-admin-sidebar .sidebar-link.sidebar-link--expandable.active::after {
+  content: '';
+  position: absolute;
+  left: -12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 22px;
+  border-radius: 0 3px 3px 0;
+  background: var(--user-sb-gold);
+  box-shadow: 0 0 10px rgba(212, 175, 55, 0.35);
+}
+
+.layout--org-admin.layout--sb-collapsed aside.sidebar.org-admin-sidebar .user-sidebar-sub-items {
+  display: none !important;
+}
+
+.layout--org-admin.layout--sb-collapsed aside.sidebar.org-admin-sidebar .sidebar-link--expandable {
+  justify-content: center;
+  padding: 12px 8px;
+  margin: 3px 6px;
+}
+
+.layout--org-admin.layout--sb-collapsed aside.sidebar.org-admin-sidebar .sidebar-link--expandable.active::after {
+  left: auto;
+  right: -6px;
+  border-radius: 3px 0 0 3px;
+}
+
+/* ── Brand ── */
+.org-admin-sidebar .user-sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 25px 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  text-decoration: none;
+  margin-bottom: 4px;
+}
+
+.org-admin-sidebar .user-sidebar-brand-mark {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: visible;
+}
+
+.org-admin-sidebar .user-sidebar-brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+  gap: 2px;
+}
+
+.org-admin-sidebar .user-sidebar-brand-title {
+  font-family: var(--font-brand);
+  color: #003317;
+  font-weight: 700;
+  font-size: var(--text-lg, 16px);
+  letter-spacing: 0.04em;
+  line-height: var(--leading-tight, 1.25);
+  text-transform: uppercase;
+}
+
+.org-admin-sidebar .user-sidebar-brand-subtitle {
+  font-size: 11px;
+  font-family: Science Gothic;
+  font-style: Semi Bold;
+  color: rgba(255, 255, 255, 0.62);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-caps-wide, 0.12em);
+  font-weight: 600;
+}
+
+.org-admin-sidebar .user-sidebar-brand-tag {
+  font-size: 9px;
+
+  font-style: Bold;
+  font-weight: var(--app-weight-bold, 600);
+  letter-spacing: var(--tracking-caps-xl, 0.14em);
+  color: #87BA17 !important;
+}
+
+/* ── Nav label + badges ── */
+.org-admin-sidebar .user-sidebar-label {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+}
+
+.org-admin-sidebar .sidebar-link .user-sidebar-badge {
+  flex: 0 0 auto;
+}
+
+.org-admin-sidebar .user-sidebar-badge {
+  min-width: 22px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-sm, 11px);
+  font-weight: var(--app-weight-bold, 700);
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.org-admin-sidebar .user-sidebar-badge--mint {
+  background: rgba(255, 255, 255, 0.92);
+  color: #3d5a44;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+}
+
+.org-admin-sidebar .user-sidebar-badge--blue {
+  background: rgba(255, 237, 213, 0.95);
+  color: #92400e;
+}
+
+.org-admin-sidebar .user-sidebar-badge--amber {
+  background: #fde68a;
+  color: #92400e;
+}
+
+.org-admin-sidebar .user-sidebar-badge--rose {
+  background: #f472b6;
+  color: #ffffff;
+  box-shadow: 0 1px 4px rgba(244, 114, 182, 0.35);
+}
+
+.org-admin-sidebar .user-sidebar-section-label {
+  display: block;
+  font-family: Inter;
+  font-size: 12px;
+  font-style: Semi Bold;
+  font-weight: var(--app-weight-bold, 600);
+  letter-spacing: var(--tracking-caps, 0.1em);
+  text-transform: uppercase;
+  color: #707078;
+  padding: 18px 24px 8px;
+  user-select: none;
+}
+
+.org-admin-sidebar .user-sidebar-section-label:not(:first-child) {
+  margin-top: 4px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* ── Footer + signed-in strip ── */
+.org-admin-sidebar .user-sidebar-footer {
+  padding: 14px 16px 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--user-sb-footer-bg);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.org-admin-sidebar .user-sidebar-user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: var(--user-sb-profile-bg);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius-md);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.org-admin-sidebar .user-sidebar-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #a8e6b8 0%, #5a9a6a 100%);
+  color: #003317;
+  font-size: 15px;
+  font-weight: var(--app-weight-bold, 700);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.15),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.org-admin-sidebar .user-sidebar-user-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.org-admin-sidebar .user-sidebar-user-name {
+  font-size: 13px;
+  font-style: Semi Bold;
+  font-weight: var(--app-weight-semibold, 600);
+  color: #87BA17;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.org-admin-sidebar .user-sidebar-user-email {
+  font-size: var(--text-sm, 11px);
+  font-weight: var(--app-weight-normal, 400);
+  color: #D9D9D9;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.org-admin-sidebar .user-sidebar-user-status {
+  display: inline-flex;
+  align-self: flex-start;
+  margin-top: 4px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.1);
+  font-size: var(--text-xs, 9px);
+  font-weight: var(--app-weight-bold, 700);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.72);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.org-admin-sidebar .user-sidebar-logout.navbar-logout-btn {
+  width: 100%;
+  justify-content: center;
+  background: #003317 !important;
+  color: #87BA17 !important;
+  border: 1px solid #003317 !important;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-radius: var(--radius-md) !important;
+  font-size: var(--text-md, 14px);
+  font-weight: var(--app-weight-medium, 500);
+  padding: 11px 16px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+  transform: none;
+}
+
+.org-admin-sidebar .user-sidebar-logout.navbar-logout-btn:hover {
+  background: #003317 !important;
+  color: #87BA17 !important;
+  border-color: #003317 !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1) !important;
+  transform: none;
+}
+
+/* ── Sub-nav under expandable Conversions (tree connector lines) ── */
+.org-admin-sidebar .user-sidebar-sub-items {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px 16px 8px 0;
+  margin: 0 12px 4px 36px;
+  position: relative;
+  animation: org-admin-sidebar-sub-expand 0.18s ease;
+}
+
+.org-admin-sidebar .user-sidebar-sub-items::before {
+  content: '';
+  position: absolute;
+  left: 12px;
+  top: 0;
+  bottom: 14px;
+  width: 1px;
+  background: var(--user-sb-connector);
+}
+
+.org-admin-sidebar .user-sidebar-sub-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 12px 7px 28px;
+  border-radius: var(--radius-sm);
+  color: #A2A2A2;
+  text-decoration: none;
+  font-size: 13px;
+  font-style: Semi Bold;
+  font-weight: 600;
+  line-height: 1.25;
+  position: relative;
+  transition:
+    background 0.18s ease,
+    color 0.18s ease;
+}
+
+.org-admin-sidebar .user-sidebar-sub-item::before {
+  content: '';
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  width: 14px;
+  height: 1px;
+}
+
+
+.org-admin-sidebar .user-sidebar-sub-item.active {
+  background: transparent;
+  color: #003317;
+  font-weight: 600;
+}
+
+.org-admin-sidebar .user-sidebar-sub-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #87BA17;
+  flex-shrink: 0;
+  opacity: 1;
+}
+
+.org-admin-sidebar .user-sidebar-sub-item:hover .user-sidebar-sub-dot {
+  background: #87BA17;
+}
+
+.org-admin-sidebar .user-sidebar-sub-item.active .user-sidebar-sub-dot {
+  background: #003317;
+  box-shadow: 0 0 6px #003317;
+}
+
+.org-admin-sidebar .user-sidebar-sub-label {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@keyframes org-admin-sidebar-sub-expand {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ── Mobile menu button + overlay ── */
+.org-admin-mobile-toggle {
+  display: none;
+  position: fixed;
+  top: 14px;
+  left: 14px;
+  z-index: 1100;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: var(--brand-primary);
+  color: #ffffff;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 10px rgba(61, 122, 82, 0.3);
+  transition: background 0.15s;
+}
+
+.org-admin-mobile-toggle:hover {
+  background: var(--brand-primary-hover);
+}
+
+.org-admin-sidebar-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  z-index: 900;
+}
+
+/* ── Icon-only rail: hide text + badges (sb-collapsed + narrow desktop) ── */
+:is(.layout--org-admin).layout--sb-collapsed aside.sidebar.org-admin-sidebar .user-sidebar-section-label,
+:is(.layout--org-admin).layout--sb-collapsed aside.sidebar.org-admin-sidebar .user-sidebar-label,
+:is(.layout--org-admin).layout--sb-collapsed aside.sidebar.org-admin-sidebar .user-sidebar-badge,
+:is(.layout--org-admin).layout--sb-collapsed aside.sidebar.org-admin-sidebar .user-sidebar-brand-text,
+:is(.layout--org-admin).layout--sb-collapsed aside.sidebar.org-admin-sidebar .user-sidebar-user-info,
+:is(.layout--org-admin).layout--sb-collapsed aside.sidebar.org-admin-sidebar .user-sidebar-logout > span {
+  display: none !important;
+}
+
+:is(.layout--org-admin).layout--sb-collapsed aside.sidebar.org-admin-sidebar .user-sidebar-brand {
+  justify-content: center;
+  padding: 16px 8px;
+}
+
+:is(.layout--org-admin).layout--sb-collapsed aside.sidebar.org-admin-sidebar .user-sidebar-user {
+  justify-content: center;
+  padding: 8px;
+}
+
+:is(.layout--org-admin).layout--sb-collapsed aside.sidebar.org-admin-sidebar .user-sidebar-footer {
+  padding: 12px 8px;
+  align-items: center;
+}
+
+:is(.layout--org-admin).layout--sb-collapsed aside.sidebar.org-admin-sidebar .user-sidebar-logout {
+  justify-content: center;
+  padding: 10px;
+}
+
+/* ── Tablet + mobile: off-canvas drawer (≤1024px) ── */
+@media (max-width: 1024px) {
+  .org-admin-mobile-toggle {
+    display: flex;
+  }
+
+  .layout--org-admin {
+    grid-template-columns: minmax(0, 1fr) !important;
+    overflow-x: hidden;
+  }
+
+  .layout--org-admin .main-content--org-admin {
+    grid-column: 1 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0;
+    padding-top: 52px;
+    overflow-x: hidden;
+  }
+
+  .layout--org-admin > aside.sidebar.org-admin-sidebar {
+    position: fixed !important;
+    left: 0 !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    width: min(280px, 86vw) !important;
+    max-width: 86vw;
+    padding-top: 52px;
+    box-sizing: border-box;
+    transform: translateX(-100%);
+    transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+    will-change: transform;
+    z-index: 1000;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .layout--org-admin > aside.sidebar.org-admin-sidebar.sidebar--mobile-open {
+    transform: translateX(0) !important;
+    box-shadow: 4px 0 24px rgba(35, 74, 50, 0.2);
+    pointer-events: auto;
+  }
+
+  .layout--org-admin aside.sidebar.org-admin-sidebar .sidebar-link {
+    justify-content: flex-start;
+    gap: 14px;
+    margin: 3px 12px;
+    padding: 10px 14px;
+    border-left: none !important;
+    border-right: none !important;
+  }
+
+  .layout--org-admin aside.sidebar.org-admin-sidebar .sidebar-link.active::after {
+    left: -12px;
+    right: auto;
+    border-radius: 0 3px 3px 0;
+  }
+
+  .layout--org-admin aside.sidebar.org-admin-sidebar .sidebar-link--expandable {
+    justify-content: flex-start;
+    width: calc(100% - 24px);
+    margin: 3px 12px;
+    padding: 10px 14px;
+    border-left: none !important;
+    border-right: none !important;
+  }
+
+  .layout--org-admin aside.sidebar.org-admin-sidebar .sidebar-link--expandable.active::after {
+    left: -12px;
+    right: auto;
+    border-radius: 0 3px 3px 0;
+  }
+
+  .layout--org-admin aside.sidebar.org-admin-sidebar .user-sidebar-sub-items {
+    display: flex !important;
+  }
+
+  /* Drawer always shows full labels (override icon-rail / collapsed rules) */
+  .layout--org-admin aside.sidebar.org-admin-sidebar .user-sidebar-section-label {
+    display: block !important;
+  }
+
+  .layout--org-admin aside.sidebar.org-admin-sidebar .user-sidebar-label,
+  .layout--org-admin aside.sidebar.org-admin-sidebar .user-sidebar-badge {
+    display: inline-flex !important;
+  }
+
+  .layout--org-admin aside.sidebar.org-admin-sidebar .user-sidebar-brand-text,
+  .layout--org-admin aside.sidebar.org-admin-sidebar .user-sidebar-user-info {
+    display: flex !important;
+  }
+
+  .layout--org-admin aside.sidebar.org-admin-sidebar .user-sidebar-logout > span {
+    display: inline !important;
+  }
+
+  .org-admin-sidebar .user-sidebar-brand {
+    justify-content: flex-start;
+    padding: 14px 25px 10px;
+  }
+
+  .org-admin-sidebar .user-sidebar-footer {
+    align-items: stretch;
+    padding: 14px 16px 16px;
+  }
 }

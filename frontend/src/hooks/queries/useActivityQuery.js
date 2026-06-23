@@ -5,6 +5,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { queryKeys } from '../../lib/queryKeys';
 import { useListScope } from '../../context/ListScopeContext';
+import { useAuth } from '../../context/AuthContext';
 import api from '../../services/api';
 
 async function fetchActivities(limit = 200) {
@@ -19,13 +20,15 @@ async function fetchActivities(limit = 200) {
 export function useActivityQuery({ enabled = true, limit = 200, scope: scopeOverride } = {}) {
   const queryClient = useQueryClient();
   const contextScope = useListScope();
+  const { user } = useAuth();
   const scope = scopeOverride ?? contextScope;
-  const listKey = queryKeys.activities.list(scope);
+  const userId = user?.id ?? null;
+  const listKey = queryKeys.activities.list(scope, userId);
 
   const query = useQuery({
     queryKey: listKey,
     queryFn: () => fetchActivities(limit),
-    enabled,
+    enabled: enabled && userId != null,
     staleTime: 60 * 1000,
     refetchOnWindowFocus: false,
     refetchOnReconnect: true,

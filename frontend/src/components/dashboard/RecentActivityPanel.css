@@ -93,7 +93,7 @@
 .ds-activity-view-all {
   font-size: 13px;
   font-weight: 600;
-  color: #3b82f6;
+  color: #87BA17; 
   text-decoration: none;
   white-space: nowrap;
   transition: color 0.15s ease;
@@ -149,7 +149,7 @@
 }
 
 .ds-activity-job--completed .ds-activity-job-accent {
-  background: #10b981;
+  background: #003317;
 }
 
 .ds-activity-job--in-progress .ds-activity-job-accent,
@@ -297,8 +297,7 @@
   align-items: center;
   padding: 3px 9px;
   border-radius: 999px;
-  background: #ecfdf5;
-  color: #059669;
+  color: #87BA17; 
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -364,7 +363,7 @@
 
 .ds-activity-job-bar-track {
   height: 5px;
-  background: #e5e7eb;
+  background: #87BA17;
   border-radius: 99px;
   overflow: hidden;
 }
@@ -388,8 +387,8 @@
 }
 
 .ds-activity-job-pill--completed {
-  background: #ecfdf5;
-  color: #059669;
+  background: #d6e8ad;
+  color: #ffffff;
 }
 
 .ds-activity-job-pill--in-progress,

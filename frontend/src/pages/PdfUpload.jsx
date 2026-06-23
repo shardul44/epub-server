@@ -36,10 +36,6 @@ import './PdfUpload.css';
 /* ─── Step indicator ──────────────────────────────────────────── */
 const STEPS = ['Upload', 'Image / FXL Editor', 'Audio Sync', 'Download EPUB'];
 
-const StepBadge = () => (
-  <div className="pu-step-badge">Step 1 of 4</div>
-);
-
 /* ─── What happens next sidebar ──────────────────────────────── */
 const NEXT_STEPS = [
   { icon: <RefreshCw size={16} />,  label: 'Conversion',         sub: 'Pages parsed & structured' },
@@ -63,7 +59,7 @@ const LayoutCard = ({ value, selected, onSelect, title, tag, tagColor, icon, des
     aria-pressed={selected}
     disabled={disabled}
   >
-    {recommended && <span className="pu-recommended">Recommended</span>}
+   
     <div className="pu-layout-card-top">
       <span className="pu-layout-icon">{icon}</span>
       <span className="pu-layout-title">
@@ -133,15 +129,6 @@ const PdfUpload = () => {
     dispatch(resetUpload());
     clearFile();
   };
-
-  // Auto-close success modal after 1 seconds and return to upload view.
-  useEffect(() => {
-    if (!uploadModalOpen || uploadModalStatus !== 'success') return undefined;
-    const closeTimer = setTimeout(() => {
-      dismissUploadModal();
-    }, 1000);
-    return () => clearTimeout(closeTimer);
-  }, [uploadModalOpen, uploadModalStatus]);
 
   /* ── file helpers ── */
   const validateAndSet = (f) => {
@@ -223,7 +210,6 @@ const PdfUpload = () => {
       <div className="pu-topbar">
         <div className="pu-topbar-left">
           <h1 className="pu-topbar-title">Upload PDF</h1>
-          <StepBadge />
         </div>
       </div>
 
@@ -240,9 +226,6 @@ const PdfUpload = () => {
             <p className="pu-main-sub">
               Add a PDF to your library. Open <strong>My PDFs</strong> and click <strong>Convert</strong> when you are ready to start.
             </p>
-            <span className="pu-encrypted-badge">
-              <ShieldCheck size={14} /> Encrypted upload
-            </span>
           </div>
 
           <form onSubmit={handleSubmit} noValidate>
@@ -279,13 +262,6 @@ const PdfUpload = () => {
                   <p className="pu-dropzone-sub">
                     or <span className="pu-dropzone-link">browse from your computer</span>
                   </p>
-                  <div className="pu-dropzone-hints">
-                    <span>PDF only</span>
-                    <span className="pu-dot">·</span>
-                    <span>Up to 200 MB</span>
-                    <span className="pu-dot">·</span>
-                    <span>Max 1000 pages</span>
-                  </div>
                 </div>
               ) : (
                 <div className="pu-file-preview">

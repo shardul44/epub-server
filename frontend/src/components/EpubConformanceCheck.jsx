@@ -860,7 +860,6 @@ const EpubConformanceCheck = ({
                 <Upload size={22} strokeWidth={2.25} />
               </span>
               <span className="ecc-dropzone-title">Drop your .epub here or click to browse</span>
-              <span className="ecc-dropzone-sub">Supports EPUB 2 and EPUB 3 · Max 200 MB</span>
             </label>
             {file && (
               <div className="ecc-file-pill">

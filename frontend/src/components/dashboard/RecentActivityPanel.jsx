@@ -81,9 +81,9 @@ function statusPillText(job, pct) {
 }
 
 function barColorForStatus(status) {
-  if (status === 'COMPLETED') return '#2563eb';
+  if (status === 'COMPLETED') return '#87BA17';
   if (status === 'FAILED' || status === 'CANCELLED') return '#dc2626';
-  if (status === 'IN_PROGRESS' || status === 'PROCESSING') return '#2563eb';
+  if (status === 'IN_PROGRESS' || status === 'PROCESSING') return '#003317';
   return '#9ca3af';
 }
 

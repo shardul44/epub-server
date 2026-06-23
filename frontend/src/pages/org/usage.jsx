@@ -14,21 +14,17 @@ import {
 } from '../../features/usage/usageSlice';
 import {
   Video,
-  Mic,
   RefreshCw,
   Database,
-  Languages,
-  Info,
-  Clock,
   FileText,
   BarChart2,
   X,
   CheckCircle,
   Star,
-  ShoppingCart,
   Zap,
   Loader2,
   CheckCircle2,
+  Package,
 } from 'lucide-react';
 import { planRequestService } from '../../services/planRequestService';
 import './usage.css';
@@ -90,19 +86,6 @@ function UsageCard({ icon, label, unit, used, limit }) {
             {fmtPages(remaining)} {unit} left
           </span>
         )}
-      </div>
-    </div>
-  );
-}
-
-/* ─── PlanLimitItem ───────────────────────────────────────────── */
-function PlanLimitItem({ icon, label, value }) {
-  return (
-    <div className="plan-limit-item">
-      <span className="plan-limit-item__icon">{icon}</span>
-      <div className="plan-limit-item__text">
-        <span className="plan-limit-item__label">{label}</span>
-        <span className="plan-limit-item__value">{value}</span>
       </div>
     </div>
   );
@@ -270,14 +253,17 @@ function planRequestErrorMessage(e, fallback) {
 }
 
 function AddOnsModal({ onClose, onRequestSent, canSubmit }) {
-  const [selected, setSelected] = useState(null);
-  const [quantities, setQuantities] = useState({
-    'pages-2000': '2000',
-    'seats-5': '5',
-  });
+  const [requestedPages, setRequestedPages] = useState('2000');
+  const [requestedSeats, setRequestedSeats] = useState('5');
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
   const [submitSuccess, setSubmitSuccess] = useState('');
+
+  const pagesQty = Number.parseInt(String(requestedPages || '').trim(), 10);
+  const seatsQty = Number.parseInt(String(requestedSeats || '').trim(), 10);
+  const hasPages = Number.isFinite(pagesQty) && pagesQty > 0;
+  const hasSeats = Number.isFinite(seatsQty) && seatsQty > 0;
+  const canRequest = hasPages || hasSeats;
 
   const handleBackdrop = (e) => {
     if (e.target === e.currentTarget) onClose();
@@ -286,27 +272,32 @@ function AddOnsModal({ onClose, onRequestSent, canSubmit }) {
   const handleRequest = async () => {
     if (!canSubmit) {
       setSubmitError(
-        'Your account must belong to an organization before you can request add-ons.',
+        'Your account must belong to an organization before you can request seats or pages.',
       );
       return;
     }
-    if (!selected) {
-      setSubmitError('Please select an add-on.');
+    if (!canRequest) {
+      setSubmitError('Please enter pages, seats, or both.');
       return;
     }
-    const qtyRaw = quantities[selected];
-    const qty = Number.parseInt(String(qtyRaw || '').trim(), 10);
-    if (!Number.isFinite(qty) || qty <= 0) {
-      setSubmitError('Please enter a valid quantity greater than 0.');
+    if (hasPages && (!Number.isFinite(pagesQty) || pagesQty <= 0)) {
+      setSubmitError('Please enter a valid page quantity greater than 0.');
+      return;
+    }
+    if (hasSeats && (!Number.isFinite(seatsQty) || seatsQty <= 0)) {
+      setSubmitError('Please enter a valid seat count greater than 0.');
       return;
     }
     setSubmitError('');
     setSubmitSuccess('');
     setSubmitting(true);
     try {
-      await planRequestService.submitAddon(selected, `Requested quantity: ${qty}`);
+      await planRequestService.submitAddon({
+        requestedPages: hasPages ? pagesQty : 0,
+        requestedSeats: hasSeats ? seatsQty : 0,
+      });
       setSubmitSuccess(
-        'Your add-on request was sent to the platform admin. Limits will update after approval.',
+        'Your seat and page request was sent to the platform admin. Limits will update after approval.',
       );
       onRequestSent?.();
     } catch (e) {
@@ -317,13 +308,18 @@ function AddOnsModal({ onClose, onRequestSent, canSubmit }) {
   };
 
   return (
-    <div className="modal-backdrop" onClick={handleBackdrop} role="dialog" aria-modal="true" aria-label="Buy add-ons">
+    <div
+      className="modal-backdrop"
+      onClick={handleBackdrop}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Request for Seats and Pages"
+    >
       <div className="modal-box modal-box--addons">
-        {/* header */}
         <div className="modal-header">
           <div className="modal-header__left">
-            <ShoppingCart size={20} className="modal-header__icon" />
-            <h2 className="modal-title">Buy Add-Ons</h2>
+            <Package size={20} className="modal-header__icon" />
+            <h2 className="modal-title">Request for Seats &amp; Pages</h2>
           </div>
           <button className="modal-close" onClick={onClose} aria-label="Close">
             <X size={18} />
@@ -331,8 +327,8 @@ function AddOnsModal({ onClose, onRequestSent, canSubmit }) {
         </div>
 
         <p className="modal-subtitle">
-          Extend your current plan with additional resources. Your request goes to the platform
-          administrator for approval.
+          Extend your current plan with additional resources. Select one or both quotas, then submit
+          a single request for platform administrator approval.
         </p>
 
         {submitSuccess && (
@@ -344,50 +340,46 @@ function AddOnsModal({ onClose, onRequestSent, canSubmit }) {
         {submitError && <div className="modal-error">{submitError}</div>}
 
         <div className="addons-grid">
-          {ADD_ONS.map((addon) => (
-            <button
-              key={addon.id}
-              type="button"
-              className={`addon-card${selected === addon.id ? ' addon-card--selected' : ''}`}
-              onClick={() => setSelected(addon.id)}
-            >
-              {addon.popular && (
-                <span className="addon-card__badge">Most Popular</span>
-              )}
-              <span className="addon-card__tag">{addon.tag}</span>
-              <span className="addon-card__icon">{addon.icon}</span>
-              <span className="addon-card__name">{addon.name}</span>
-              <span className="addon-card__desc">{addon.desc}</span>
-              {selected === addon.id && (
+          {ADD_ONS.map((addon) => {
+            const isPages = addon.id === 'pages-2000';
+            const value = isPages ? requestedPages : requestedSeats;
+            const hasValue = isPages ? hasPages : hasSeats;
+            const onChange = isPages ? setRequestedPages : setRequestedSeats;
+
+            return (
+              <div
+                key={addon.id}
+                className={`addon-card${hasValue ? ' addon-card--selected' : ''}`}
+              >
+               
+                <span className="addon-card__tag">{addon.tag}</span>
+                <span className="addon-card__icon">{addon.icon}</span>
+                <span className="addon-card__name">{addon.name}</span>
+                <span className="addon-card__desc">{addon.desc}</span>
                 <label className="addon-card__input-wrap">
                   <span className="addon-card__input-label">{addon.inputLabel}</span>
                   <input
                     type="number"
-                    min="1"
+                    min="0"
                     step="1"
                     className="addon-card__input"
                     placeholder={addon.inputPlaceholder}
-                    value={quantities[addon.id] ?? ''}
-                    onChange={(e) =>
-                      setQuantities((prev) => ({
-                        ...prev,
-                        [addon.id]: e.target.value,
-                      }))
-                    }
-                    onClick={(e) => e.stopPropagation()}
+                    value={value}
+                    onChange={(e) => onChange(e.target.value)}
                   />
                 </label>
-              )}
-              {selected === addon.id && (
-                <CheckCircle size={18} className="addon-card__check" />
-              )}
-            </button>
-          ))}
+                {hasValue && (
+                  <CheckCircle size={18} className="addon-card__check" />
+                )}
+              </div>
+            );
+          })}
         </div>
 
         <div className="modal-footer">
           <p className="modal-contact-note">
-            Approved add-ons are applied to your organization&apos;s quotas automatically.
+            Once approved, requested seats and pages are added automatically to your
+            organization&apos;s quotas.
           </p>
           <div className="modal-footer__actions">
             <button type="button" className="modal-btn modal-btn--ghost" onClick={onClose}>
@@ -396,7 +388,7 @@ function AddOnsModal({ onClose, onRequestSent, canSubmit }) {
             <button
               type="button"
               className="modal-btn modal-btn--primary"
-              disabled={!selected || submitting || !!submitSuccess}
+              disabled={!canRequest || submitting || !!submitSuccess}
               onClick={() => void handleRequest()}
             >
               {submitting ? (
@@ -406,8 +398,8 @@ function AddOnsModal({ onClose, onRequestSent, canSubmit }) {
                 </>
               ) : (
                 <>
-                  <ShoppingCart size={14} />
-                  Request Add-On
+                  <Package size={14} />
+                  Request
                 </>
               )}
             </button>
@@ -468,7 +460,7 @@ export default function Usage() {
   const seatsUsed  = license?.seats?.used   ?? 0;
   const seatsLimit = license?.seats?.limit  ?? null;
   const validUntil = license?.validity?.validUntil ?? null;
-  const planName   = user?.planName ?? user?.plan ?? 'Plus';
+  const planName   = license?.planName ?? user?.planName ?? user?.plan ?? null;
 
   /* ── resource cards ── */
   const resourceCards = [
@@ -488,57 +480,11 @@ export default function Usage() {
     },
   ];
 
-  /* ── plan limits ── */
-  const planLimits = [
-    {
-      icon: <Clock size={18} />,
-      label: 'Max video length',
-      value: '10 min',
-    },
-    {
-      icon: <Database size={18} />,
-      label: 'Max file size',
-      value: '200 MB',
-    },
-    {
-      icon: <FileText size={18} />,
-      label: 'PDF page quota',
-      value: pagesLimit != null ? `${fmtPages(pagesLimit)} pages` : 'Unlimited',
-    },
-    {
-      icon: <Mic size={18} />,
-      label: 'Voice-over minutes',
-      value: '40 mins',
-    },
-    {
-      icon: <RefreshCw size={18} />,
-      label: 'Team seats',
-      value: seatsLimit != null ? `${seatsUsed} / ${seatsLimit}` : `${seatsUsed} (unlimited)`,
-    },
-    {
-      icon: <Languages size={18} />,
-      label: 'Monthly scripts & translations',
-      value: '15',
-    },
-  ];
-  const visiblePlanLimits = isOrgAdmin
-    ? planLimits.filter(
-        (item) =>
-          item.label !== 'Voice-over minutes' &&
-          item.label !== 'Team seats' &&
-          item.label !== 'Monthly scripts & translations',
-      )
-    : planLimits;
-
   return (
     <div className="usage-page">
       {/* ── top bar ── */}
       <div className="usage-topbar">
         <h2 className="usage-topbar__title">Usage</h2>
-        <button className="usage-topbar__help">
-          <Info size={16} />
-          How Usage Works?
-        </button>
       </div>
 
       {/* ── page body ── */}
@@ -560,7 +506,11 @@ export default function Usage() {
               <div className="usage-plan-banner__name">
                 Current Plan{' '}
                 <span className="usage-plan-banner__badge">
-                  {String(planName).toUpperCase()}
+                  {planName
+                    ? String(planName).toUpperCase()
+                    : loading
+                      ? '…'
+                      : 'No plan'}
                 </span>
               </div>
               <div className="usage-plan-banner__hint">
@@ -613,22 +563,12 @@ export default function Usage() {
                   className="usage-addons-btn"
                   onClick={() => dispatch(openAddOnsModal())}
                 >
-                  <ShoppingCart size={16} strokeWidth={2} aria-hidden />
-                  Buy Add-Ons
+                  <Package size={16} strokeWidth={2} aria-hidden />
+                  Request for Seats &amp; Pages
                 </button>
                 <p className="usage-section-actions-hint">
-                  Request extra pages, seats, or TTS minutes — approved by the platform administrator.
+                  Request extra pages or seats — approved by the platform administrator.
                 </p>
-              </div>
-            </section>
-
-            {/* ── plan limits ── */}
-            <section className="usage-section">
-              <h3 className="usage-section__title">Plan Limits</h3>
-              <div className="usage-limits-grid">
-                {visiblePlanLimits.map((item) => (
-                  <PlanLimitItem key={item.label} {...item} />
-                ))}
               </div>
             </section>
 

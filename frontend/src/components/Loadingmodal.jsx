@@ -50,9 +50,6 @@ const ConfirmModal = ({
             <h2 id="cm-title" className="cm-title">{title}</h2>
             {subtitle && <p className="cm-subtitle">{subtitle}</p>}
           </div>
-          <button className="cm-close" onClick={onClose} aria-label="Close modal">
-            <X size={18} />
-          </button>
         </div>
 
         {/* ── Body ── */}
@@ -94,7 +91,9 @@ export default ConfirmModal;
  *   fileName  {string}   — name of the file being uploaded
  *   status    {string}   — "uploading" | "success" | "error"
  *   error     {string}   — error message when status === "error"
- *   onClose   {function} — error "Close" button action
+ *   onClose             {function} — error "Close" button action
+ *   onSuccessAction     {function} — success dismiss action (falls back to onClose)
+ *   successActionLabel  {string}   — success button text (default: "OK")
  */
 export const UploadLoadingModal = ({
   isOpen = false,
@@ -103,6 +102,8 @@ export const UploadLoadingModal = ({
   status = 'uploading',
   error = '',
   onClose,
+  onSuccessAction,
+  successActionLabel = 'OK',
 }) => {
   if (!isOpen) return null;
 
@@ -170,8 +171,15 @@ export const UploadLoadingModal = ({
           {isSuccess && (
             <>
               <p className="ulm-hint ulm-hint--success">
-                Your PDF is in My PDFs. Start conversion from there when you are ready.
+                Your PDF is in My PDFs. Start conversion from there.
               </p>
+              <button
+                className="cm-btn cm-btn-cancel ulm-close-btn"
+                onClick={onSuccessAction || onClose}
+                autoFocus
+              >
+                {successActionLabel}
+              </button>
             </>
           )}
 

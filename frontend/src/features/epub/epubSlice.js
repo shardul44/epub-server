@@ -9,6 +9,7 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import { pdfService } from '../../services/pdfService';
 import { conversionService } from '../../services/conversionService';
+import { resetUserData } from '../../store/sessionActions';
 
 /* ─── uploadPdf thunk ─────────────────────────────────────────── */
 export const uploadPdf = createAsyncThunk(
@@ -68,6 +69,7 @@ const epubSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
+      .addCase(resetUserData, () => initialState)
       .addCase(uploadPdf.pending,   (state) => { state.upload.status = 'loading';   state.upload.error = null; state.upload.progress = 0; })
       .addCase(uploadPdf.fulfilled, (state, action) => { state.upload.status = 'succeeded'; state.upload.progress = 100; state.upload.lastUploadedDoc = action.payload; })
       .addCase(uploadPdf.rejected,  (state, action) => { state.upload.status = 'failed';    state.upload.progress = 0;   state.upload.error = action.payload; });

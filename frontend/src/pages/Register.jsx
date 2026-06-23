@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
+import { getRoleDashboardPath } from '../utils/authRedirect';
 import './Login.css';
 
 const Register = () => {
@@ -72,12 +73,13 @@ const Register = () => {
       if (!token) throw new Error('Registration failed: missing token from server response.');
 
       localStorage.setItem('token', token);
-      if (data?.user) setUser(data.user);
-      else {
+      let registeredUser = data?.user ?? null;
+      if (!registeredUser) {
         const me = await api.get('/auth/me');
-        setUser(me.data?.data ?? me.data);
+        registeredUser = me.data?.data ?? me.data ?? null;
       }
-      navigate('/');
+      if (registeredUser) setUser(registeredUser);
+      window.location.replace(getRoleDashboardPath(registeredUser));
     } catch (err) {
       setError(err.response?.data?.error || err.message || 'Registration failed');
     }

@@ -17,12 +17,12 @@ import { useQueryClient } from '@tanstack/react-query';
 import OrgAdminSidebar from '../components/layout/OrgAdminSidebar';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { selectSidebarCollapsed, setSidebarCollapsed } from '../slices/uiSlice';
+import { selectUser } from '../features/auth/authSlice';
 import { useSidebarBadges } from '../hooks/useSidebarBadges';
 import { queryKeys } from '../lib/queryKeys';
 import { fetchAllJobs } from '../hooks/queries/useConversionsQuery';
 import { pdfService } from '../services/pdfService';
 import { listScopeQueryParams } from '../utils/listScope';
-import api from '../services/api';
 import '../components/layout/Layout.css';
 
 const ORG_SCOPE = 'org';
@@ -31,13 +31,17 @@ export default function OrgAdminLayout() {
   const dispatch      = useAppDispatch();
   const queryClient   = useQueryClient();
   const collapsed     = useAppSelector(selectSidebarCollapsed);
+  const user          = useAppSelector(selectUser);
+  const userId        = user?.id ?? null;
   const { pdfCount, conversionCount } = useSidebarBadges();
 
   // Warm the same React Query keys the sidebar reads so badge counts are
   // correct on first paint. Skip when cache already has data; concurrent
   // prefetches for the same key are deduplicated by React Query.
   useEffect(() => {
-    const convKey = queryKeys.conversions.list(ORG_SCOPE);
+    if (userId == null) return;
+
+    const convKey = queryKeys.conversions.list(ORG_SCOPE, userId);
     if (queryClient.getQueryData(convKey) == null) {
       void queryClient.prefetchQuery({
         queryKey: convKey,
@@ -46,7 +50,7 @@ export default function OrgAdminLayout() {
       });
     }
 
-    const pdfKey = queryKeys.pdfs.list(ORG_SCOPE);
+    const pdfKey = queryKeys.pdfs.list(ORG_SCOPE, userId);
     if (queryClient.getQueryData(pdfKey) == null) {
       void queryClient.prefetchQuery({
         queryKey: pdfKey,
@@ -57,20 +61,7 @@ export default function OrgAdminLayout() {
         staleTime: 0,
       });
     }
-
-    const mediaKey = queryKeys.media.list(ORG_SCOPE);
-    if (queryClient.getQueryData(mediaKey) == null) {
-      void queryClient.prefetchQuery({
-        queryKey: mediaKey,
-        queryFn: async () => {
-          const res = await api.get('/media');
-          const data = res.data?.data ?? res.data ?? [];
-          return Array.isArray(data) ? data : [];
-        },
-        staleTime: 5 * 60 * 1000,
-      });
-    }
-  }, [queryClient]);
+  }, [queryClient, userId]);
 
   const handleSidebarCollapse = useCallback(
     (next) => dispatch(setSidebarCollapsed(next)),

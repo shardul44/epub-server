@@ -32,7 +32,8 @@ const adminSidebarLinks = [
 const legacyRedirects = [
   { from: 'tts-management', to: '/' },
   { from: 'ai-config', to: '/' },
-  { from: 'org/media-library', to: '/media-library' },
+  { from: 'media-library', to: '/' },
+  { from: 'org/media-library', to: '/' },
   { from: 'org/usage', to: '/usage' },
   { from: 'admin/tts-management', to: '/admin/settings?tab=tts' },
   { from: 'admin/security', to: '/admin/settings' },

@@ -1,0 +1,86 @@
+/**
+ * TUNR Publishing — enterprise sage-green design tokens.
+ * Styling only; consumed by layout shells and conversion workflow pages.
+ */
+:root {
+  /* Brand greens */
+  --brand-primary: #87BA17;
+  --brand-primary-hover: #003317;
+  --brand-primary-dark: #87BA17;
+  --brand-primary-light: #87BA17;
+  --brand-primary-mid: #003317;
+  --brand-primary-border: #003317;
+  --brand-primary-shadow: #003317;
+  --brand-primary-gradient: #87BA17;
+
+  /* Sage sidebar */
+  --sidebar-gradient: #F1F2EB;
+  --sidebar-text: #003317;
+  --sidebar-text-muted: #003317;
+  --sidebar-active-bg: #003317;
+  --sidebar-hover-bg: #003317;
+  --sidebar-border: rgba(255, 255, 255, 0.12);
+  --sidebar-accent: #8fd4a0;
+
+  /* Surfaces */
+  --surface-page: #ffffff; 
+  --surface-warm: #e6ebe8;
+  --surface-card: #ffffff;
+  --surface-muted: #f3f4f0;
+
+  /* Shape */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+
+  /* Shadows */
+  --shadow-soft: 0 2px 8px rgba(15, 23, 42, 0.06);
+  --shadow-card: 0 4px 16px rgba(15, 23, 42, 0.08);
+  --shadow-elevated: 0 10px 30px rgba(15, 23, 42, 0.1);
+
+  /* Typography — Inter (TUNR green UI) */
+  --font-sans: Inter;
+  --font-brand: Science Gothic;
+  --font-mono: SemiBold;
+
+  /* Legacy app aliases (Dashboard.css / shared components) */
+  --app-font: var(--font-sans);
+  --app-text-xs: 11px;
+  --app-text-sm: 14px;
+  --app-weight-normal: 400;
+  --app-weight-medium: 500;
+  --app-weight-semibold: 600;
+  --app-weight-bold: 700;
+  --app-weight-extrabold: 800;
+
+  /* Type scale */
+  --text-2xs: 8px;
+  --text-xs: 9px;
+  --text-xs-plus: 10px;
+  --text-sm: 11px;
+  --text-sm-plus: 12px;
+  --text-base: 13px;
+  --text-md: 14px;
+  --text-lg: 16px;
+  --text-xl: 18px;
+  --text-page-title: clamp(1.25rem, 2.8vw, 1.625rem);
+  --text-hero-title: clamp(1.25rem, 2.5vw, 1.5rem);
+  --text-stat: 1.1rem;
+  --text-stat-lg: 1.35rem;
+  --text-stat-xl: 20px;
+  --text-stat-2xl: 30px;
+
+  /* Letter-spacing */
+  --tracking-tight: -0.03em;
+  --tracking-title: -0.4px;
+  --tracking-snug: -0.02em;
+  --tracking-caps: 0.1em;
+  --tracking-caps-wide: 0.12em;
+  --tracking-caps-xl: 0.14em;
+
+  /* Line heights */
+  --leading-tight: 1.2;
+  --leading-snug: 1.35;
+  --leading-normal: 1.5;
+}

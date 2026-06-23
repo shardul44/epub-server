@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import {
   loginUser,
@@ -7,8 +6,12 @@ import {
   selectAuthError,
   selectAuthLoading,
   selectIsAuthenticated,
+  selectUser,
 } from '../features/auth/authSlice';
 import { showToast } from '../slices/uiSlice';
+import resetUserSession from '../store/resetUserSession';
+import { getRoleDashboardPath } from '../utils/authRedirect';
+import { logSessionSnapshot } from '../lib/sessionDebug';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import AppLogo from '../components/AppLogo';
 import './Login.css';
@@ -60,33 +63,31 @@ const IconTrustShieldCheck = () => (
   </svg>
 );
 
-const IconTrustLock = () => (
+const IconTrustAudio = () => (
   <svg className="login-trust-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-    <rect x="5" y="11" width="14" height="10" rx="2" />
-    <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+    <path d="M9 18V5l12-2v13" />
+    <circle cx="6" cy="18" r="3" />
+    <circle cx="18" cy="16" r="3" />
   </svg>
 );
 
-const IconTrustUptime = () => (
+const IconTrustEpub = () => (
   <svg className="login-trust-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-    <circle cx="12" cy="12" r="9" />
-    <path d="M12 7v5l3 2" />
-    <path d="M5.5 14.5A7 7 0 0 1 19 12" />
-    <path d="M17 10l2.5 2.5L17 15" />
+    <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+    <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
   </svg>
 );
 
 const REMEMBER_EMAIL_KEY = 'loginRememberEmail';
 
 const Login = () => {
-  const navigate = useNavigate();
-  const location = useLocation();
   const dispatch = useAppDispatch();
   const reduceMotion = useReducedMotion();
 
   const authError = useAppSelector(selectAuthError);
   const isLoading = useAppSelector(selectAuthLoading);
   const isAuthenticated = useAppSelector(selectIsAuthenticated);
+  const user = useAppSelector(selectUser);
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -114,10 +115,11 @@ const Login = () => {
   }, []);
 
   useEffect(() => {
-    if (!isAuthenticated) return;
-    const target = location.state?.from?.pathname ?? '/';
-    navigate(target, { replace: true });
-  }, [isAuthenticated, navigate, location.state]);
+    if (!isAuthenticated || !user) return;
+    const target = getRoleDashboardPath(user);
+    logSessionSnapshot('login-redirect');
+    window.location.replace(target);
+  }, [isAuthenticated, user]);
 
   const showInlineToast = (message) => {
     setToast({ open: true, message });
@@ -136,6 +138,7 @@ const Login = () => {
       return;
     }
 
+    dispatch(resetUserSession());
     const result = await dispatch(loginUser({ email, password }));
 
     if (loginUser.fulfilled.match(result)) {
@@ -146,6 +149,9 @@ const Login = () => {
         /* ignore */
       }
       dispatch(showToast({ type: 'success', message: 'Welcome back!' }));
+      const target = getRoleDashboardPath(result.payload);
+      logSessionSnapshot('login-success');
+      window.location.replace(target);
       return;
     }
 
@@ -449,20 +455,20 @@ const Login = () => {
             </div>
             <div className="login-trust-item">
               <span className="login-trust-icon" aria-hidden>
-                <IconTrustLock />
+                <IconTrustAudio />
               </span>
               <span className="login-trust-copy">
-                <span className="login-trust-title">256-bit</span>
-                <span className="login-trust-desc">Encryption</span>
+                <span className="login-trust-title">Audio Sync</span>
+                <span className="login-trust-desc">audio</span>
               </span>
             </div>
             <div className="login-trust-item">
               <span className="login-trust-icon" aria-hidden>
-                <IconTrustUptime />
+                <IconTrustEpub />
               </span>
               <span className="login-trust-copy">
-                <span className="login-trust-title">99.9%</span>
-                <span className="login-trust-desc">Uptime</span>
+                <span className="login-trust-title">Epub Sync</span>
+                <span className="login-trust-desc">epub</span>
               </span>
             </div>
           </motion.div>

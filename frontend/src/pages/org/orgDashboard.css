@@ -1,0 +1,497 @@
+/* ═══════════════════════════════════════════════════════════════════
+   Org Admin Dashboard — Platform Admin visual theme
+   Scoped under .ds-root to override Dashboard.css without touching
+   shared styles. CSS-only, no JSX changes.
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ── Design tokens (mirrors sidebar / Platform Admin palette) ────── */
+:root {
+  --org-dark:        #003317;      /* sidebar bg / dark green */
+  --org-dark-mid:    #0a4020;      /* banner gradient mid */
+  --org-dark-light:  #1a5c30;      /* banner gradient end */
+  --org-brand:       #87BA17;      /* lime-green accent */
+  --org-brand-hover: #6f9c0f;
+  --org-brand-dim:   rgba(135, 186, 23, 0.15);
+  --org-brand-border:rgba(135, 186, 23, 0.35);
+  --org-surface:     #ffffff;
+  --org-bg:          #ffffff;      /* warm off-white page bg */
+  --org-border:      #e4e6df;      /* sage-tinted border */
+  --org-border-mid:  #d4d8ce;
+  --org-text:        #111a0f;
+  --org-text-muted:  #5a6655;
+  --org-text-subtle: #8a9485;
+  --org-radius-card: 12px;
+  --org-radius-sm:   8px;
+  --org-shadow-card: 0 1px 3px rgba(0, 30, 10, 0.06), 0 1px 2px rgba(0, 30, 10, 0.04);
+  --org-shadow-hover:0 4px 16px rgba(0, 30, 10, 0.10);
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   PAGE BACKGROUND
+   ══════════════════════════════════════════════════════════════════ */
+.ds-root {
+  background: var(--org-bg);
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   WELCOME BANNER — dark forest-green, matches Platform Admin
+   ══════════════════════════════════════════════════════════════════ */
+.ds-root .ds-welcome {
+  background: linear-gradient(135deg, var(--org-dark) 0%, var(--org-dark-mid) 55%, var(--org-dark-light) 100%);
+  border: 1px solid rgba(135, 186, 23, 0.20);
+  border-radius: var(--org-radius-card);
+  box-shadow: 0 2px 12px rgba(0, 30, 10, 0.18);
+  padding: clamp(20px, 3vw, 30px) clamp(20px, 3vw, 32px);
+}
+
+/* Welcome text on dark bg */
+.ds-root .ds-welcome-title {
+  color: #ffffff;
+  font-size: clamp(1.2rem, 2.4vw, 1.45rem);
+}
+
+.ds-root .ds-welcome-desc {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.ds-root .ds-welcome-desc strong {
+  color: #ffffff;
+}
+
+
+
+.ds-root .ds-badge-dot {
+  background: var(--org-brand);
+}
+
+/* ── Welcome action buttons ──────────────────────────────────────── */
+.ds-root .wb-btn--primary {
+  background: var(--org-brand);
+  color: #003317;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(135, 186, 23, 0.35);
+  border: none;
+}
+.ds-root .wb-btn--primary:hover {
+  background: var(--org-brand-hover);
+  color: #003317;
+  box-shadow: 0 4px 14px rgba(135, 186, 23, 0.45);
+  transform: translateY(-1px);
+}
+
+.ds-root .wb-btn--secondary {
+  background: #87BA17;
+  color: #000000;
+  border: 1px solid #87BA17;
+  box-shadow: 0 4px 14px rgba(135, 186, 23, 0.45);
+}
+.ds-root .wb-btn--secondary:hover {
+  background: #87BA17;
+  border-color: #87BA17;
+  color: #000000;
+  transform: translateY(-1px);
+}
+
+/* ── Welcome stat mini-cards — dark surface (like Platform Admin) ── */
+.ds-root .ds-stat-card {
+  background: rgba(0, 0, 0, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  box-shadow: none;
+  backdrop-filter: blur(4px);
+}
+.ds-root .ds-stat-card:hover {
+  background: rgba(0, 0, 0, 0.30);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+  transform: translateY(-2px);
+}
+
+.ds-root .ds-stat-label {
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+}
+
+.ds-root .ds-stat-value {
+  color: #ffffff;
+  font-size: 24px;
+}
+
+/* Success rate — brand lime; This week — bright white-green */
+.ds-root .stat-val--green { color: var(--org-brand); }
+.ds-root .stat-val--teal  { color: #a8d870; }
+
+/* ══════════════════════════════════════════════════════════════════
+   STAT ROW TILES
+   ══════════════════════════════════════════════════════════════════ */
+.ds-root .ds-stat-tile {
+  background: var(--org-surface);
+  border: 1px solid var(--org-border);
+  border-radius: var(--org-radius-card);
+  box-shadow: var(--org-shadow-card);
+  padding: 18px 20px 16px;
+}
+.ds-root .ds-stat-tile:hover {
+  box-shadow: var(--org-shadow-hover);
+  transform: translateY(-2px);
+  border-color: var(--org-border-mid);
+}
+
+/* Tile icons — document KPI glyphs */
+.ds-root .ds-tile-icon {
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  background: none;
+  border: none;
+  color: #d9d9d9;
+}
+
+/* Tile badge text — flat colored text, no pill */
+.ds-root .ds-tile-badge {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+}
+.ds-root .badge--blue   { color: #6aaa50; background: none; }
+.ds-root .badge--green  { color: var(--org-brand); background: none; }
+.ds-root .badge--amber  { color: var(--org-brand); background: none; }
+.ds-root .badge--red    { color: var(--org-brand); background: none; }
+
+/* Tile value */
+.ds-root .ds-tile-value {
+  font-size: clamp(1.75rem, 3.5vw, 2.25rem);
+  font-weight: 700;
+  color: var(--org-text);
+  line-height: 1;
+}
+
+.ds-root .ds-tile-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--org-text-muted);
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   PANEL BASE — bottom grid cards
+   ══════════════════════════════════════════════════════════════════ */
+.ds-root .ds-panel {
+  background: var(--org-surface);
+  border: 1px solid var(--org-border);
+  border-radius: var(--org-radius-card);
+  box-shadow: var(--org-shadow-card);
+  padding: clamp(16px, 2.5vw, 22px) clamp(16px, 2.5vw, 22px);
+}
+
+/* Panel titles */
+.ds-root .ds-panel-title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--org-text);
+  letter-spacing: -0.01em;
+}
+
+.ds-root .ds-panel-sub {
+  font-size: 11.5px;
+  color: var(--org-text-subtle);
+}
+
+/* "Manage" / "View all" link — brand green */
+.ds-root .ds-view-all {
+  color: var(--org-brand-hover);
+  font-size: 12px;
+  font-weight: 600;
+}
+.ds-root .ds-view-all:hover {
+  color: var(--org-dark);
+}
+
+/* Panel header divider */
+.ds-root .ds-panel-header {
+  margin-bottom: 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--org-border);
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   TEAM & SYSTEM PANEL
+   ══════════════════════════════════════════════════════════════════ */
+
+/* Avatar ring — dark green border */
+.ds-root .ds-avatar {
+  border-color: #ffffff;
+  background: var(--org-dark);
+  font-size: 12px;
+  font-weight: 700;
+  width: 34px;
+  height: 34px;
+}
+.ds-root .ds-avatar--more {
+  background: #87BA17;
+  color: var(--org-dark);
+  font-size: 11px;
+}
+
+/* System stat rows */
+.ds-root .ds-sys-card {
+  background: #e6ebe8;
+  border: 1px solid var(--org-border);
+  border-radius: var(--org-radius-sm);
+  padding: 10px 14px;
+}
+.ds-root .ds-sys-card:hover {
+  background: #f0f3ec;
+  border-color: var(--org-border-mid);
+}
+
+.ds-root .ds-sys-card-icon--blue   { background: #eef4e6; color: #3a7a25; }
+.ds-root .ds-sys-card-icon--purple { background: #f0f4e6; color: #4a7a18; }
+
+.ds-root .ds-sys-card-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--org-text-muted);
+}
+
+.ds-root .ds-sys-card-value--blue   { color: #2d6e1a; }
+.ds-root .ds-sys-card-value--purple { color: #3d6e18; }
+
+/* ══════════════════════════════════════════════════════════════════
+   THROUGHPUT CHART PANEL
+   ══════════════════════════════════════════════════════════════════ */
+
+/* Trend badge */
+.ds-root .ds-trend-badge--up {
+  color: #2d6e1a;
+  background: #eef6e4;
+  border: 1px solid #c6e6a8;
+}
+.ds-root .ds-trend-badge--down {
+  color: #b52d1a;
+  background: #fdecea;
+  border: 1px solid #f5bdb5;
+}
+
+/* Chart bars — brand lime for filled, sage for empty */
+.ds-root .ds-chart-bar {
+  background: #c8e06a;
+}
+.ds-root .ds-chart-bar--today {
+  background: var(--org-brand);
+}
+.ds-root .ds-chart-bar--hovered {
+  background: var(--org-brand-hover);
+  filter: brightness(1.05);
+}
+.ds-root .ds-chart-bar--today.ds-chart-bar--hovered {
+  background: #6f9c0f;
+}
+.ds-root .ds-chart-bar--empty {
+  background: #dde5d4;
+  opacity: 0.6;
+}
+
+/* Chart bar track — sage-tinted */
+.ds-root .ds-chart-bar-track {
+  background: #edf0e8;
+  border-radius: 4px;
+}
+
+/* Y-axis labels */
+.ds-root .ds-chart-y-axis {
+  color: #bcc8b0;
+}
+
+/* Day labels */
+.ds-root .ds-chart-label {
+  color: #a0ab96;
+}
+.ds-root .ds-chart-label--today {
+  color: var(--org-dark);
+  font-weight: 700;
+}
+
+/* Chart tooltip */
+.ds-root .ds-chart-tooltip {
+  background: var(--org-dark);
+  box-shadow: 0 4px 14px rgba(0, 30, 10, 0.30);
+}
+.ds-root .ds-chart-tooltip::after {
+  border-top-color: var(--org-dark);
+}
+.ds-root .ds-chart-tooltip-day  { color: rgba(255, 255, 255, 0.55); }
+.ds-root .ds-chart-tooltip-val  { color: var(--org-brand); }
+
+/* Meta footer */
+.ds-root .ds-throughput-meta {
+  border-top: 1px solid var(--org-border);
+}
+.ds-root .ds-meta-label {
+  color: var(--org-text-subtle);
+}
+.ds-root .ds-meta-value {
+  color: var(--org-text);
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   NEEDS YOUR ATTENTION PANEL
+   ══════════════════════════════════════════════════════════════════ */
+.ds-root .ds-attn-header {
+  border-bottom-color: var(--org-border);
+}
+
+.ds-root .ds-attn-count-badge {
+  background: #fff3cd;
+  color: #7a4a00;
+  border-color: #f0d080;
+}
+
+.ds-root .ds-attn-item {
+  border-bottom-color: var(--org-border);
+}
+
+.ds-root .ds-attn-name {
+  color: var(--org-text);
+}
+
+.ds-root .ds-attn-sub {
+  color: var(--org-text-subtle);
+}
+
+/* Retry button — brand lime */
+.ds-root .ds-attn-action--retry {
+  background: #fdecea;
+  color: #b52d1a;
+  border: 1px solid #f5bdb5;
+}
+.ds-root .ds-attn-action--retry:hover {
+  background: #fad9d5;
+}
+
+/* Open button — dark green */
+.ds-root .ds-attn-action--open {
+  background: var(--org-dark);
+  color: #ffffff;
+}
+.ds-root .ds-attn-action--open:hover {
+  background: var(--org-dark-mid);
+  color: #ffffff;
+}
+
+/* Status pills */
+.ds-root .ds-attn-pill--in-progress {
+  background: #fdf8e6;
+  color: #8a5c00;
+  border-color: #e8cc70;
+}
+.ds-root .ds-attn-pill--queued {
+  background: #f4f5f0;
+  color: #5a6655;
+  border-color: var(--org-border);
+}
+.ds-root .ds-attn-pill--failed {
+  background: #fdecea;
+  color: #b52d1a;
+  border-color: #f5bdb5;
+}
+
+/* All-clear empty state */
+.ds-root .ds-attention-empty {
+  color: var(--org-text-muted);
+}
+.ds-root .ds-attention-empty-icon {
+  color: var(--org-brand);
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   RECENT ACTIVITY SECTION
+   ══════════════════════════════════════════════════════════════════ */
+
+/* Section wrapper */
+.ds-root .ds-recent-activity-section {
+  margin-top: 16px;
+}
+
+/* Activity card rows */
+.ds-root .ds-ra-card {
+  background: #f7f8f4;
+  border: 1px solid var(--org-border);
+  border-radius: var(--org-radius-sm);
+}
+.ds-root .ds-ra-card:hover {
+  background: #f0f3ec;
+  border-color: var(--org-border-mid);
+  box-shadow: 0 2px 8px rgba(0, 30, 10, 0.07);
+}
+
+.ds-root .ds-ra-icon {
+  background: #ffffff;
+  border: 1px solid var(--org-border);
+  color: var(--org-text-muted);
+}
+
+.ds-root .ds-ra-name { color: var(--org-text); }
+.ds-root .ds-ra-meta { color: var(--org-text-subtle); }
+
+/* Status pills in activity */
+.ds-root .ds-ra-pill--completed   { background: #e8f5de; color: #1f6b12; border-color: #a8d890; }
+.ds-root .ds-ra-pill--in-progress { background: #fdf8e6; color: #8a5c00; border-color: #e8cc70; }
+.ds-root .ds-ra-pill--queued      { background: #f4f5f0; color: #5a6655; border-color: var(--org-border); }
+.ds-root .ds-ra-pill--failed      { background: #fdecea; color: #b52d1a; border-color: #f5bdb5; }
+.ds-root .ds-ra-pill--pending     { background: #f4f5f0; color: #5a6655; border-color: var(--org-border); }
+.ds-root .ds-ra-pill--cancelled   { background: #fdecea; color: #b52d1a; border-color: #f5bdb5; }
+
+/* Progress bar track */
+.ds-root .ds-ra-bar-track { background: #dde5d4; }
+
+/* "View all" link */
+.ds-root .ds-ra-view-all {
+  color: var(--org-brand-hover);
+  font-size: 12.5px;
+}
+.ds-root .ds-ra-view-all:hover { color: var(--org-dark); }
+
+/* ══════════════════════════════════════════════════════════════════
+   SHARED STATUS PILLS (ds-pill)
+   ══════════════════════════════════════════════════════════════════ */
+.ds-root .pill--completed  { background: #e8f5de; color: #1f6b12; border-color: #a8d890; }
+.ds-root .pill--progress   { background: #fdf8e6; color: #8a5c00; border-color: #e8cc70; }
+.ds-root .pill--failed     { background: #fdecea; color: #b52d1a; border-color: #f5bdb5; }
+.ds-root .pill--queued     { background: #f4f5f0; color: #5a6655; border-color: var(--org-border); }
+
+/* ══════════════════════════════════════════════════════════════════
+   SKELETON SHIMMER — warm sage tint
+   ══════════════════════════════════════════════════════════════════ */
+.ds-root .ds-skel {
+  background: linear-gradient(90deg, #eaece6 25%, #dfe2d8 50%, #eaece6 75%);
+  background-size: 200% 100%;
+  animation: ds-shimmer 1.4s infinite;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   BOTTOM GRID — responsive overrides (match Platform Admin density)
+   ══════════════════════════════════════════════════════════════════ */
+.ds-root .ds-bottom-grid {
+  gap: 14px;
+}
+
+.ds-root .ds-stat-row {
+  gap: 14px;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   REFRESH BUTTON
+   ══════════════════════════════════════════════════════════════════ */
+.ds-root .ds-refresh-btn {
+  border-color: var(--org-border);
+  color: var(--org-text-subtle);
+}
+.ds-root .ds-refresh-btn:hover {
+  background: #f0f3ec;
+  color: var(--org-text);
+  border-color: var(--org-border-mid);
+}

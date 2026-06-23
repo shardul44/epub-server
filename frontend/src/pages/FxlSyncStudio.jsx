@@ -686,6 +686,10 @@ export default function FxlSyncStudio() {
     <div className="fxl-sync-studio">
       <header className="studio-header">
         <div className="header-left">
+          <h1>FXL Sync Studio</h1>
+          <span className="job-badge">Job #{jobId}</span>
+        </div>
+        <div className="header-right">
           <button
             type="button"
             className="btn-back"
@@ -695,8 +699,6 @@ export default function FxlSyncStudio() {
             <ChevronLeft size={18} {...fxlIc} />
             Back
           </button>
-          <h1>FXL Sync Studio</h1>
-          <span className="job-badge">Job #{jobId}</span>
           <button
             type="button"
             className="btn-download-epub"

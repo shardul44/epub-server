@@ -9,7 +9,12 @@ import {
   CartesianGrid,
   Tooltip,
 } from 'recharts';
-import { FileText, CheckCircle2, Clock, BarChart3 } from 'lucide-react';
+import {
+  UploadPdfIcon,
+  EpubCheckerIcon,
+  ConversionsIcon,
+  OrganizationsIcon,
+} from '../../components/icons/SidebarIcons';
 import { useConversionsQuery } from '../../hooks/queries/useConversionsQuery';
 import { adminService } from '../../services/adminService';
 import './PlatformAnalytics.css';
@@ -275,7 +280,7 @@ export default function PlatformAnalytics() {
         <section className="pan-kpis" aria-label="Key metrics">
           <div className="pan-kpi">
             <div className="pan-kpi-icon pan-kpi-icon--blue" aria-hidden>
-              <FileText size={20} />
+              <UploadPdfIcon />
             </div>
             <div className="pan-kpi-body">
               <div className="pan-kpi-label">Pages processed</div>
@@ -290,7 +295,7 @@ export default function PlatformAnalytics() {
 
           <div className="pan-kpi">
             <div className="pan-kpi-icon pan-kpi-icon--green" aria-hidden>
-              <CheckCircle2 size={20} />
+              <EpubCheckerIcon />
             </div>
             <div className="pan-kpi-body">
               <div className="pan-kpi-label">Success rate</div>
@@ -315,7 +320,7 @@ export default function PlatformAnalytics() {
 
           <div className="pan-kpi">
             <div className="pan-kpi-icon pan-kpi-icon--amber" aria-hidden>
-              <Clock size={20} />
+              <ConversionsIcon />
             </div>
             <div className="pan-kpi-body">
               <div className="pan-kpi-label">Avg conversion</div>
@@ -344,7 +349,7 @@ export default function PlatformAnalytics() {
 
           <div className="pan-kpi">
             <div className="pan-kpi-icon pan-kpi-icon--teal" aria-hidden>
-              <BarChart3 size={20} />
+              <OrganizationsIcon />
             </div>
             <div className="pan-kpi-body">
               <div className="pan-kpi-label">Active orgs</div>
@@ -369,25 +374,25 @@ export default function PlatformAnalytics() {
                 <AreaChart data={monthlyChart} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
                   <defs>
                     <linearGradient id="panAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#3b82f6" stopOpacity={0.35} />
-                      <stop offset="100%" stopColor="#3b82f6" stopOpacity={0} />
+                      <stop offset="0%" stopColor="#87BA17" stopOpacity={0.35} />
+                      <stop offset="100%" stopColor="#87BA17" stopOpacity={0} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
-                  <XAxis dataKey="label" tick={{ fontSize: 12, fill: '#64748b' }} axisLine={false} />
-                  <YAxis tick={{ fontSize: 12, fill: '#64748b' }} axisLine={false} allowDecimals={false} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e4e6df" vertical={false} />
+                  <XAxis dataKey="label" tick={{ fontSize: 12, fill: '#8a9485' }} axisLine={false} />
+                  <YAxis tick={{ fontSize: 12, fill: '#8a9485' }} axisLine={false} allowDecimals={false} />
                   <Tooltip
                     formatter={(v) => [`${Number(v).toLocaleString()} pages`, 'Volume']}
                     labelFormatter={(l) => l}
-                    contentStyle={{ borderRadius: 10, border: '1px solid #e2e8f0' }}
+                    contentStyle={{ borderRadius: 10, border: '1px solid #e4e6df' }}
                   />
                   <Area
                     type="monotone"
                     dataKey="pages"
-                    stroke="#2563eb"
+                    stroke="#87BA17"
                     strokeWidth={2}
                     fill="url(#panAreaGrad)"
-                    dot={{ r: 3, fill: '#2563eb' }}
+                    dot={{ r: 3, fill: '#87BA17' }}
                     activeDot={{ r: 5 }}
                   />
                 </AreaChart>

@@ -239,14 +239,9 @@ export default function InteractiveBooks() {
       {/* ── Header ── */}
       <div className="ib-header">
         <div className="ib-header-left">
-          <div className="ib-header-icon"><BookOpen size={22} /></div>
           <div>
             <h1 className="ib-title">Interactive Books</h1>
-            <p className="ib-subtitle">
-              {listScope === 'own'
-                ? 'Your interactive books. Web reader is fully interactive; EPUB export is a non-interactive fallback.'
-                : 'Interactive books across your organization. Web reader is fully interactive; EPUB export is a non-interactive fallback.'}
-            </p>
+            
           </div>
         </div>
         <div className="ib-header-actions">
@@ -275,19 +270,19 @@ export default function InteractiveBooks() {
           icon={<BookOpen size={20} />}
           label="TOTAL BOOKS"
           value={loading ? '—' : totalBooks}
-          accent="#6366f1"
+          accent="#3d7a52"
         />
         <StatCard
           icon={<CheckCircle size={20} />}
           label="PUBLISHED"
           value={loading ? '—' : publishedBooks}
-          accent="#10b981"
+          accent="#4a9162"
         />
         <StatCard
           icon={<Zap size={20} />}
           label="INTERACTIONS"
           value={loading ? '—' : totalInteractions.toLocaleString()}
-          accent="#f59e0b"
+          accent="#7ea860"
         />
       </div>
 

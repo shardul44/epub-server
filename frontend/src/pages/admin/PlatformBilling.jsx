@@ -1,6 +1,9 @@
 import React, { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useDispatch } from 'react-redux';
+import { Settings, Gauge, Users } from 'lucide-react';
 import { adminService } from '../../services/adminService';
+import { showToast } from '../../slices/uiSlice';
 import './PlatformBilling.css';
 
 const BILLING_QUERY_KEY = ['admin', 'billing', 'overview'];
@@ -43,10 +46,27 @@ function fmtRenewal(validUntil) {
   return fmtDateShort(validUntil);
 }
 
-function defaultUntilDate() {
-  const x = new Date();
+function localDateStr(d = new Date()) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function defaultUntilDate(fromIso = null) {
+  const base = fromIso
+    ? (() => {
+        const [y, m, day] = fromIso.split('-').map(Number);
+        return new Date(y, m - 1, day);
+      })()
+    : new Date();
+  const x = new Date(base);
   x.setFullYear(x.getFullYear() + 1);
-  return x.toISOString().slice(0, 10);
+  return localDateStr(x);
+}
+
+function isIsoDate(s) {
+  return /^\d{4}-\d{2}-\d{2}$/.test(String(s || '').trim().slice(0, 10));
 }
 
 /** Deduplicate org rows if the API returns multiple subscription joins per org. */
@@ -79,7 +99,23 @@ function seatLabel(limit) {
   return <span className="pbl-num">{fmtNum(limit)}</span>;
 }
 
+function ActionIconButton({ label, onClick, disabled, children }) {
+  return (
+    <button
+      type="button"
+      className="pbl-icon-btn"
+      onClick={onClick}
+      disabled={disabled}
+      aria-label={label}
+      title={disabled && label === 'Manage plan' ? 'No plans defined' : label}
+    >
+      {children}
+    </button>
+  );
+}
+
 export default function PlatformBilling() {
+  const dispatch = useDispatch();
   const queryClient = useQueryClient();
   const [modalError, setModalError] = useState('');
   const [planModalError, setPlanModalError] = useState('');
@@ -117,10 +153,14 @@ export default function PlatformBilling() {
 
   const updateMutation = useMutation({
     mutationFn: ({ id, body }) => adminService.updateOrganization(id, body),
-    onSuccess: async () => {
+    onSuccess: async (_data, variables) => {
       setModalError('');
       setEditOrg(null);
+      setEditSeatOrg(null);
       await invalidateBilling();
+      if (variables?.body && 'memberSeatLimit' in variables.body) {
+        dispatch(showToast({ type: 'success', message: 'Seat limit updated successfully.' }));
+      }
     },
     onError: (e) => {
       setModalError(e.response?.data?.error || e.message || 'Update failed');
@@ -162,10 +202,13 @@ export default function PlatformBilling() {
     setModalError('');
     setPlanModalError('');
     setPlanOrg(org);
-    const today = new Date().toISOString().slice(0, 10);
+    const today = localDateStr();
     setPlanId(org.planId != null ? String(org.planId) : plans[0]?.id != null ? String(plans[0].id) : '');
-    setSubValidFrom(toIsoDateOnly(org.validFrom) || today);
-    setSubValidUntil(toIsoDateOnly(org.validUntil) || defaultUntilDate());
+    const fromRaw = toIsoDateOnly(org.validFrom) || today;
+    const from = fromRaw < today ? today : fromRaw;
+    setSubValidFrom(from);
+    const untilRaw = toIsoDateOnly(org.validUntil) || defaultUntilDate(from);
+    setSubValidUntil(untilRaw < from ? from : untilRaw);
   };
 
   const closeQuotaModal = () => {
@@ -205,6 +248,24 @@ export default function PlatformBilling() {
     updateMutation.mutate({ id: editOrg.id, body: { pdfPageQuota } });
   };
 
+  const planToday = localDateStr();
+  const planVf = String(subValidFrom || '').trim().slice(0, 10);
+  const planVu = String(subValidUntil || '').trim().slice(0, 10);
+  const planFromPast = isIsoDate(planVf) && planVf < planToday;
+  const planUntilBeforeFrom = isIsoDate(planVf) && isIsoDate(planVu) && planVu < planVf;
+  const planDatesValid =
+    isIsoDate(planVf) && isIsoDate(planVu) && !planFromPast && !planUntilBeforeFrom;
+  const canSaveSubscription = Boolean(planId) && planDatesValid;
+
+  const handleValidFromChange = (e) => {
+    const next = e.target.value;
+    setSubValidFrom(next);
+    setPlanModalError('');
+    if (isIsoDate(next) && isIsoDate(planVu) && planVu < next) {
+      setSubValidUntil(next);
+    }
+  };
+
   const submitPlan = (e) => {
     e.preventDefault();
     if (!planOrg) return;
@@ -213,10 +274,14 @@ export default function PlatformBilling() {
       setPlanModalError('Select a plan.');
       return;
     }
-    const vf = String(subValidFrom || '').trim().slice(0, 10);
-    const vu = String(subValidUntil || '').trim().slice(0, 10);
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(vf) || !/^\d{4}-\d{2}-\d{2}$/.test(vu)) {
+    const vf = planVf;
+    const vu = planVu;
+    if (!isIsoDate(vf) || !isIsoDate(vu)) {
       setPlanModalError('Valid from and valid until must be dates in YYYY-MM-DD format.');
+      return;
+    }
+    if (vf < planToday) {
+      setPlanModalError('Valid from cannot be before today.');
       return;
     }
     if (vu < vf) {
@@ -285,8 +350,8 @@ export default function PlatformBilling() {
         <section className="pbl-panel" aria-label="Quota overview">
           <h2 className="pbl-panel-title">Quota overview by organization</h2>
           <p className="pbl-panel-meta">
-            All organizations with assigned plans, seat limits, subscription dates, and PDF page usage. Use{' '}
-            <strong>Manage plan</strong> to change plan or renewal window, or <strong>Edit quota</strong> for page caps.
+            All organizations with assigned plans, seat limits, subscription dates, and PDF page usage. Use the{' '}
+            <strong>plan</strong>, <strong>quota</strong>, and <strong>seats</strong> actions to manage each organization.
           </p>
 
           {rows.length === 0 ? (
@@ -364,23 +429,27 @@ export default function PlatformBilling() {
                           )}
                         </td>
                         <td className="pbl-num">{fmtRenewal(org.validUntil)}</td>
-                        <td>
-                          <div className="pbl-actions">
-                            <button
-                              type="button"
-                              className="pbl-btn pbl-btn--compact"
+                        <td className="pbl-td-actions">
+                          <div className="pbl-actions" role="group" aria-label={`Actions for ${org.name || 'organization'}`}>
+                            <ActionIconButton
+                              label="Manage plan"
                               onClick={() => openManagePlan(org)}
                               disabled={plans.length === 0}
-                              title={plans.length === 0 ? 'No plans defined' : undefined}
                             >
-                              Manage plan
-                            </button>
-                            <button type="button" className="pbl-btn pbl-btn--compact" onClick={() => openEditQuota(org)}>
-                              Edit quota
-                            </button>
-                            <button type="button" className="pbl-btn pbl-btn--compact" onClick={() => openEditSeat(org)}>
-                              Edit seats
-                            </button>
+                              <Settings size={16} aria-hidden />
+                            </ActionIconButton>
+                            <ActionIconButton
+                              label="Edit quota"
+                              onClick={() => openEditQuota(org)}
+                            >
+                              <Gauge size={16} aria-hidden />
+                            </ActionIconButton>
+                            <ActionIconButton
+                              label="Edit seats"
+                              onClick={() => openEditSeat(org)}
+                            >
+                              <Users size={16} aria-hidden />
+                            </ActionIconButton>
                           </div>
                         </td>
                       </tr>
@@ -526,8 +595,15 @@ export default function PlatformBilling() {
                   className="pbl-modal-input"
                   type="date"
                   value={subValidFrom}
-                  onChange={(e) => setSubValidFrom(e.target.value)}
+                  min={planToday}
+                  onChange={handleValidFromChange}
+                  required
                 />
+                {planFromPast ? (
+                  <p className="pbl-err" style={{ marginTop: 6, marginBottom: 0 }}>
+                    Valid from cannot be before today.
+                  </p>
+                ) : null}
 
                 <label className="pbl-modal-label" htmlFor="pbl-valid-until">
                   Valid until
@@ -537,8 +613,18 @@ export default function PlatformBilling() {
                   className="pbl-modal-input"
                   type="date"
                   value={subValidUntil}
-                  onChange={(e) => setSubValidUntil(e.target.value)}
+                  min={isIsoDate(planVf) ? planVf : planToday}
+                  onChange={(e) => {
+                    setSubValidUntil(e.target.value);
+                    setPlanModalError('');
+                  }}
+                  required
                 />
+                {planUntilBeforeFrom ? (
+                  <p className="pbl-err" style={{ marginTop: 6, marginBottom: 0 }}>
+                    Valid until must be on or after valid from.
+                  </p>
+                ) : null}
 
                 <p className="pbl-modal-hint">
                   Changing dates may reset the organization&apos;s PDF page usage counter for the new period (per
@@ -549,7 +635,11 @@ export default function PlatformBilling() {
                   <button type="button" className="pbl-btn" onClick={closePlanModal} disabled={subscriptionMutation.isPending}>
                     Cancel
                   </button>
-                  <button type="submit" className="pbl-btn pbl-btn--primary" disabled={subscriptionMutation.isPending}>
+                  <button
+                    type="submit"
+                    className="pbl-btn pbl-btn--primary"
+                    disabled={subscriptionMutation.isPending || !canSaveSubscription}
+                  >
                     {subscriptionMutation.isPending ? 'Saving…' : 'Save subscription'}
                   </button>
                 </div>

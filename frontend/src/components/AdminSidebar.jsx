@@ -9,18 +9,9 @@ import { useState, useEffect, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useLocation } from 'react-router-dom';
 import {
-  Home,
-  Activity,
-  BarChart3,
-  Briefcase,
-  Package,
   Users,
-  RefreshCw,
   Settings,
-  CreditCard,
-  Terminal,
   FileText,
-  Inbox,
   LogOut,
   Menu,
   X,
@@ -30,6 +21,8 @@ import useLogout from '../hooks/useLogout';
 import { useAppBootstrap } from '../hooks/queries/useAppBootstrap';
 import { adminService } from '../services/adminService';
 import AppLogo from './AppLogo';
+import { DashboardIcon, ConversionsIcon, AnalyticsIcon, OrganizationsIcon, PlanRequestsIcon, PlansFeaturesIcon, BillingQuotasIcon, SystemLogsIcon } from './icons/SidebarIcons';
+import { PLATFORM_ADMIN_DASHBOARD } from '../utils/authRedirect';
 
 import './layout/Layout.css';
 import './AdminSidebar.css';
@@ -55,7 +48,7 @@ const AdminSidebar = ({ onCollapse }) => {
   const location = useLocation();
   const { user } = useAuth();
   const onLogout = useLogout();
-  const { activities, users } = useAppBootstrap();
+  const { users } = useAppBootstrap();
 
   const { data: organizations = [] } = useQuery({
     queryKey: ['admin', 'organizations', 'sidebar'],
@@ -85,8 +78,7 @@ const AdminSidebar = ({ onCollapse }) => {
 
   const active = useMemo(
     () => ({
-      home: path === '/' || path === '',
-      activity: path.startsWith('/admin/activity') || path.startsWith('/activity'),
+      home: path === PLATFORM_ADMIN_DASHBOARD || path === '/' || path === '',
       analytics: path.startsWith('/admin/analytics'),
       orgs: path.startsWith('/admin/organizations'),
       planRequests: path.startsWith('/admin/plan-requests'),
@@ -100,7 +92,6 @@ const AdminSidebar = ({ onCollapse }) => {
     [path],
   );
 
-  const activityCount = Array.isArray(activities) ? activities.length : 0;
   const userCount = Array.isArray(users) ? users.length : 0;
   const orgCount = Array.isArray(organizations) ? organizations.length : 0;
 
@@ -127,38 +118,38 @@ const AdminSidebar = ({ onCollapse }) => {
             <AppLogo size={40} />
           </div>
           <div className="navbar-brand-text">
-            <span className="navbar-brand-title">PDF to EPUB</span>
+            <span className="navbar-brand-title">TUNR</span>
             <span className="navbar-brand-subtitle admin-sidebar-brand-tag">Converter</span>
           </div>
         </div>
         <nav className="sidebar-nav">
           <span className="admin-sidebar-section-label">Overview</span>
-          <NavRow to="/" icon={Home} label="Dashboard" isActive={active.home} />
+          <NavRow to={PLATFORM_ADMIN_DASHBOARD} icon={DashboardIcon} label="Dashboard" isActive={active.home} />
           
           <NavRow
             to="/admin/analytics"
-            icon={BarChart3}
+            icon={AnalyticsIcon}
             label="Analytics"
             isActive={active.analytics}
           />
           <span className="admin-sidebar-section-label">Management</span>
           <NavRow
             to="/admin/organizations"
-            icon={Briefcase}
+            icon={OrganizationsIcon}
             label="Organizations"
             isActive={active.orgs}
             end={<CountBadge count={orgCount} tone="blue" />}
           />
           <NavRow
             to="/admin/plan-requests"
-            icon={Inbox}
+            icon={PlanRequestsIcon}
             label="Plan requests"
             isActive={active.planRequests}
             end={<CountBadge count={pendingPlanRequests} tone="amber" />}
           />
           <NavRow
             to="/admin/plans"
-            icon={Package}
+            icon={PlansFeaturesIcon}
             label="Plans & Features"
             isActive={active.plans}
           />
@@ -171,28 +162,20 @@ const AdminSidebar = ({ onCollapse }) => {
           />
           <NavRow
             to="/admin/conversions"
-            icon={RefreshCw}
+            icon={ConversionsIcon}
             label="Conversions"
             isActive={active.conversions}
           />
           <span className="admin-sidebar-section-label">Configuration</span>
           <NavRow
-            to="/admin/activity"
-            icon={Activity}
-            label="Activity"
-            isActive={active.activity}
-            end={<CountBadge count={activityCount} tone="mint" />}
-          />
-
-          <NavRow
             to="/admin/billing"
-            icon={CreditCard}
+            icon={BillingQuotasIcon}
             label="Billing & quotas"
             isActive={active.billing}
           />
           <NavRow
             to="/admin/system-logs"
-            icon={Terminal}
+            icon={SystemLogsIcon}
             label="System Logs"
             isActive={active.logs}
           />

@@ -9,6 +9,7 @@
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { queryKeys } from '../../lib/queryKeys';
+import { useAuth } from '../../context/AuthContext';
 import api from '../../services/api';
 
 async function fetchOrgMembers() {
@@ -19,11 +20,13 @@ async function fetchOrgMembers() {
 
 export function useOrgTeamQuery({ enabled = true } = {}) {
   const queryClient = useQueryClient();
+  const { user } = useAuth();
+  const userId = user?.id ?? null;
 
   const query = useQuery({
-    queryKey:             queryKeys.orgTeam.members(),
+    queryKey:             queryKeys.orgTeam.members(userId),
     queryFn:              fetchOrgMembers,
-    enabled,
+    enabled:              enabled && userId != null,
     staleTime:            3 * 60 * 1000,  // 3 min
     refetchOnWindowFocus: false,
     refetchOnReconnect:   false,
@@ -31,7 +34,7 @@ export function useOrgTeamQuery({ enabled = true } = {}) {
   });
 
   const refresh = () =>
-    queryClient.invalidateQueries({ queryKey: queryKeys.orgTeam.members() });
+    queryClient.invalidateQueries({ queryKey: queryKeys.orgTeam.all() });
 
   return {
     members:   query.data ?? [],

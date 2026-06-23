@@ -1,4 +1,5 @@
 import { queryKeys } from '../lib/queryKeys';
+import { getActiveQueryUserId } from '../lib/queryUser';
 import { conversionService } from '../services/conversionService';
 import { fetchAllJobs } from '../hooks/queries/useConversionsQuery';
 
@@ -54,15 +55,15 @@ function findInJobs(jobs, pdfDocumentId) {
  * Uses React Query cache when warm, then GET /conversions/pdf/:id, then full job list fetch.
  *
  * @param {object} pdf - PDF document row (epub import stub)
- * @param {{ queryClient?: import('@tanstack/react-query').QueryClient, listScope?: string }} [opts]
+ * @param {{ queryClient?: import('@tanstack/react-query').QueryClient, listScope?: string, userId?: string|number|null }} [opts]
  * @returns {Promise<{ job: object, isFxl: boolean } | null>}
  */
-export async function resolveSyncStudioJobForPdf(pdf, { queryClient, listScope } = {}) {
+export async function resolveSyncStudioJobForPdf(pdf, { queryClient, listScope, userId = getActiveQueryUserId() } = {}) {
   if (!pdf?.id) return null;
   const pdfId = pdf.id;
 
   if (queryClient && listScope) {
-    const cached = queryClient.getQueryData(queryKeys.conversions.list(listScope));
+    const cached = queryClient.getQueryData(queryKeys.conversions.list(listScope, userId));
     const fromCache = findInJobs(cached, pdfId);
     if (fromCache) {
       return { job: fromCache, isFxl: isSyncStudioFxl(fromCache, pdf) };
@@ -74,7 +75,7 @@ export async function resolveSyncStudioJobForPdf(pdf, { queryClient, listScope }
     const job = findInJobs(byPdf, pdfId);
     if (job) {
       if (queryClient && listScope) {
-        queryClient.setQueryData(queryKeys.conversions.list(listScope), (prev = []) => {
+        queryClient.setQueryData(queryKeys.conversions.list(listScope, userId), (prev = []) => {
           const list = Array.isArray(prev) ? prev : [];
           const key = String(job.id ?? job.jobId);
           const next = list.filter((j) => String(j.id ?? j.jobId) !== key);
@@ -135,7 +136,7 @@ export async function resolveSyncStudioJobForPdf(pdf, { queryClient, listScope }
   if (queryClient && listScope) {
     try {
       const all = await fetchAllJobs(listScope);
-      queryClient.setQueryData(queryKeys.conversions.list(listScope), all);
+      queryClient.setQueryData(queryKeys.conversions.list(listScope, userId), all);
       const job = findInJobs(all, pdfId);
       if (job) {
         return { job, isFxl: isSyncStudioFxl(job, pdf) };
