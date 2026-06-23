@@ -1,39 +1,64 @@
-/* Platform admin billing & quotas — pbl- prefix */
+/* ═══════════════════════════════════════════════════════════════════
+   Platform Admin Billing & Quotas — matches Org Dashboard visual theme
+   CSS-only; scoped under .pbl-root. No JSX changes.
+   ═══════════════════════════════════════════════════════════════════ */
 
 .pbl-root {
-  --pbl-bg: #f7f7f2;
-  --pbl-card: #ffffff;
-  --pbl-border: #e5e7eb;
-  --pbl-text: #111827;
-  --pbl-muted: #6b7280;
-  --pbl-blue: #2563eb;
+  /* Design tokens (mirrors orgDashboard.css) */
+  --pbl-dark:         #003317;
+  --pbl-brand:        #87BA17;
+  --pbl-brand-hover:  #6f9c0f;
+  --pbl-brand-dim:    rgba(135, 186, 23, 0.15);
+  --pbl-brand-border: rgba(135, 186, 23, 0.35);
+  --pbl-card:         #ffffff;
+  --pbl-bg:           #ffffff;
+  --pbl-border:       #e4e6df;
+  --pbl-border-mid:   #d4d8ce;
+  --pbl-text:         #111a0f;
+  --pbl-muted:        #5a6655;
+  --pbl-subtle:       #8a9485;
+  --pbl-radius-card:  12px;
+  --pbl-radius-sm:    8px;
+  --pbl-shadow-card:  0 1px 3px rgba(0, 30, 10, 0.06), 0 1px 2px rgba(0, 30, 10, 0.04);
+  --pbl-shadow-hover: 0 4px 16px rgba(0, 30, 10, 0.10);
+  --pbl-focus-ring:   rgba(135, 186, 23, 0.14);
+
   min-height: 100%;
   width: 100%;
+  min-width: 0;
   background: var(--pbl-bg);
-  padding: 10px 32px 40px;
+  color: var(--pbl-text);
+  font-family: var(--font-sans, Inter);
+  padding: clamp(12px, 2.5vw, 16px) clamp(14px, 3vw, 32px) clamp(24px, 4vw, 40px);
   box-sizing: border-box;
+  overflow-x: clip;
 }
 
 .pbl-inner {
-  max-width: 100%; 
+  max-width: 100%;
   margin: 0 auto;
+  min-width: 0;
 }
 
+/* ── Page header ─────────────────────────────────────────────────── */
 .pbl-head {
   margin-bottom: 24px;
 }
 
 .pbl-title {
   margin: 0 0 8px;
-  font-size: 1.65rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--pbl-text);
+  font-family: Science Gothic, var(--font-brand, sans-serif);
+  font-size: clamp(1.35rem, 4vw, 1.65rem);
+  font-weight: var(--app-weight-bold, 700);
+  letter-spacing: var(--tracking-title, -0.4px);
+  line-height: var(--leading-tight, 1.25);
+  color: var(--pbl-dark);
 }
 
 .pbl-sub {
   margin: 0;
   font-size: 0.95rem;
+  font-weight: var(--app-weight-normal, 400);
   color: var(--pbl-muted);
   line-height: 1.45;
 }
@@ -41,25 +66,29 @@
 .pbl-err {
   margin-bottom: 16px;
   padding: 12px 14px;
-  border-radius: 10px;
-  background: #fef2f2;
-  border: 1px solid #fecaca;
-  color: #991b1b;
+  border-radius: var(--pbl-radius-sm);
+  background: #fdecea;
+  border: 1px solid #f5bdb5;
+  color: #b52d1a;
   font-size: 0.875rem;
 }
 
+/* ── Main panel (matches .ds-panel) ──────────────────────────────── */
 .pbl-panel {
   background: var(--pbl-card);
   border: 1px solid var(--pbl-border);
-  border-radius: 14px;
-  padding: 22px 24px 28px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  border-radius: var(--pbl-radius-card);
+  padding: clamp(16px, 2.5vw, 22px) clamp(16px, 2.5vw, 24px) clamp(20px, 3vw, 28px);
+  box-shadow: var(--pbl-shadow-card);
+  min-width: 0;
 }
 
 .pbl-panel-title {
   margin: 0 0 8px;
-  font-size: 1.05rem;
+  font-family: Science Gothic, var(--font-brand, sans-serif);
+  font-size: 0.95rem;
   font-weight: 700;
+  letter-spacing: -0.01em;
   color: var(--pbl-text);
 }
 
@@ -79,7 +108,7 @@
 
 .pbl-org-id {
   font-size: 0.6875rem;
-  color: #9ca3af;
+  color: var(--pbl-subtle);
   margin-top: 2px;
 }
 
@@ -89,6 +118,7 @@
   margin-top: 4px;
 }
 
+/* ── Status badges (matches .ds-pill) ────────────────────────────── */
 .pbl-status {
   display: inline-block;
   padding: 3px 10px;
@@ -97,18 +127,22 @@
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
+  border: 1px solid transparent;
 }
 
 .pbl-status--on {
-  background: #d1fae5;
-  color: #065f46;
+  background: #e8f5de;
+  color: #1f6b12;
+  border-color: #a8d890;
 }
 
 .pbl-status--off {
-  background: #fee2e2;
-  color: #991b1b;
+  background: #fdecea;
+  color: #b52d1a;
+  border-color: #f5bdb5;
 }
 
+/* ── Row action icons ────────────────────────────────────────────── */
 .pbl-actions {
   display: inline-flex;
   flex-direction: row;
@@ -131,7 +165,7 @@
   height: 32px;
   padding: 0;
   border: 1px solid var(--pbl-border);
-  border-radius: 8px;
+  border-radius: var(--pbl-radius-sm);
   background: var(--pbl-card);
   color: var(--pbl-muted);
   cursor: pointer;
@@ -139,14 +173,14 @@
 }
 
 .pbl-icon-btn:hover:not(:disabled) {
-  background: #eff6ff;
-  border-color: #bfdbfe;
-  color: var(--pbl-blue);
+  background: #f0f3ec;
+  border-color: var(--pbl-border-mid);
+  color: var(--pbl-brand-hover);
 }
 
 .pbl-icon-btn:focus-visible {
-  outline: 2px solid var(--pbl-blue);
-  outline-offset: 2px;
+  outline: none;
+  box-shadow: 0 0 0 3px var(--pbl-focus-ring);
 }
 
 .pbl-icon-btn:disabled {
@@ -164,27 +198,30 @@
   white-space: nowrap;
 }
 
+/* ── Table ───────────────────────────────────────────────────────── */
 .pbl-table-wrap {
   overflow-x: auto;
-  border-radius: 10px;
+  border-radius: var(--pbl-radius-sm);
   border: 1px solid var(--pbl-border);
+  -webkit-overflow-scrolling: touch;
 }
 
 .pbl-table {
   width: 100%;
   border-collapse: collapse;
   font-size: 0.875rem;
+  font-family: inherit;
 }
 
 .pbl-table th {
   text-align: left;
   padding: 12px 14px;
-  background: #f9fafb;
+  background: #f7f8f4;
   font-size: 0.6875rem;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--pbl-muted);
+  color: var(--pbl-subtle);
   border-bottom: 1px solid var(--pbl-border);
   white-space: nowrap;
 }
@@ -201,39 +238,46 @@
 }
 
 .pbl-table tbody tr:hover td {
-  background: #fafafa;
+  background: #f7f8f4;
 }
 
 .pbl-org-name {
   font-weight: 600;
+  color: var(--pbl-text);
 }
 
+/* ── Plan badges ─────────────────────────────────────────────────── */
 .pbl-badge {
   display: inline-block;
   padding: 4px 10px;
   border-radius: 999px;
   font-size: 0.75rem;
   font-weight: 600;
+  border: 1px solid transparent;
 }
 
 .pbl-badge--teal {
-  background: #ccfbf1;
-  color: #0f766e;
+  background: #e8f5de;
+  color: #1f6b12;
+  border-color: #a8d890;
 }
 
 .pbl-badge--blue {
-  background: #dbeafe;
-  color: #1d4ed8;
+  background: #eef4e6;
+  color: #2d6e1a;
+  border-color: #c6e6a8;
 }
 
 .pbl-badge--purple {
-  background: #ede9fe;
-  color: #5b21b6;
+  background: #f0f4e6;
+  color: #4a7a18;
+  border-color: #b8dcc4;
 }
 
 .pbl-badge--neutral {
-  background: #f3f4f6;
-  color: #4b5563;
+  background: #f4f5f0;
+  color: var(--pbl-muted);
+  border-color: var(--pbl-border);
 }
 
 .pbl-num {
@@ -245,6 +289,7 @@
   color: var(--pbl-muted);
 }
 
+/* ── Utilization bar ─────────────────────────────────────────────── */
 .pbl-util {
   display: flex;
   align-items: center;
@@ -256,7 +301,7 @@
   flex: 1;
   height: 8px;
   border-radius: 999px;
-  background: #e5e7eb;
+  background: #dde5d4;
   overflow: hidden;
   max-width: 100px;
 }
@@ -264,7 +309,7 @@
 .pbl-bar-fill {
   height: 100%;
   border-radius: 999px;
-  background: var(--pbl-blue);
+  background: linear-gradient(90deg, var(--pbl-brand), #a8d870);
   transition: width 0.2s ease;
 }
 
@@ -276,22 +321,29 @@
   text-align: right;
 }
 
+/* ── Buttons ─────────────────────────────────────────────────────── */
 .pbl-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   padding: 8px 14px;
-  border-radius: 10px;
+  border-radius: var(--pbl-radius-sm);
   border: 1px solid var(--pbl-border);
   background: var(--pbl-card);
+  font-family: inherit;
   font-size: 0.8125rem;
   font-weight: 600;
   color: var(--pbl-text);
   cursor: pointer;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .pbl-btn:hover:not(:disabled) {
-  background: #f9fafb;
+  background: #f0f3ec;
+  border-color: var(--pbl-border-mid);
 }
 
 .pbl-btn:disabled {
@@ -299,6 +351,21 @@
   cursor: not-allowed;
 }
 
+.pbl-modal-actions .pbl-btn--primary {
+  background: var(--pbl-brand);
+  color: var(--pbl-dark);
+  border-color: var(--pbl-brand);
+  font-weight: 700;
+  border-radius: var(--radius-pill, 999px);
+  box-shadow: 0 2px 8px rgba(135, 186, 23, 0.35);
+}
+
+.pbl-modal-actions .pbl-btn--primary:hover:not(:disabled) {
+  background: var(--pbl-brand-hover);
+  border-color: var(--pbl-brand-hover);
+}
+
+/* ── Loading & empty ─────────────────────────────────────────────── */
 .pbl-loading {
   display: flex;
   align-items: center;
@@ -307,13 +374,14 @@
   min-height: 200px;
   color: var(--pbl-muted);
   font-weight: 600;
+  font-family: inherit;
 }
 
 .pbl-spinner {
   width: 22px;
   height: 22px;
   border: 2px solid var(--pbl-border);
-  border-top-color: var(--pbl-blue);
+  border-top-color: var(--pbl-brand);
   border-radius: 50%;
   animation: pbl-spin 0.7s linear infinite;
 }
@@ -328,27 +396,31 @@
   text-align: center;
   padding: 32px;
   color: var(--pbl-muted);
+  font-size: 0.9rem;
 }
 
-/* Modal */
+/* ── Modals ──────────────────────────────────────────────────────── */
 .pbl-modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.45);
+  background: rgba(0, 30, 10, 0.45);
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: 1000;
   padding: 16px;
+  box-sizing: border-box;
 }
 
 .pbl-modal {
   background: var(--pbl-card);
-  border-radius: 14px;
+  border: 1px solid var(--pbl-border);
+  border-radius: var(--pbl-radius-card);
   max-width: 420px;
   width: 100%;
   padding: 22px 24px;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
+  box-shadow: var(--pbl-shadow-hover);
+  font-family: inherit;
 }
 
 .pbl-modal--wide {
@@ -357,8 +429,11 @@
 
 .pbl-modal h3 {
   margin: 0 0 6px;
-  font-size: 1.1rem;
+  font-family: Science Gothic, var(--font-brand, sans-serif);
+  font-size: 1.05rem;
   font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--pbl-text);
 }
 
 .pbl-modal-meta {
@@ -371,7 +446,7 @@
   display: block;
   font-size: 0.8125rem;
   font-weight: 600;
-  color: var(--pbl-muted);
+  color: var(--pbl-text);
   margin-bottom: 6px;
 }
 
@@ -379,42 +454,52 @@
   width: 100%;
   box-sizing: border-box;
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: var(--pbl-radius-sm);
   border: 1px solid var(--pbl-border);
+  font-family: inherit;
   font-size: 0.9375rem;
+  color: var(--pbl-text);
+  background: var(--pbl-card);
   margin-bottom: 8px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.pbl-modal-input:focus {
+  outline: none;
+  border-color: var(--pbl-brand);
+  box-shadow: 0 0 0 3px var(--pbl-focus-ring);
 }
 
 .pbl-modal-select {
   width: 100%;
   box-sizing: border-box;
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: var(--pbl-radius-sm);
   border: 1px solid var(--pbl-border);
+  font-family: inherit;
   font-size: 0.9375rem;
   margin-bottom: 14px;
-  background: #fff;
+  background: var(--pbl-card);
   color: var(--pbl-text);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.pbl-modal-select:focus {
+  outline: none;
+  border-color: var(--pbl-brand);
+  box-shadow: 0 0 0 3px var(--pbl-focus-ring);
 }
 
 .pbl-modal-hint {
   font-size: 0.8125rem;
   color: var(--pbl-muted);
   margin-bottom: 20px;
+  line-height: 1.45;
 }
 
 .pbl-modal-actions {
   display: flex;
   gap: 10px;
   justify-content: flex-end;
-}
-
-.pbl-modal-actions .pbl-btn--primary {
-  background: var(--pbl-blue);
-  color: #fff;
-  border-color: var(--pbl-blue);
-}
-
-.pbl-modal-actions .pbl-btn--primary:hover:not(:disabled) {
-  background: #1d4ed8;
+  flex-wrap: wrap;
 }

@@ -19,6 +19,8 @@ import {
   RefreshCw,
   LayoutGrid,
 } from 'lucide-react';
+import DashboardHeader from '../components/layout/Header';
+import './Dashboard.css';
 import './EpubSyncImport.css';
 
 /* ─── Sidebar info panels ─────────────────────────────────────── */
@@ -191,19 +193,17 @@ const EpubSyncImport = () => {
   };
 
   return (
-    <div className="esi-page">
-
-      {/* ── Top bar ── */}
-      <div className="esi-topbar">
-        <div className="esi-topbar-left">
-          <h1 className="esi-topbar-title">EPUB → Audio Sync</h1>
-          <span className="esi-skip-badge">Skip PDF stage</span>
-        </div>
-        <Link to="/conversions" className="esi-back-link">
-          <ArrowLeft size={16} />
-          Back to conversions
-        </Link>
-      </div>
+    <div className="ds-root esi-page">
+      <DashboardHeader
+        title="EPUB → Audio Sync"
+        badge="Skip PDF stage"
+        actions={
+          <Link to="/conversions" className="ds-navbar-btn ds-navbar-btn--ghost">
+            <ArrowLeft size={16} className="ds-navbar-btn-icon" aria-hidden />
+            Back to conversions
+          </Link>
+        }
+      />
 
       {/* ── Body ── */}
       <div className="esi-body">

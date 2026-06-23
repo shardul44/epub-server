@@ -4,7 +4,7 @@
 
 /* ── Tokens ────────────────────────────────────────────────────── */
 :root {
-  --kz-blue:       #2563eb;
+  --kz-blue:       #87BA17;
   --kz-blue-lt:    #eff6ff;
   --kz-blue-mid:   #dbeafe;
   --kz-green:      #22c55e;
@@ -147,18 +147,18 @@
 .kz-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
 .kz-btn--primary {
-  background: var(--kz-blue);
+  background: #87BA17;
   color: #fff;
-  border-color: var(--kz-blue);
+  border-color: #87BA17;
 }
-.kz-btn--primary:hover:not(:disabled) { background: #1d4ed8; border-color: #1d4ed8; }
+.kz-btn--primary:hover:not(:disabled) { background: #87BA17; border-color: #87BA17; }
 
 .kz-btn--save {
-  background: var(--kz-green);
+  background: #003317; 
   color: #fff;
-  border-color: var(--kz-green);
+  border-color: #003317;
 }
-.kz-btn--save:hover:not(:disabled) { background: #16a34a; border-color: #16a34a; }
+.kz-btn--save:hover:not(:disabled) { background: #003317; border-color: #003317; }
 
 .kz-btn--ghost {
   background: transparent;
@@ -262,7 +262,7 @@
 .kitaboo-page-thumb-image-wrap {
   width: 100%;
   aspect-ratio: 3 / 4;
-  background: #fff;
+  background: #ff0404;
   border: 1px solid #e5e7eb;
   border-radius: 6px;
   overflow: hidden;

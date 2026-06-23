@@ -20,7 +20,6 @@ import {
   Building2,
   LayoutTemplate,
   Users,
-  Activity,
   LogOut,
   ChevronDown,
   Gauge,
@@ -163,7 +162,7 @@ const Navigation = () => {
         <>
           <NavItem to="/admin/organizations" icon={Building2}    label="Organizations" isActive={isActive('/admin/organizations')} />
           <NavItem to="/admin/plans"         icon={LayoutTemplate} label="Plans"        isActive={isActive('/admin/plans')} />
-          <NavItem to="/activity"            icon={Activity}     label="Activity"      isActive={isActive('/activity')} />
+          <NavItem to="/admin/conversions"   icon={RefreshCw}      label="Conversions"  isActive={isActive('/admin/conversions')} />
         </>
       );
     }

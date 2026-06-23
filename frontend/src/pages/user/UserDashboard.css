@@ -16,7 +16,7 @@
 .ds-root.ui-page .ds-topnav-title {
   font-size: var(--text-page-title, clamp(1.25rem, 2.8vw, 1.625rem));
   font-weight: var(--app-weight-bold, 700);
-  color: #1a1f1c;
+  color: #003317;
   letter-spacing: var(--tracking-title, -0.4px);
   line-height: var(--leading-tight, 1.25);
 }
@@ -41,8 +41,13 @@
 }
 
 .ds-root.ui-page .ds-navbar-btn--primary {
-  background: var(--brand-primary-gradient);
-  box-shadow: 0 4px 14px var(--brand-primary-shadow);
+  background: #003317;  
+  font-family: Science Gothic;
+  border-radius: var(--app-radius-md, 12px);
+  box-shadow: var(--app-shadow-xs, 0 1px 2px rgba(0, 0, 0, 0.12));
+  font-size: var(--app-text-sm, 14px);
+  height: 40px;
+  padding: 0 14px;
 }
 
 .ds-root.ui-page .ds-navbar-btn--primary:hover {
@@ -62,33 +67,13 @@
   box-shadow: var(--shadow-elevated);
 }
 
-.ds-root.ui-page .tile-icon--blue,
-.ds-root.ui-page .ds-tile-icon.tile-icon--blue {
-  background: #f0f7ef;
-  color: #a0c8b0;
-  border-color: #d8eede;
-}
-
-/* All icon variants — soft/ghosted for user dashboard */
-.ds-root.ui-page .tile-icon--green,
-.ds-root.ui-page .ds-tile-icon.tile-icon--green {
-  background: #f0fdf4;
-  color: #86c8a0;
-  border-color: #d4eddc;
-}
-
-.ds-root.ui-page .tile-icon--amber,
-.ds-root.ui-page .ds-tile-icon.tile-icon--amber {
-  background: #fffbf0;
-  color: #c8a870;
-  border-color: #f0e0b8;
-}
-
-.ds-root.ui-page .tile-icon--red,
-.ds-root.ui-page .ds-tile-icon.tile-icon--red {
-  background: #fff4f2;
-  color: #c89080;
-  border-color: #f0d8d4;
+.ds-root.ui-page .ds-tile-icon {
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  background: none;
+  border: none;
+  color: #d9d9d9;
 }
 
 /* Badge — flat colored text, no pill */
@@ -308,7 +293,7 @@
     flex: none;
   }
 
-  .ds-topnav-right.ud-page-header-actions .ds-navbar-btn span:not(.ds-navbar-btn-plus):not(.ds-navbar-btn-icon) {
+  .ds-topnav-right.ud-page-header-actions .ds-navbar-btn span {
     display: inline;
   }
 }
@@ -358,31 +343,6 @@
   flex-direction: column;
   gap: 6px;
 }
-
-.ud-hero-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: var(--text-xs, 9px);
-  font-weight: var(--app-weight-bold, 700);
-  letter-spacing: var(--tracking-caps-wide, 0.12em);
-  text-transform: uppercase;
-  color: #2d5f3f;
-  background: var(--brand-primary-light, #e8f5ec);
-  border: 1px solid var(--brand-primary-mid, #b8dcc4);
-  border-radius: var(--radius-pill, 999px);
-  padding: 4px 11px 4px 9px;
-  width: fit-content;
-}
-
-.ud-hero-badge-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #22c55e;
-  flex-shrink: 0;
-}
-
 .ud-hero-title {
   margin: 0;
   font-size: var(--text-hero-title, clamp(1.25rem, 2.5vw, 1.5rem));
@@ -397,12 +357,12 @@
   font-size: 0.8125rem;
   font-weight: var(--app-weight-normal, 400);
   line-height: var(--leading-normal, 1.5);
-  color: #6b7280;
+  color: #ffffff;
   max-width: 100ch;
 }
 
 .ud-hero-desc strong {
-  color: #111827;
+  color: #ffffff;
   font-weight: var(--app-weight-bold, 700);
 }
 
@@ -476,9 +436,9 @@
 }
 
 .ud-hero .ud-btn--ghost {
-  background: var(--surface-card, #fff);
-  color: #374151;
-  border: 1px solid #e8ebe4;
+  background: #87BA17;
+  color: #ffffff;
+  border: none;
 }
 
 .ud-hero .ud-btn--ghost:hover {

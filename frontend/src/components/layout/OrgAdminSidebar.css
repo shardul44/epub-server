@@ -7,6 +7,15 @@
 /* ── Design tokens (scoped to org admin sidebar) ── */
 .layout--org-admin aside.sidebar.org-admin-sidebar {
   /* --user-sb-glass-bg-hover: #003317; */
+  --font-sans: Inter;
+  --font-brand: Science Gothic;
+  --font-mono: SemiBold;
+  --app-weight-medium: 500;
+  --app-weight-semibold: 600;
+  --app-weight-bold: 700;
+  --text-md: 14px;
+  --text-lg: 16px;
+  --text-sm: 11px;
   --user-sb-gold: #003317;
   --user-sb-connector: #003317;
   --user-sb-profile-bg: #003317;
@@ -277,6 +286,7 @@
 
 .org-admin-sidebar .user-sidebar-brand-subtitle {
   font-size: 11px;
+  font-family: Science Gothic;
   font-style: Semi Bold;
   color: rgba(255, 255, 255, 0.62);
   text-transform: uppercase;
@@ -286,8 +296,9 @@
 
 .org-admin-sidebar .user-sidebar-brand-tag {
   font-size: 9px;
+
   font-style: Bold;
-  font-weight: var(--app-weight-bold, 700);
+  font-weight: var(--app-weight-bold, 600);
   letter-spacing: var(--tracking-caps-xl, 0.14em);
   color: #87BA17 !important;
 }

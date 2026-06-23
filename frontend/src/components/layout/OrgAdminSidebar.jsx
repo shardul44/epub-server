@@ -298,7 +298,7 @@ const OrgAdminSidebar = ({ onCollapse, pdfCount = 0, conversionCount = 0 }) => {
 
   // Plan feature flags — org admins inherit the same org plan as members.
 
-  const showConversion    = hasFeature(user, 'conversion.basic');
+  const showConversion = hasFeature(user, 'conversion.basic');
 
   const showKitaboo = hasFeature(user, 'kitaboo.import');
 
@@ -320,9 +320,9 @@ const OrgAdminSidebar = ({ onCollapse, pdfCount = 0, conversionCount = 0 }) => {
 
   const showAccessibility = hasFeature(user, 'accessibility_tools');
 
-  const showEpubTools     = hasFeature(user, 'epub_tools');
+  const showEpubTools = hasFeature(user, 'epub_tools');
 
-  const showInteractive   = hasFeature(user, 'interactive.content');
+  const showInteractive = hasFeature(user, 'interactive.content');
 
 
 
@@ -356,11 +356,11 @@ const OrgAdminSidebar = ({ onCollapse, pdfCount = 0, conversionCount = 0 }) => {
 
     () => ({
 
-      home:           path === TENANT_DASHBOARD || path === '/' || path === '',
+      home: path === TENANT_DASHBOARD || path === '/' || path === '',
 
-      pdfsUpload:     path.startsWith('/pdfs/upload'),
+      pdfsUpload: path.startsWith('/pdfs/upload'),
 
-      epubSync:       path.startsWith('/epub-sync-import'),
+      epubSync: path.startsWith('/epub-sync-import'),
 
       conversions:
 
@@ -380,9 +380,9 @@ const OrgAdminSidebar = ({ onCollapse, pdfCount = 0, conversionCount = 0 }) => {
 
         path.startsWith('/epub-image-editor'),
 
-      convJobs:       path === '/conversions' || path === '/conversions/',
+      convJobs: path === '/conversions' || path === '/conversions/',
 
-      convFxl:        path.startsWith('/conversions/fxl-editor'),
+      convFxl: path.startsWith('/conversions/fxl-editor'),
 
       convAudio:
 
@@ -396,19 +396,19 @@ const OrgAdminSidebar = ({ onCollapse, pdfCount = 0, conversionCount = 0 }) => {
 
         path.startsWith('/fxl-sync-studio'),
 
-      convDownload:   path.startsWith('/conversions/download'),
+      convDownload: path.startsWith('/conversions/download'),
 
-      exports:        path.startsWith('/exports'),
+      exports: path.startsWith('/exports'),
 
-      usage:          path.startsWith('/usage'),
+      usage: path.startsWith('/usage'),
 
-      accessibility:  path.startsWith('/accessibility'),
+      accessibility: path.startsWith('/accessibility'),
 
-      epubChecker:    path.startsWith('/epub-checker'),
+      epubChecker: path.startsWith('/epub-checker'),
 
-      interactive:    path.startsWith('/interactive'),
+      interactive: path.startsWith('/interactive'),
 
-      orgTeam:        path.startsWith('/org/team'),
+      orgTeam: path.startsWith('/org/team'),
 
     }),
 
@@ -475,9 +475,7 @@ const OrgAdminSidebar = ({ onCollapse, pdfCount = 0, conversionCount = 0 }) => {
             <span className="user-sidebar-brand-title">TUNR</span>
 
             <span className="user-sidebar-brand-subtitle user-sidebar-brand-tag">
-
-              Conversion Studio
-
+              Conversion
             </span>
 
           </div>

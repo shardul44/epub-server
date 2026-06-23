@@ -206,7 +206,7 @@ export default function UserAppSidebar({ onCollapse }) {
           <div className="user-sidebar-brand-text">
             <span className="user-sidebar-brand-title">TUNR</span>
             <span className="user-sidebar-brand-subtitle user-sidebar-brand-tag">
-              Conversion Studio
+              Conversion
             </span>
           </div>
         </div>

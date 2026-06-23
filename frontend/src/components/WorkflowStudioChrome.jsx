@@ -36,9 +36,6 @@ export default function WorkflowStudioChrome({
   return (
     <div className="wsc-chrome">
       <div className="ass-topbar">
-        <button type="button" className="ass-back-btn" onClick={handleBack}>
-          <ArrowLeft size={15} /> Back
-        </button>
         <h1 className="ass-topbar-title ass-topbar-title--grow">{topTitle}</h1>
         {!hideBackToConversions ? (
           <div className="ass-topbar-right">

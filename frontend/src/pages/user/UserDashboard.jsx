@@ -4,11 +4,8 @@ import { useQuery } from '@tanstack/react-query';
 import {
   FileText,
   RefreshCw,
-  CheckCircle,
-  Clock,
-  AlertTriangle,
-  Layers,
   ArrowRight,
+  AlertTriangle,
   Image,
   Music,
   Download,
@@ -34,11 +31,14 @@ import DashboardHeader from '../../components/layout/Header';
 import MainContent from '../../components/layout/MainContent';
 import RecentActivityPanel from '../../components/dashboard/RecentActivityPanel';
 import QuickActionsFab from '../../components/dashboard/QuickActionsFab';
+import {
+  TotalJobsKpiIcon,
+  CompletedJobsKpiIcon,
+  InProgressJobsKpiIcon,
+  FailedJobsKpiIcon,
+} from '../../components/icons/KpiIcons';
 import '../Dashboard.css';
 import './UserDashboard.css';
-
-const fmtStorage = (mb) =>
-  mb >= 1024 ? `${(mb / 1024).toFixed(1)} GB` : `${Math.round(mb)} MB`;
 
 const ATTENTION_STATUSES = new Set(['FAILED', 'IN_PROGRESS', 'QUEUED', 'PENDING', 'PROCESSING']);
 
@@ -153,13 +153,13 @@ export default function UserDashboard() {
       : 0;
 
   const pdfList = Array.isArray(pdfs) ? pdfs : [];
-  const totalPdfPages = pdfList.reduce(
-    (s, p) => s + (Number(p.totalPages) || Number(p.pageCount) || 0),
-    0,
-  );
-  const avgPages =
-    pdfList.length > 0 && totalPdfPages > 0 ? Math.round(totalPdfPages / pdfList.length) : null;
-  const storageMb = totalPdfPages > 0 ? totalPdfPages * 0.12 : pdfList.length * 2.4;
+  const storageMb = useMemo(() => {
+    const totalPages = pdfList.reduce(
+      (s, p) => s + (Number(p.totalPages) || Number(p.pageCount) || 0),
+      0,
+    );
+    return totalPages > 0 ? totalPages * 0.12 : pdfList.length * 2.4;
+  }, [pdfList]);
 
   const trend = throughputMeta?.trend ?? 0;
   const trendLabel = `${trend >= 0 ? '+' : ''}${trend}%`;
@@ -260,13 +260,8 @@ export default function UserDashboard() {
 
   const headerActions = showConversion ? (
     <>
-      
-      
-     
-     
       <Link to="/conversions" className="ds-navbar-btn ds-navbar-btn--primary">
-        <span className="ds-navbar-btn-plus">+</span>
-        New conversion
+        Conversions
       </Link>
     </>
   ) : null;
@@ -285,10 +280,6 @@ export default function UserDashboard() {
       {/* Hero */}
       <section className="ud-hero">
         <div className="ud-hero-left">
-          <span className="ud-hero-badge">
-            <span className="ud-hero-badge-dot" aria-hidden />
-            Welcome back
-          </span>
           <h1 className="ud-hero-title">
             Good to see you, {firstName}
           </h1>
@@ -307,28 +298,19 @@ export default function UserDashboard() {
           <div className="ud-hero-actions">
             {showConversion && (
               <>
-                <Link to="/conversions" className="ud-btn ud-btn--solid">
-                  Resume work
-                  <ArrowRight size={16} strokeWidth={2.25} aria-hidden />
-                </Link>
                 <Link to="/pdfs/upload" className="ud-btn ud-btn--ghost">
                   <FileText size={16} strokeWidth={2} aria-hidden />
                   Upload PDF
                 </Link>
               </>
             )}
-            {!showConversion && (
-              <Link to="/usage" className="ud-btn ud-btn--solid">
-                View usage
-                <ArrowRight size={16} strokeWidth={2.25} aria-hidden />
-              </Link>
-            )}
+             
           </div>
         </div>
         {showConversion && (
         <div className="ud-hero-stats" aria-label="Quick stats">
           {loading ? (
-            [1, 2, 3, 4].map((k) => (
+            [1, 2].map((k) => (
               <div key={k} className="ud-hero-stat ud-hero-stat--loading">
                 <span className="ud-hero-stat-lbl ud-hero-stat-skel" />
                 <span className="ud-hero-stat-val ud-hero-stat-skel ud-hero-stat-skel--val" />
@@ -346,30 +328,6 @@ export default function UserDashboard() {
                   }
                 >
                   {stats.totalConversions ? `${successRate}%` : '—'}
-                </span>
-              </div>
-              <div className="ud-hero-stat">
-                <span className="ud-hero-stat-lbl">Avg. pages</span>
-                <span
-                  className={
-                    avgPages != null
-                      ? 'ud-hero-stat-val ud-hero-stat-val--metric'
-                      : 'ud-hero-stat-val ud-hero-stat-val--dash ud-hero-stat-val--blue'
-                  }
-                >
-                  {avgPages != null ? avgPages : '—'}
-                </span>
-              </div>
-              <div className="ud-hero-stat">
-                <span className="ud-hero-stat-lbl">Storage</span>
-                <span
-                  className={
-                    totalPdfPages > 0
-                      ? 'ud-hero-stat-val ud-hero-stat-val--metric'
-                      : 'ud-hero-stat-val ud-hero-stat-val--dash ud-hero-stat-val--purple'
-                  }
-                >
-                  {totalPdfPages > 0 ? fmtStorage(storageMb) : '—'}
                 </span>
               </div>
               <div className="ud-hero-stat">
@@ -459,8 +417,8 @@ export default function UserDashboard() {
           <>
             <div className="ds-stat-tile">
               <div className="ds-tile-top">
-                <span className="ds-tile-icon tile-icon--blue">
-                  <Layers size={18} />
+                <span className="ds-tile-icon">
+                  <TotalJobsKpiIcon />
                 </span>
                 <span className="ds-tile-badge badge--blue">{trendLabel} vs last week</span>
               </div>
@@ -469,8 +427,8 @@ export default function UserDashboard() {
             </div>
             <div className="ds-stat-tile">
               <div className="ds-tile-top">
-                <span className="ds-tile-icon tile-icon--green">
-                  <CheckCircle size={18} />
+                <span className="ds-tile-icon">
+                  <CompletedJobsKpiIcon />
                 </span>
                 <span className="ds-tile-badge badge--green">{successRate}%</span>
               </div>
@@ -479,8 +437,8 @@ export default function UserDashboard() {
             </div>
             <div className="ds-stat-tile">
               <div className="ds-tile-top">
-                <span className="ds-tile-icon tile-icon--amber">
-                  <Clock size={18} />
+                <span className="ds-tile-icon">
+                  <InProgressJobsKpiIcon />
                 </span>
                 <span className="ds-tile-badge badge--amber">
                   {queuedCount} queued
@@ -491,8 +449,8 @@ export default function UserDashboard() {
             </div>
             <div className="ds-stat-tile">
               <div className="ds-tile-top">
-                <span className="ds-tile-icon tile-icon--red">
-                  <AlertTriangle size={18} />
+                <span className="ds-tile-icon">
+                  <FailedJobsKpiIcon />
                 </span>
                 <span className="ds-tile-badge badge--red">
                   {stats.failed > 0 ? 'Attention' : 'All clear'}

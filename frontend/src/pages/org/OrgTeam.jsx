@@ -933,12 +933,7 @@ export default function OrgTeam() {
       <ToastContainer toasts={toasts} onDismiss={dismissToast} />
       <div className="ot-header">
         <div className="ot-header-left">
-          <div className="ot-header-icon"><Users size={22} /></div>
-          <div>
-            <div className="ot-header-label">ORGANIZATION</div>
-            <h1 className="ot-title">Team</h1>
-            <p className="ot-subtitle">Add users, assign roles and manage permissions.</p>
-          </div>
+          <h1 className="ot-title">Team Members</h1>
         </div>
         <div className="ot-header-actions">
           <button className="ot-btn-secondary" onClick={load} disabled={loading}>

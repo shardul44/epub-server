@@ -62,12 +62,16 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  min-height: 72px;
+  min-height: 70px;
   height: auto;
-  padding: 14px 18px;
-  background: var(--surface-warm, #fafaf7);
-  border-bottom: 1px solid var(--de-border);
+  padding: 12px clamp(14px, 3vw, 32px);
+  background: #e6ebe8;
+  border-bottom: 1px solid #e6ebe8;
   flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  box-sizing: border-box;
 }
 
 .de-topbar-left {
@@ -79,33 +83,26 @@
 }
 
 .de-topbar-title {
-  font-size: clamp(1.25rem, 2.8vw, 1.625rem);
-  font-weight: 700;
-  color: var(--de-text);
+  font-family: Science Gothic, var(--font-brand, sans-serif);
+  font-size: var(--text-page-title, clamp(1.25rem, 2.8vw, 1.625rem));
+  font-weight: var(--app-weight-bold, 600);
+  color: #003317;
   margin: 0;
-}
-
-.de-job-chip-top {
-  display: inline-flex;
-  align-items: center;
-  padding: 3px 10px;
-  border-radius: var(--radius-pill, 999px);
-  background: var(--de-blue-lt);
-  color: var(--de-blue);
-  font-size: 12px;
-  font-weight: 700;
-  border: 1px solid var(--brand-primary-mid, #b8dcc4);
+  letter-spacing: var(--tracking-title, -0.4px);
+  line-height: var(--leading-tight, 1.25);
+  white-space: nowrap;
 }
 
 .de-back-btn {
+  font-family: Science Gothic;
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 6px 12px;
-  border-radius: var(--radius-pill, 999px);
-  border: 1px solid var(--de-border);
-  background: var(--de-white);
-  color: var(--de-muted);
+  padding: 12px 10px;
+  border-radius: 6px;
+  border: 1px solid #003317;
+  background: #003317;
+  color: #ffffff;
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
@@ -114,8 +111,8 @@
 }
 
 .de-back-btn:hover {
-  background: var(--brand-primary-light, #e8f5ec);
-  color: var(--brand-primary-hover, #2d5f3f);
+  background: #003317;
+  color: #ffffff; 
 }
 
 /* ── Error bar ─────────────────────────────────────────────────── */
@@ -372,9 +369,9 @@
 }
 
 .de-btn-primary:hover:not(:disabled) {
-  background: linear-gradient(135deg, #4a9162 0%, var(--brand-primary-hover, #2d5f3f) 100%);
-  transform: translateY(-1px);
-  box-shadow: 0 6px 18px rgba(61, 122, 82, 0.3);
+  background: #87BA17; 
+  transform: none;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
 }
 
 .de-btn-primary:disabled {
@@ -831,6 +828,7 @@
   line-height: 1.25;
   display: -webkit-box;
   -webkit-line-clamp: 2;
+  line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
@@ -1030,7 +1028,7 @@
   }
 
   .de-topbar-title {
-    font-size: 14px;
+    white-space: normal;
   }
 
   .de-back-btn {
@@ -1100,13 +1098,8 @@
     padding: 12px 12px 18px;
   }
 
-  /* Job chip also shown in workflow stepper */
-  .de-job-chip-top {
-    display: none;
-  }
-
   .de-topbar-title {
-    font-size: 13px;
+    font-size: var(--text-hero-title, clamp(1.25rem, 2.5vw, 1.5rem));
     flex: 1 1 100%;
   }
 

@@ -239,14 +239,9 @@ export default function InteractiveBooks() {
       {/* ── Header ── */}
       <div className="ib-header">
         <div className="ib-header-left">
-          <div className="ib-header-icon"><BookOpen size={22} /></div>
           <div>
             <h1 className="ib-title">Interactive Books</h1>
-            <p className="ib-subtitle">
-              {listScope === 'own'
-                ? 'Your interactive books. Web reader is fully interactive; EPUB export is a non-interactive fallback.'
-                : 'Interactive books across your organization. Web reader is fully interactive; EPUB export is a non-interactive fallback.'}
-            </p>
+            
           </div>
         </div>
         <div className="ib-header-actions">

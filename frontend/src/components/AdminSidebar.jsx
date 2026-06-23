@@ -27,7 +27,7 @@ import useLogout from '../hooks/useLogout';
 import { useAppBootstrap } from '../hooks/queries/useAppBootstrap';
 import { adminService } from '../services/adminService';
 import AppLogo from './AppLogo';
-import { DashboardIcon, ActivityIcon, ConversionsIcon } from './icons/SidebarIcons';
+import { DashboardIcon, ConversionsIcon } from './icons/SidebarIcons';
 import { PLATFORM_ADMIN_DASHBOARD } from '../utils/authRedirect';
 
 import './layout/Layout.css';
@@ -54,7 +54,7 @@ const AdminSidebar = ({ onCollapse }) => {
   const location = useLocation();
   const { user } = useAuth();
   const onLogout = useLogout();
-  const { activities, users } = useAppBootstrap();
+  const { users } = useAppBootstrap();
 
   const { data: organizations = [] } = useQuery({
     queryKey: ['admin', 'organizations', 'sidebar'],
@@ -85,7 +85,6 @@ const AdminSidebar = ({ onCollapse }) => {
   const active = useMemo(
     () => ({
       home: path === PLATFORM_ADMIN_DASHBOARD || path === '/' || path === '',
-      activity: path.startsWith('/admin/activity') || path.startsWith('/activity'),
       analytics: path.startsWith('/admin/analytics'),
       orgs: path.startsWith('/admin/organizations'),
       planRequests: path.startsWith('/admin/plan-requests'),
@@ -99,7 +98,6 @@ const AdminSidebar = ({ onCollapse }) => {
     [path],
   );
 
-  const activityCount = Array.isArray(activities) ? activities.length : 0;
   const userCount = Array.isArray(users) ? users.length : 0;
   const orgCount = Array.isArray(organizations) ? organizations.length : 0;
 
@@ -175,14 +173,6 @@ const AdminSidebar = ({ onCollapse }) => {
             isActive={active.conversions}
           />
           <span className="admin-sidebar-section-label">Configuration</span>
-          <NavRow
-            to="/admin/activity"
-            icon={ActivityIcon}
-            label="Activity"
-            isActive={active.activity}
-            end={<CountBadge count={activityCount} tone="mint" />}
-          />
-
           <NavRow
             to="/admin/billing"
             icon={CreditCard}

@@ -2,6 +2,8 @@ import { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { buildEpubReaderPath } from '../utils/epubReaderUrl';
 import { conversionService } from '../services/conversionService';
+import { kitabooService } from '../services/kitabooService';
+import { isEpubSourceJob } from '../utils/conversionJobKey';
 import api from '../services/api';
 import { useQueryClient } from '@tanstack/react-query';
 import { queryKeys } from '../lib/queryKeys';
@@ -15,13 +17,15 @@ import {
   Search,
   FileText,
   ChevronDown,
-  CheckCircle,
-  Clock,
-  Hourglass,
-  AlertCircle,
   LayoutGrid,
   List,
 } from 'lucide-react';
+import {
+  TotalJobsKpiIcon,
+  CompletedJobsKpiIcon,
+  InProgressJobsKpiIcon,
+  FailedJobsKpiIcon,
+} from '../components/icons/KpiIcons';
 import ExportCard, { ExportGrid, ExportCardSkeleton } from '../components/ExportCard';
 import { formatFileSize } from '../components/PdfCard';
 import './Exports.css';
@@ -58,12 +62,30 @@ const SORT_OPTIONS = [
 ];
 
 const STAT_CARDS = [
-  { key: 'total', label: 'Total Exports', icon: FileText, tone: 'blue' },
-  { key: 'completed', label: 'Completed', icon: CheckCircle, tone: 'green' },
-  { key: 'rendering', label: 'Rendering', icon: Clock, tone: 'orange' },
-  { key: 'queued', label: 'Queued', icon: Hourglass, tone: 'purple' },
-  { key: 'failed', label: 'Failed', icon: AlertCircle, tone: 'red' },
+  { key: 'total', label: 'Total Exports', Icon: TotalJobsKpiIcon, badgeTone: 'blue' },
+  { key: 'completed', label: 'Completed', Icon: CompletedJobsKpiIcon, badgeTone: 'green' },
+  { key: 'rendering', label: 'Rendering', Icon: InProgressJobsKpiIcon, badgeTone: 'amber' },
+  { key: 'failed', label: 'Failed', Icon: FailedJobsKpiIcon, badgeTone: 'red' },
 ];
+
+function statBadgeText(key, stats, listScope) {
+  const total = stats.total || 0;
+  const successRate = total > 0 ? Math.round((stats.completed / total) * 100) : 0;
+
+  switch (key) {
+    case 'total':
+      if (total === 0) return 'no exports yet';
+      return listScope === 'org' ? 'org-wide' : 'your exports';
+    case 'completed':
+      return `${successRate}% success`;
+    case 'rendering':
+      return `${stats.rendering} active`;
+    case 'failed':
+      return stats.failed > 0 ? 'needs attention' : 'all clear';
+    default:
+      return '';
+  }
+}
 
 function jobSortTime(job) {
   const raw = job.completedAt ?? job.updatedAt ?? job.createdAt;
@@ -99,7 +121,6 @@ const Exports = () => {
     total: jobs.length,
     completed: jobs.filter((j) => j.status === 'COMPLETED').length,
     rendering: jobs.filter((j) => j.status === 'IN_PROGRESS').length,
-    queued: jobs.filter((j) => j.status === 'PENDING').length,
     failed: jobs.filter((j) => ['FAILED', 'CANCELLED'].includes(j.status)).length,
   }), [jobs]);
 
@@ -153,9 +174,16 @@ const Exports = () => {
   const handleDownload = async (job) => {
     const jobId = job.id ?? job.jobId;
     try {
-      await conversionService.downloadEpub(jobId, { jobType: job.jobType });
-    } catch {
-      setError('Download failed. Please try again.');
+      if (job.jobType === 'FXL' && !isEpubSourceJob(job)) {
+        await kitabooService.downloadFxlEpub(jobId, null, null, {
+          skipAutoPublish: false,
+          forcePublish: true,
+        });
+      } else {
+        await conversionService.downloadEpub(jobId, { jobType: job.jobType });
+      }
+    } catch (err) {
+      setError(err?.message || 'Download failed. Please try again.');
     }
   };
 
@@ -278,17 +306,20 @@ const Exports = () => {
         <div className="exp-stats-bar">
 
           <div className="exp-stats-cards">
-            {STAT_CARDS.map(({ key, label, icon: Icon, tone }) => (
-              <div key={key} className={`exp-stat-card exp-stat-card--${tone}`}>
-                <span className={`exp-stat-icon exp-stat-icon--${tone}`}>
-                  <Icon size={18} />
-                </span>
-                <div className="exp-stat-body">
-                  <span className="exp-stat-label">{label}</span>
-                  <span className="exp-stat-value">
-                    {loading ? '—' : stats[key]}
+            {STAT_CARDS.map(({ key, label, Icon, badgeTone }) => (
+              <div key={key} className="exp-stat-card">
+                <div className="exp-stat-top">
+                  <span className="exp-stat-icon">
+                    <Icon />
+                  </span>
+                  <span className={`exp-stat-badge exp-stat-badge--${badgeTone}`}>
+                    {loading ? '—' : statBadgeText(key, stats, listScope)}
                   </span>
                 </div>
+                <div className="exp-stat-value">
+                  {loading ? '—' : stats[key]}
+                </div>
+                <div className="exp-stat-label">{label}</div>
               </div>
             ))}
           </div>

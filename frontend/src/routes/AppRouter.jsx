@@ -78,7 +78,6 @@ const InteractiveBooks        = lazy(() => import('../pages/interactive/Interact
 const InteractiveEditor       = lazy(() => import('../pages/interactive/InteractiveEditor'));
 const InteractiveEditorEnhanced = lazy(() => import('../pages/interactive/InteractiveEditorEnhanced'));
 const InteractiveReader       = lazy(() => import('../pages/interactive/InteractiveReader'));
-const ActivityPage            = lazy(() => import('../pages/admin/ActivityPage'));
 const PlatformConversions     = lazy(() => import('../pages/admin/PlatformConversions'));
 const PlatformConversionJobDetail = lazy(() => import('../pages/admin/PlatformConversionJobDetail'));
 const PlatformBilling         = lazy(() => import('../pages/admin/PlatformBilling'));
@@ -231,12 +230,9 @@ export default function AppRouter() {
           <Route path="org/media-library" element={<Navigate to="/" replace />} />
           <Route path="org/usage"         element={<Navigate to="/usage" replace />} />
           <Route path="activity"          element={<Navigate to="/" replace />} />
+          <Route path="admin/activity"    element={<Navigate to="/admin/dashboard" replace />} />
           </Route>
 
-          <Route
-            path="admin/activity"
-            element={<RequirePlatformAdmin>{lazyEl(ActivityPage)}</RequirePlatformAdmin>}
-          />
 
           {/* Platform-admin gated */}
           <Route

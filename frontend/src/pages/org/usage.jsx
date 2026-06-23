@@ -16,7 +16,6 @@ import {
   Video,
   RefreshCw,
   Database,
-  Info,
   FileText,
   BarChart2,
   X,
@@ -352,9 +351,7 @@ function AddOnsModal({ onClose, onRequestSent, canSubmit }) {
                 key={addon.id}
                 className={`addon-card${hasValue ? ' addon-card--selected' : ''}`}
               >
-                {addon.popular && (
-                  <span className="addon-card__badge">Most Popular</span>
-                )}
+               
                 <span className="addon-card__tag">{addon.tag}</span>
                 <span className="addon-card__icon">{addon.icon}</span>
                 <span className="addon-card__name">{addon.name}</span>
@@ -488,10 +485,6 @@ export default function Usage() {
       {/* ── top bar ── */}
       <div className="usage-topbar">
         <h2 className="usage-topbar__title">Usage</h2>
-        <button className="usage-topbar__help">
-          <Info size={16} />
-          How Usage Works?
-        </button>
       </div>
 
       {/* ── page body ── */}

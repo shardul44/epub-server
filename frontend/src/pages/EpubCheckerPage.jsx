@@ -177,11 +177,6 @@ const EpubCheckerPage = () => {
       <MainContent className="ds-container--full ecc-page-shell">
         <section className="ecc-hero">
           <h1>EPUB Conformance Validator</h1>
-          <p className="ecc-hero-desc">
-            {listScope === 'own'
-              ? 'Upload your EPUB, run W3C EPUBCheck, review messages, then optionally apply fixes or AI drafts, re-validate, and download a repaired package.'
-              : 'Upload an EPUB for your organization, run W3C EPUBCheck, review messages, then optionally apply fixes or AI drafts, re-validate, and download a repaired package.'}
-          </p>
           {!javaStatus && (
             <div className="ecc-hero-badge ecc-hero-badge--loading">
               <Loader2 className="ecc-hero-badge-icon ecc-hero-badge-icon--spin" size={15} aria-hidden />

@@ -369,25 +369,25 @@ export default function PlatformAnalytics() {
                 <AreaChart data={monthlyChart} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
                   <defs>
                     <linearGradient id="panAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#3b82f6" stopOpacity={0.35} />
-                      <stop offset="100%" stopColor="#3b82f6" stopOpacity={0} />
+                      <stop offset="0%" stopColor="#87BA17" stopOpacity={0.35} />
+                      <stop offset="100%" stopColor="#87BA17" stopOpacity={0} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
-                  <XAxis dataKey="label" tick={{ fontSize: 12, fill: '#64748b' }} axisLine={false} />
-                  <YAxis tick={{ fontSize: 12, fill: '#64748b' }} axisLine={false} allowDecimals={false} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e4e6df" vertical={false} />
+                  <XAxis dataKey="label" tick={{ fontSize: 12, fill: '#8a9485' }} axisLine={false} />
+                  <YAxis tick={{ fontSize: 12, fill: '#8a9485' }} axisLine={false} allowDecimals={false} />
                   <Tooltip
                     formatter={(v) => [`${Number(v).toLocaleString()} pages`, 'Volume']}
                     labelFormatter={(l) => l}
-                    contentStyle={{ borderRadius: 10, border: '1px solid #e2e8f0' }}
+                    contentStyle={{ borderRadius: 10, border: '1px solid #e4e6df' }}
                   />
                   <Area
                     type="monotone"
                     dataKey="pages"
-                    stroke="#2563eb"
+                    stroke="#87BA17"
                     strokeWidth={2}
                     fill="url(#panAreaGrad)"
-                    dot={{ r: 3, fill: '#2563eb' }}
+                    dot={{ r: 3, fill: '#87BA17' }}
                     activeDot={{ r: 5 }}
                   />
                 </AreaChart>

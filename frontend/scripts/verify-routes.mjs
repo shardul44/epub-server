@@ -23,7 +23,6 @@ const adminSidebarLinks = [
   '/admin/plans',
   '/admin/users',
   '/admin/conversions',
-  '/admin/activity',
   '/admin/billing',
   '/admin/system-logs',
   '/admin/settings',
@@ -37,6 +36,7 @@ const legacyRedirects = [
   { from: 'org/usage', to: '/usage' },
   { from: 'admin/tts-management', to: '/admin/settings?tab=tts' },
   { from: 'admin/security', to: '/admin/settings' },
+  { from: 'admin/activity', to: '/admin/dashboard' },
 ];
 
 const requiredSnippets = [

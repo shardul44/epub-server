@@ -7,11 +7,13 @@ import { CloudUpload } from 'lucide-react';
  * Props:
  *   title        {string}   Page title shown on the left
  *   subtitle     {string}   Optional secondary line under the title (smaller, muted)
+ *   badge        {string}   Optional pill badge shown beside the title
  *   actions      {ReactNode} Optional extra buttons/links on the right
  */
 const DashboardHeader = ({
   title = 'Dashboard',
   subtitle,
+  badge,
   actions,
   className = '',
   actionsClassName = '',
@@ -23,10 +25,11 @@ const DashboardHeader = ({
     <header className={headerClass}>
       <div className="ds-topnav-left">
         <div className="ds-topnav-title-block">
-          <h1 className="ds-topnav-title">{title}</h1>
-          {subtitle ? (
-            <p className="ds-topnav-subtitle">{subtitle}</p>
-          ) : null}
+          <div className="ds-topnav-title-row">
+            <h1 className="ds-topnav-title">{title}</h1>
+           
+          </div>
+          
         </div>
       </div>
 
@@ -34,8 +37,7 @@ const DashboardHeader = ({
         {actions ?? (
           <>
             <Link to="/conversions" className="ds-navbar-btn ds-navbar-btn--primary">
-              <span className="ds-navbar-btn-plus">+</span>
-              New conversion
+              Conversions
             </Link>
           </>
         )}

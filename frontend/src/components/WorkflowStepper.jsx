@@ -94,7 +94,6 @@ const WorkflowStepper = memo(({ activeStep, jobId, job, onStepClick, disabledSte
           </button>
         );
       })}
-      {jobId && <span className="wf-job-chip">Job #{jobId}</span>}
     </div>
   );
 });

@@ -40,10 +40,6 @@ export default function EpubReaderPage() {
       {/* ── Header — matches FXL Sync Studio style ── */}
       <header className="erp-header">
         <div className="erp-header-left">
-          <button type="button" className="erp-btn-back" onClick={() => navigate(backPath)}>
-            <ChevronLeft size={18} />
-            {backLabel}
-          </button>
           <h1 className="erp-title">
             <BookOpen size={18} className="erp-title-icon" />
             EPUB Reader
@@ -54,6 +50,11 @@ export default function EpubReaderPage() {
           </span>
         </div>
         <div className="erp-header-right">
+         
+          <button type="button" className="erp-btn-back" onClick={() => navigate(backPath)}>
+            <ChevronLeft size={18} />
+            {backLabel}
+          </button>
           <button
             type="button"
             className="erp-btn-newtab"
@@ -63,6 +64,7 @@ export default function EpubReaderPage() {
             <ExternalLink size={16} />
             Open in new tab
           </button>
+
         </div>
       </header>
 

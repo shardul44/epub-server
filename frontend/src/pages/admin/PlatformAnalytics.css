@@ -1,16 +1,33 @@
-/* Platform analytics — pan- prefix */
+/* ═══════════════════════════════════════════════════════════════════
+   Platform Analytics — matches Org Dashboard visual theme
+   CSS-only; scoped under .pan-root. No JSX changes.
+   ═══════════════════════════════════════════════════════════════════ */
 
 .pan-root {
-  --pan-bg: #f7f7f2;
-  --pan-card: #ffffff;
-  --pan-border: #e2e8f0;
-  --pan-text: #0f172a;
-  --pan-muted: #64748b;
-  --pan-blue: #2563eb;
+  /* Design tokens (mirrors orgDashboard.css) */
+  --pan-dark:         #003317;
+  --pan-brand:        #87BA17;
+  --pan-brand-hover:  #6f9c0f;
+  --pan-brand-dim:    rgba(135, 186, 23, 0.15);
+  --pan-brand-border: rgba(135, 186, 23, 0.35);
+  --pan-card:         #ffffff;
+  --pan-bg:           #ffffff;
+  --pan-border:       #e4e6df;
+  --pan-border-mid:   #d4d8ce;
+  --pan-text:         #111a0f;
+  --pan-muted:        #5a6655;
+  --pan-subtle:       #8a9485;
+  --pan-radius-card:  12px;
+  --pan-radius-sm:    8px;
+  --pan-shadow-card:  0 1px 3px rgba(0, 30, 10, 0.06), 0 1px 2px rgba(0, 30, 10, 0.04);
+  --pan-shadow-hover: 0 4px 16px rgba(0, 30, 10, 0.10);
+
   min-height: 100%;
   width: 100%;
   min-width: 0;
   background: var(--pan-bg);
+  color: var(--pan-text);
+  font-family: var(--font-sans, Inter);
   padding: clamp(12px, 2.5vw, 16px) clamp(14px, 3vw, 32px) clamp(24px, 4vw, 40px);
   box-sizing: border-box;
   overflow-x: clip;
@@ -22,30 +39,35 @@
   margin: 0 auto;
 }
 
+/* ── Page header ─────────────────────────────────────────────────── */
 .pan-head {
   margin-bottom: 24px;
 }
 
 .pan-title {
   margin: 0 0 8px;
+  font-family: Science Gothic, var(--font-brand, sans-serif);
   font-size: clamp(1.35rem, 4vw, 1.65rem);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--pan-text);
+  font-weight: var(--app-weight-bold, 700);
+  letter-spacing: var(--tracking-title, -0.4px);
+  line-height: var(--leading-tight, 1.25);
+  color: var(--pan-dark);
 }
 
 .pan-sub {
   margin: 0;
   font-size: 0.95rem;
+  font-weight: var(--app-weight-normal, 400);
   color: var(--pan-muted);
   line-height: 1.5;
   max-width: 720px;
 }
 
+/* ── KPI row (matches .ds-stat-tile) ─────────────────────────────── */
 .pan-kpis {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
-  gap: clamp(12px, 2vw, 16px);
+  gap: 14px;
   margin-bottom: clamp(14px, 2.5vw, 20px);
   width: 100%;
   min-width: 0;
@@ -54,18 +76,28 @@
 .pan-kpi {
   background: var(--pan-card);
   border: 1px solid var(--pan-border);
-  border-radius: 14px;
-  padding: 18px 18px 16px;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  border-radius: var(--pan-radius-card);
+  padding: 18px 20px 16px;
+  box-shadow: var(--pan-shadow-card);
   display: flex;
   gap: 14px;
   align-items: flex-start;
+  transition:
+    box-shadow 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.15s ease;
+}
+
+.pan-kpi:hover {
+  box-shadow: var(--pan-shadow-hover);
+  transform: translateY(-2px);
+  border-color: var(--pan-border-mid);
 }
 
 .pan-kpi-icon {
   width: 44px;
   height: 44px;
-  border-radius: 999px;
+  border-radius: var(--pan-radius-sm);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -73,20 +105,23 @@
 }
 
 .pan-kpi-icon--blue {
-  background: #eff6ff;
-  color: var(--pan-blue);
+  background: #eef4e6;
+  color: #3a7a25;
 }
+
 .pan-kpi-icon--green {
-  background: #ecfdf5;
-  color: #059669;
+  background: #f0f4e6;
+  color: #4a7a18;
 }
+
 .pan-kpi-icon--amber {
-  background: #fffbeb;
-  color: #d97706;
+  background: #f4f8e8;
+  color: #5a8018;
 }
+
 .pan-kpi-icon--teal {
-  background: #f0fdfa;
-  color: #0d9488;
+  background: #eef6e4;
+  color: #2d6e1a;
 }
 
 .pan-kpi-body {
@@ -99,12 +134,12 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #94a3b8;
+  color: var(--pan-subtle);
   margin-bottom: 6px;
 }
 
 .pan-kpi-value {
-  font-size: 1.65rem;
+  font-size: clamp(1.45rem, 3.5vw, 1.65rem);
   font-weight: 700;
   color: var(--pan-text);
   font-variant-numeric: tabular-nums;
@@ -118,20 +153,23 @@
 }
 
 .pan-kpi-trend--up {
-  color: #059669;
+  color: #2d6e1a;
 }
+
 .pan-kpi-trend--down {
-  color: #dc2626;
+  color: #b52d1a;
 }
+
 .pan-kpi-trend--muted {
-  color: var(--pan-muted);
+  color: var(--pan-subtle);
   font-weight: 500;
 }
 
+/* ── Two-column row ─────────────────────────────────────────────── */
 .pan-row {
   display: grid;
   grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
-  gap: clamp(12px, 2vw, 16px);
+  gap: 14px;
   margin-bottom: clamp(14px, 2.5vw, 20px);
   width: 100%;
   min-width: 0;
@@ -143,40 +181,66 @@
   }
 }
 
+/* ── Chart / panel cards (matches .ds-panel) ─────────────────────── */
 .pan-card {
   background: var(--pan-card);
   border: 1px solid var(--pan-border);
-  border-radius: 14px;
-  padding: clamp(14px, 2.5vw, 20px);
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  border-radius: var(--pan-radius-card);
+  padding: clamp(16px, 2.5vw, 22px);
+  box-shadow: var(--pan-shadow-card);
   min-height: 320px;
   display: flex;
   flex-direction: column;
   min-width: 0;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.pan-card:hover {
+  border-color: var(--pan-border-mid);
 }
 
 .pan-card h2 {
   margin: 0;
-  font-size: 1.05rem;
+  font-family: Science Gothic, var(--font-brand, sans-serif);
+  font-size: 0.95rem;
   font-weight: 700;
+  letter-spacing: -0.01em;
   color: var(--pan-text);
 }
 
 .pan-card > p,
 .pan-card-desc {
   margin: 6px 0 0;
-  font-size: 0.8125rem;
-  color: var(--pan-muted);
+  font-size: 11.5px;
+  color: var(--pan-subtle);
+  line-height: 1.45;
+  font-weight: 500;
 }
 
 .pan-chart {
   flex: 1;
   min-height: 260px;
-  margin-top: 12px;
+  margin-top: 14px;
   min-width: 0;
   width: 100%;
 }
 
+/* Monthly conversion trend — org brand line & area (overrides Recharts blue) */
+.pan-chart .recharts-area-curve {
+  stroke: var(--pan-brand);
+}
+
+.pan-chart .recharts-area-area {
+  fill: var(--pan-brand-dim);
+}
+
+.pan-chart .recharts-dot circle,
+.pan-chart .recharts-active-dot circle {
+  fill: var(--pan-brand);
+  stroke: var(--pan-brand);
+}
+
+/* ── Error breakdown ───────────────────────────────────────────── */
 .pan-errors {
   display: flex;
   flex-direction: column;
@@ -194,7 +258,7 @@
 
 .pan-err-label {
   font-weight: 600;
-  color: #334155;
+  color: var(--pan-text);
 }
 
 .pan-err-count {
@@ -213,7 +277,7 @@
   grid-column: 1 / -1;
   height: 8px;
   border-radius: 999px;
-  background: #f1f5f9;
+  background: #dde5d4;
   overflow: hidden;
 }
 
@@ -223,19 +287,22 @@
   transition: width 0.35s ease;
 }
 
+/* ── Platform snapshot ───────────────────────────────────────────── */
 .pan-summary {
   background: var(--pan-card);
   border: 1px solid var(--pan-border);
-  border-radius: 14px;
-  padding: clamp(14px, 2.5vw, 18px) clamp(14px, 2.5vw, 20px);
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  border-radius: var(--pan-radius-card);
+  padding: clamp(16px, 2.5vw, 22px);
+  box-shadow: var(--pan-shadow-card);
   min-width: 0;
 }
 
 .pan-summary h3 {
   margin: 0 0 12px;
+  font-family: Science Gothic, var(--font-brand, sans-serif);
   font-size: 0.95rem;
   font-weight: 700;
+  letter-spacing: -0.01em;
   color: var(--pan-text);
 }
 
@@ -251,10 +318,17 @@
   gap: 8px;
   padding: 8px 12px;
   border-radius: 999px;
-  background: #f1f5f9;
+  background: #f7f8f4;
+  border: 1px solid var(--pan-border);
   font-size: 0.8125rem;
-  color: #475569;
+  color: var(--pan-muted);
   font-weight: 600;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.pan-chip:hover {
+  background: #f0f3ec;
+  border-color: var(--pan-border-mid);
 }
 
 .pan-chip strong {
@@ -262,28 +336,31 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* ── Loading & error states ──────────────────────────────────────── */
 .pan-loading,
 .pan-err-banner {
   padding: 40px 20px;
   text-align: center;
   color: var(--pan-muted);
+  font-family: inherit;
 }
 
 .pan-err-banner {
-  background: #fef2f2;
-  border: 1px solid #fecaca;
-  border-radius: 12px;
-  color: #b91c1c;
+  background: #fdecea;
+  border: 1px solid #f5bdb5;
+  border-radius: var(--pan-radius-card);
+  color: #b52d1a;
   margin-bottom: 16px;
   text-align: left;
+  font-size: 0.875rem;
 }
 
 .pan-spinner {
   width: 36px;
   height: 36px;
   margin: 0 auto 12px;
-  border: 3px solid #e2e8f0;
-  border-top-color: var(--pan-blue);
+  border: 3px solid var(--pan-border);
+  border-top-color: var(--pan-brand);
   border-radius: 50%;
   animation: pan-spin 0.75s linear infinite;
 }
@@ -294,7 +371,7 @@
   }
 }
 
-/* ── Responsive ─────────────────────────────────────────────── */
+/* ── Responsive (preserved breakpoints) ─────────────────────────── */
 @media (max-width: 768px) {
   .pan-head {
     margin-bottom: 18px;
@@ -317,7 +394,7 @@
   }
 
   .pan-card h2 {
-    font-size: 1rem;
+    font-size: 0.9rem;
   }
 }
 
@@ -356,7 +433,7 @@
 
   .pan-chip {
     justify-content: space-between;
-    border-radius: 10px;
+    border-radius: var(--pan-radius-sm);
     width: 100%;
     box-sizing: border-box;
   }

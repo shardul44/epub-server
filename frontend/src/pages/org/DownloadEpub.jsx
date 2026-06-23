@@ -368,8 +368,6 @@ const DownloadEpub = () => {
       <div className="de-topbar">
         <div className="de-topbar-left">
           <h1 className="de-topbar-title">Download EPUB</h1>
-          {effectiveJobId && <span className="de-job-chip-top">Job #{effectiveJobId}</span>}
-
         </div>
         <button
           className="de-back-btn"

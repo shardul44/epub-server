@@ -1,50 +1,79 @@
-/* User Management — umgmt-* */
+/* ═══════════════════════════════════════════════════════════════════
+   Platform Admin User Management — matches Org Dashboard visual theme
+   CSS-only; scoped under .umgmt-root. No JSX changes.
+   ═══════════════════════════════════════════════════════════════════ */
 
 .umgmt-root {
+  /* Design tokens (mirrors orgDashboard.css) */
+  --umgmt-dark:         #003317;
+  --umgmt-brand:        #87BA17;
+  --umgmt-brand-hover:  #6f9c0f;
+  --umgmt-brand-dim:    rgba(135, 186, 23, 0.15);
+  --umgmt-brand-border: rgba(135, 186, 23, 0.35);
+  --umgmt-surface:      #ffffff;
+  --umgmt-bg:           #ffffff;
+  --umgmt-border:       #e4e6df;
+  --umgmt-border-mid:   #d4d8ce;
+  --umgmt-text:         #111a0f;
+  --umgmt-muted:        #5a6655;
+  --umgmt-subtle:       #8a9485;
+  --umgmt-radius-card:  12px;
+  --umgmt-radius-sm:    8px;
+  --umgmt-shadow-card:  0 1px 3px rgba(0, 30, 10, 0.06), 0 1px 2px rgba(0, 30, 10, 0.04);
+  --umgmt-shadow-hover: 0 4px 16px rgba(0, 30, 10, 0.10);
+  --umgmt-focus-ring:   rgba(135, 186, 23, 0.14);
+
   min-height: 100%;
-  background: #f7f7f2;
+  background: var(--umgmt-bg);
+  color: var(--umgmt-text);
+  font-family: var(--font-sans, Inter);
 }
 
 .umgmt-inner {
   max-width: 100%;
   margin: 0 auto;
-  padding: 10px 24px 40px;
+  padding: clamp(12px, 2.5vw, 16px) clamp(14px, 3vw, 32px) clamp(24px, 4vw, 40px);
   box-sizing: border-box;
 }
 
+/* ── Page header ─────────────────────────────────────────────────── */
 .umgmt-head {
   margin-bottom: 24px;
 }
 
 .umgmt-title {
   margin: 0 0 8px;
-  font-size: 1.75rem;
-  font-weight: 700;
-  color: #111827;
-  letter-spacing: -0.02em;
+  font-family: Science Gothic, var(--font-brand, sans-serif);
+  font-size: clamp(1.35rem, 4vw, 1.75rem);
+  font-weight: var(--app-weight-bold, 700);
+  color: var(--umgmt-dark);
+  letter-spacing: var(--tracking-title, -0.4px);
+  line-height: var(--leading-tight, 1.25);
 }
 
 .umgmt-sub {
   margin: 0;
   font-size: 0.95rem;
-  color: #6b7280;
+  font-weight: var(--app-weight-normal, 400);
+  color: var(--umgmt-muted);
   line-height: 1.45;
 }
 
 .umgmt-alert {
   margin-bottom: 20px;
   padding: 12px 16px;
-  border-radius: 10px;
-  background: #fef2f2;
-  border: 1px solid #fecaca;
-  color: #991b1b;
+  border-radius: var(--umgmt-radius-sm);
+  background: #fdecea;
+  border: 1px solid #f5bdb5;
+  color: #b52d1a;
   font-size: 0.9rem;
 }
 
+/* ── KPI row (matches .ds-stat-tile) ─────────────────────────────── */
 .umgmt-kpis {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
+  gap: 14px;
   margin-bottom: 24px;
 }
 
@@ -59,16 +88,26 @@
   align-items: flex-start;
   gap: 14px;
   padding: 18px 20px;
-  background: #fff;
-  border-radius: 12px;
-  border: 1px solid #e5e7eb;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  background: var(--umgmt-surface);
+  border-radius: var(--umgmt-radius-card);
+  border: 1px solid var(--umgmt-border);
+  box-shadow: var(--umgmt-shadow-card);
+  transition:
+    box-shadow 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.15s ease;
+}
+
+.umgmt-kpi:hover {
+  box-shadow: var(--umgmt-shadow-hover);
+  transform: translateY(-2px);
+  border-color: var(--umgmt-border-mid);
 }
 
 .umgmt-kpi-icon {
   width: 44px;
   height: 44px;
-  border-radius: 10px;
+  border-radius: var(--umgmt-radius-sm);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -76,41 +115,42 @@
 }
 
 .umgmt-kpi-icon--blue {
-  background: #dbeafe;
-  color: #1d4ed8;
+  background: #eef4e6;
+  color: #2d6e1a;
 }
 
 .umgmt-kpi-icon--green {
-  background: #d1fae5;
-  color: #047857;
+  background: #e8f5de;
+  color: #1f6b12;
 }
 
 .umgmt-kpi-icon--amber {
-  background: #ffedd5;
-  color: #c2410c;
+  background: #fdf8e6;
+  color: #8a5c00;
 }
 
 .umgmt-kpi-label {
   font-size: 0.65rem;
   font-weight: 700;
   letter-spacing: 0.06em;
-  color: #9ca3af;
+  color: var(--umgmt-subtle);
   text-transform: uppercase;
   margin-bottom: 4px;
 }
 
 .umgmt-kpi-value {
-  font-size: 1.75rem;
+  font-size: clamp(1.5rem, 3vw, 1.75rem);
   font-weight: 700;
-  color: #111827;
+  color: var(--umgmt-text);
   line-height: 1.1;
 }
 
+/* ── Main card (matches .ds-panel) ───────────────────────────────── */
 .umgmt-card {
-  background: #fff;
-  border-radius: 12px;
-  border: 1px solid #e5e7eb;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+  background: var(--umgmt-surface);
+  border-radius: var(--umgmt-radius-card);
+  border: 1px solid var(--umgmt-border);
+  box-shadow: var(--umgmt-shadow-card);
   overflow: hidden;
 }
 
@@ -121,14 +161,16 @@
   justify-content: space-between;
   gap: 12px;
   padding: 18px 20px;
-  border-bottom: 1px solid #f3f4f6;
+  border-bottom: 1px solid var(--umgmt-border);
 }
 
 .umgmt-card-title {
   margin: 0;
-  font-size: 1.05rem;
+  font-family: Science Gothic, var(--font-brand, sans-serif);
+  font-size: 0.95rem;
   font-weight: 700;
-  color: #111827;
+  letter-spacing: -0.01em;
+  color: var(--umgmt-text);
 }
 
 .umgmt-actions {
@@ -137,23 +179,33 @@
   gap: 10px;
 }
 
+/* Primary invite (matches .wb-btn--primary) */
 .umgmt-btn-primary {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 9px 16px;
+  padding: 0 18px;
+  height: 40px;
   border: none;
-  border-radius: 8px;
+  border-radius: var(--radius-pill, 999px);
+  font-family: inherit;
   font-size: 0.9rem;
-  font-weight: 600;
-  color: #fff;
-  background: #2563eb;
+  font-weight: 700;
+  color: var(--umgmt-dark);
+  background: var(--umgmt-brand);
   cursor: pointer;
-  box-shadow: 0 2px 6px rgba(37, 99, 235, 0.22);
+  box-shadow: 0 2px 8px rgba(135, 186, 23, 0.35);
+  transition:
+    background 0.15s ease,
+    transform 0.12s ease,
+    box-shadow 0.15s ease,
+    opacity 0.15s ease;
 }
 
 .umgmt-btn-primary:hover:not(:disabled) {
-  filter: brightness(1.03);
+  background: var(--umgmt-brand-hover);
+  box-shadow: 0 4px 14px rgba(135, 186, 23, 0.45);
+  transform: translateY(-1px);
 }
 
 .umgmt-btn-primary:disabled {
@@ -165,20 +217,29 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 9px 16px;
-  border: 1px solid #2563eb;  
-  border-radius: 8px;
+  padding: 0 18px;
+  height: 40px;
+  border: 1px solid var(--umgmt-brand-border);
+  border-radius: var(--umgmt-radius-sm);
+  font-family: inherit;
   font-size: 0.9rem;
   font-weight: 600;
-  color: #2563eb;
-  background: #fff;
+  color: var(--umgmt-brand-hover);
+  background: var(--umgmt-surface);
   cursor: pointer;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .umgmt-btn-secondary:hover:not(:disabled) {
-  background: #f9fafb;
+  background: var(--umgmt-brand-dim);
+  border-color: var(--umgmt-brand);
+  color: var(--umgmt-dark);
 }
 
+/* ── Table ────────────────────────────────────────────────────────── */
 .umgmt-table-wrap {
   overflow-x: auto;
 }
@@ -187,6 +248,7 @@
   width: 100%;
   border-collapse: collapse;
   font-size: 0.9rem;
+  font-family: inherit;
 }
 
 .umgmt-table th {
@@ -196,17 +258,22 @@
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #9ca3af;
-  background: #fafafa;
-  border-bottom: 1px solid #e5e7eb;
+  color: var(--umgmt-subtle);
+  background: #f7f8f4;
+  border-bottom: 1px solid var(--umgmt-border);
   white-space: nowrap;
 }
 
 .umgmt-table td {
   padding: 14px 16px;
-  border-bottom: 1px solid #f3f4f6;
+  border-bottom: 1px solid var(--umgmt-border);
   vertical-align: middle;
-  color: #2563eb;
+  color: var(--umgmt-brand-hover);
+  font-weight: 500;
+}
+
+.umgmt-table tbody tr:hover td {
+  background: #f7f8f4;
 }
 
 .umgmt-table tr:last-child td {
@@ -224,8 +291,9 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: #2563eb;
-  color: #fff;
+  background: #eef4e6;
+  color: #2d6e1a;
+  border: 1px solid #c6e6a8;
   font-size: 0.8rem;
   font-weight: 700;
   display: flex;
@@ -240,7 +308,7 @@
 
 .umgmt-user-name {
   font-weight: 600;
-  color: #111827;
+  color: var(--umgmt-text);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -248,12 +316,13 @@
 
 .umgmt-user-email {
   font-size: 0.8rem;
-  color: #6b7280;
+  color: var(--umgmt-muted);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
+/* ── Status & role pills (matches .ds-pill) ───────────────────────── */
 .umgmt-pill {
   display: inline-flex;
   padding: 4px 10px;
@@ -261,43 +330,52 @@
   font-size: 0.75rem;
   font-weight: 600;
   white-space: nowrap;
+  border: 1px solid transparent;
 }
 
 .umgmt-pill--platform {
-  background: #dbeafe;
-  color: #1d4ed8;
+  background: #eef4e6;
+  color: #2d6e1a;
+  border-color: #c6e6a8;
 }
 
 .umgmt-pill--org {
-  background: #e0e7ff;
-  color: #4338ca;
+  background: #f0f4e6;
+  color: #4a7a18;
+  border-color: #b8dcc4;
 }
 
 .umgmt-pill--member {
-  background: #f3f4f6;
-  color: #4b5563;
+  background: #f4f5f0;
+  color: var(--umgmt-muted);
+  border-color: var(--umgmt-border);
 }
 
 .umgmt-pill--active {
-  background: #d1fae5;
-  color: #047857;
+  background: #e8f5de;
+  color: #1f6b12;
+  border-color: #a8d890;
 }
 
 .umgmt-pill--deactivated,
 .umgmt-pill--suspended {
-  background: #fee2e2;
-  color: #b91c1c;
+  background: #fdecea;
+  color: #b52d1a;
+  border-color: #f5bdb5;
 }
 
 .umgmt-pill--pending {
-  background: #ffedd5;
-  color: #c2410c;
+  background: #fdf8e6;
+  color: #8a5c00;
+  border-color: #e8cc70;
 }
 
 .umgmt-muted {
-  color: #9ca3af;
+  color: var(--umgmt-subtle);
+  font-weight: 400;
 }
 
+/* ── Row actions ─────────────────────────────────────────────────── */
 .umgmt-row-actions {
   display: flex;
   flex-wrap: wrap;
@@ -309,33 +387,45 @@
   align-items: center;
   gap: 6px;
   padding: 6px 10px;
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
-  background: #fff;
+  border: 1px solid var(--umgmt-border);
+  border-radius: var(--umgmt-radius-sm);
+  background: var(--umgmt-surface);
+  font-family: inherit;
   font-size: 0.8rem;
   font-weight: 600;
-  color: #2563eb;
+  color: var(--umgmt-brand-hover);
   cursor: pointer;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .umgmt-icon-btn:hover:not(:disabled) {
-  background: #f9fafb;
-  border-color: #2563eb;
+  background: #f0f3ec;
+  border-color: var(--umgmt-border-mid);
+  color: var(--umgmt-dark);
 }
 
 .umgmt-icon-btn--danger {
-  color: #2563eb;
-  border-color: #fecaca;
+  color: var(--umgmt-muted);
+  border-color: var(--umgmt-border);
+}
+
+.umgmt-icon-btn--danger:hover:not(:disabled) {
+  background: #f4f5f0;
+  border-color: var(--umgmt-border-mid);
+  color: var(--umgmt-text);
 }
 
 .umgmt-icon-btn--delete {
-  color: #dc2626;
-  border-color: #fecaca;
+  color: #b52d1a;
+  border-color: #f5bdb5;
 }
 
 .umgmt-icon-btn--delete:hover:not(:disabled) {
-  background: #fef2f2;
-  border-color: #dc2626;
+  background: #fdecea;
+  border-color: #b52d1a;
 }
 
 .umgmt-icon-btn:disabled {
@@ -343,20 +433,22 @@
   cursor: not-allowed;
 }
 
+/* ── Loading ─────────────────────────────────────────────────────── */
 .umgmt-loading {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
   padding: 48px;
-  color: #2563eb;
+  color: var(--umgmt-muted);
+  font-family: inherit;
 }
 
 .umgmt-spinner {
   width: 22px;
   height: 22px;
-  border: 2px solid #2563eb;
-  border-top-color: #2563eb;
+  border: 2px solid var(--umgmt-border);
+  border-top-color: var(--umgmt-brand);
   border-radius: 50%;
   animation: umgmt-spin 0.7s linear infinite;
 }
@@ -367,11 +459,11 @@
   }
 }
 
-/* Modal */
+/* ── Modal ───────────────────────────────────────────────────────── */
 .umgmt-modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.42);
+  background: rgba(0, 30, 10, 0.42);
   backdrop-filter: blur(3px);
   z-index: 1200;
   display: flex;
@@ -386,13 +478,13 @@
   max-width: 480px;
   max-height: calc(100vh - 40px);
   overflow-y: auto;
-  background: #fff;
-  border-radius: 18px;
-  box-shadow:
-    0 24px 48px rgba(15, 23, 42, 0.14),
-    0 8px 16px rgba(15, 23, 42, 0.06);
+  background: var(--umgmt-surface);
+  border: 1px solid var(--umgmt-border);
+  border-radius: var(--umgmt-radius-card);
+  box-shadow: var(--umgmt-shadow-hover);
   display: flex;
   flex-direction: column;
+  font-family: inherit;
 }
 
 .umgmt-modal-header {
@@ -414,8 +506,9 @@
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: #dbeafe;
-  color: #1d4ed8;
+  background: #eef4e6;
+  color: #2d6e1a;
+  border: 1px solid #c6e6a8;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -429,38 +522,40 @@
 
 .umgmt-modal h3 {
   margin: 0 0 6px;
-  font-size: 1.2rem;
+  font-family: Science Gothic, var(--font-brand, sans-serif);
+  font-size: 1.1rem;
   font-weight: 700;
-  color: #0f172a;
-  letter-spacing: -0.02em;
+  color: var(--umgmt-text);
+  letter-spacing: -0.01em;
   line-height: 1.25;
 }
 
 .umgmt-modal-desc {
   margin: 0;
   font-size: 0.875rem;
-  color: #64748b;
+  color: var(--umgmt-muted);
   line-height: 1.5;
 }
 
 .umgmt-modal-close {
   width: 36px;
   height: 36px;
-  border: none;
+  border: 1px solid var(--umgmt-border);
   border-radius: 50%;
-  background: #f1f5f9;
-  color: #64748b;
+  background: var(--umgmt-surface);
+  color: var(--umgmt-subtle);
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   flex-shrink: 0;
-  transition: background 0.15s ease, color 0.15s ease;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
 .umgmt-modal-close:hover:not(:disabled) {
-  background: #e2e8f0;
-  color: #334155;
+  background: #f0f3ec;
+  border-color: var(--umgmt-border-mid);
+  color: var(--umgmt-text);
 }
 
 .umgmt-modal-close:disabled {
@@ -486,12 +581,12 @@
   display: block;
   font-size: 0.8125rem;
   font-weight: 600;
-  color: #0f172a;
+  color: var(--umgmt-text);
   margin-bottom: 8px;
 }
 
 .umgmt-required {
-  color: #ef4444;
+  color: #b52d1a;
   margin-left: 2px;
 }
 
@@ -506,7 +601,7 @@
   left: 14px;
   top: 50%;
   transform: translateY(-50%);
-  color: #94a3b8;
+  color: var(--umgmt-subtle);
   pointer-events: none;
   z-index: 1;
 }
@@ -516,11 +611,11 @@
   width: 100%;
   box-sizing: border-box;
   padding: 11px 14px 11px 42px;
-  border: 1px solid #e2e8f0;
-  border-radius: 10px;
+  border: 1px solid var(--umgmt-border);
+  border-radius: var(--umgmt-radius-sm);
   font-size: 0.9rem;
-  color: #0f172a;
-  background: #fff;
+  color: var(--umgmt-text);
+  background: var(--umgmt-surface);
   font-family: inherit;
   transition:
     border-color 0.15s ease,
@@ -529,7 +624,7 @@
 }
 
 .umgmt-input::placeholder {
-  color: #94a3b8;
+  color: var(--umgmt-subtle);
 }
 
 .umgmt-input-wrap--password .umgmt-input {
@@ -548,7 +643,7 @@
   right: 14px;
   top: 50%;
   transform: translateY(-50%);
-  color: #94a3b8;
+  color: var(--umgmt-subtle);
   pointer-events: none;
 }
 
@@ -560,9 +655,9 @@
   width: 32px;
   height: 32px;
   border: none;
-  border-radius: 8px;
+  border-radius: var(--umgmt-radius-sm);
   background: transparent;
-  color: #94a3b8;
+  color: var(--umgmt-subtle);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -571,19 +666,19 @@
 }
 
 .umgmt-input-toggle:hover {
-  color: #475569;
-  background: #f8fafc;
+  color: var(--umgmt-text);
+  background: #f0f3ec;
 }
 
 .umgmt-input:focus,
 .umgmt-select:focus {
   outline: none;
-  border-color: #2563eb;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+  border-color: var(--umgmt-brand);
+  box-shadow: 0 0 0 3px var(--umgmt-focus-ring);
 }
 
 .umgmt-input-wrap:focus-within .umgmt-input-icon {
-  color: #2563eb;
+  color: var(--umgmt-brand-hover);
 }
 
 .umgmt-hint {
@@ -591,14 +686,14 @@
   align-items: center;
   gap: 6px;
   font-size: 0.8125rem;
-  color: #64748b;
+  color: var(--umgmt-muted);
   margin: 8px 0 0;
   line-height: 1.4;
 }
 
 .umgmt-hint svg {
   flex-shrink: 0;
-  color: #94a3b8;
+  color: var(--umgmt-subtle);
 }
 
 .umgmt-modal-actions {
@@ -609,7 +704,7 @@
   gap: 10px;
   margin-top: 24px;
   padding-top: 20px;
-  border-top: 1px solid #f1f5f9;
+  border-top: 1px solid var(--umgmt-border);
 }
 
 .umgmt-btn-ghost {
@@ -617,12 +712,13 @@
   align-items: center;
   justify-content: center;
   padding: 10px 18px;
-  border: 1px solid #e2e8f0;
-  border-radius: 10px;
-  background: #fff;
+  border: 1px solid var(--umgmt-border);
+  border-radius: var(--umgmt-radius-sm);
+  background: var(--umgmt-surface);
+  font-family: inherit;
   font-weight: 600;
   font-size: 0.9rem;
-  color: #334155;
+  color: var(--umgmt-muted);
   cursor: pointer;
   transition:
     background-color 0.15s ease,
@@ -631,9 +727,9 @@
 }
 
 .umgmt-btn-ghost:hover:not(:disabled) {
-  background: #f8fafc;
-  border-color: #cbd5e1;
-  color: #0f172a;
+  background: #f0f3ec;
+  border-color: var(--umgmt-border-mid);
+  color: var(--umgmt-text);
 }
 
 .umgmt-btn-ghost:disabled {
@@ -646,15 +742,16 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 10px 18px;
+  padding: 10px 20px;
   border: none;
-  border-radius: 10px;
-  background: #2563eb;
-  color: #fff;
-  font-weight: 600;
+  border-radius: var(--radius-pill, 999px);
+  background: var(--umgmt-brand);
+  color: var(--umgmt-dark);
+  font-family: inherit;
+  font-weight: 700;
   font-size: 0.9rem;
   cursor: pointer;
-  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.28);
+  box-shadow: 0 2px 8px rgba(135, 186, 23, 0.35);
   transition:
     background-color 0.15s ease,
     box-shadow 0.15s ease,
@@ -662,8 +759,8 @@
 }
 
 .umgmt-btn-submit:hover:not(:disabled) {
-  background: #1d4ed8;
-  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.32);
+  background: var(--umgmt-brand-hover);
+  box-shadow: 0 4px 14px rgba(135, 186, 23, 0.45);
 }
 
 .umgmt-btn-submit:active:not(:disabled) {
@@ -679,14 +776,15 @@
 .umgmt-modal-error {
   margin: 18px 28px 0;
   padding: 11px 14px;
-  border-radius: 10px;
-  background: #fef2f2;
-  border: 1px solid #fecaca;
-  color: #b91c1c;
+  border-radius: var(--umgmt-radius-sm);
+  background: #fdecea;
+  border: 1px solid #f5bdb5;
+  color: #b52d1a;
   font-size: 0.875rem;
   line-height: 1.45;
 }
 
+/* ── Responsive (preserved breakpoints) ───────────────────────────── */
 @media (max-width: 520px) {
   .umgmt-modal-backdrop {
     padding: 12px;

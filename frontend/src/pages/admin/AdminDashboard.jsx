@@ -14,8 +14,6 @@ import {
 } from 'recharts';
 import {
   Briefcase,
-  Package,
-  Activity,
   UserCog,
   Inbox,
   Users,
@@ -29,7 +27,7 @@ import { useConversionsQuery } from '../../hooks/queries/useConversionsQuery';
 import { adminService } from '../../services/adminService';
 import './AdminDashboard.css';
 
-const DONUT_COLORS = ['#2563eb', '#14b8a6', '#8b5cf6', '#f59e0b', '#ec4899', '#64748b'];
+const DONUT_COLORS = ['#87BA17', '#003317', '#2d6e1a', '#a8d870', '#6f9c0f', '#5a8018'];
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 function startOfMondayWeek(d) {
@@ -62,28 +60,6 @@ function countPdfUploadsOnLocalDay(activities, dayStart) {
     const t = new Date(row.createdAt);
     return !Number.isNaN(t.getTime()) && t >= dayStart && t <= end;
   }).length;
-}
-
-function activityFileName(row) {
-  let m = row.metadata;
-  if (typeof m === 'string') {
-    try {
-      m = JSON.parse(m);
-    } catch {
-      m = null;
-    }
-  }
-  if (m && typeof m === 'object') {
-    if (m.filename) return String(m.filename);
-    if (m.originalFilename) return String(m.originalFilename);
-    if (m.fileName) return String(m.fileName);
-  }
-  const s = row.summary || '';
-  const m1 = s.match(/Uploaded\s+(.+)$/i);
-  if (m1) return m1[1].trim().slice(0, 120);
-  const m2 = s.match(/["']([^"']+\.pdf)["']/i);
-  if (m2) return m2[1];
-  return '—';
 }
 
 function startOfMonth(d) {
@@ -227,13 +203,6 @@ export default function AdminDashboard() {
     return rows.map((r) => ({ ...r, pct: Math.round((r.value / total) * 1000) / 10 }));
   }, [organizations]);
 
-  const recentRows = useMemo(() => {
-    const list = [...(activities ?? [])].sort(
-      (a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0),
-    );
-    return list.slice(0, 8);
-  }, [activities]);
-
   const loadError = [bootErr, orgErrObj?.message, jobsErr].filter(Boolean).join(' · ');
   const loading = bootLoading || orgsLoading || jobsLoading || usersLoading;
 
@@ -265,11 +234,11 @@ export default function AdminDashboard() {
             <span className="adm-nav-badge">{pendingPlanRequests > 99 ? '99+' : pendingPlanRequests}</span>
           )}
         </Link>
-        <Link to="/admin/activity" className="adm-nav-card">
+        <Link to="/admin/conversions" className="adm-nav-card">
           <span className="adm-nav-icon" aria-hidden>
-            <Activity size={22} />
+            <RefreshCw size={22} />
           </span>
-          View activity
+          View conversions
         </Link>
         <Link to="/admin/users" className="adm-nav-card">
           <span className="adm-nav-icon" aria-hidden>
@@ -475,56 +444,7 @@ export default function AdminDashboard() {
         </div>
       </div>
 
-      <div className="adm-row2">
-        <div className="adm-panel">
-          <div className="adm-panel-head">
-            <div>
-              <h2 className="adm-panel-title">Recent activity</h2>
-              <p className="adm-panel-sub">Latest events across all organizations</p>
-            </div>
-            <Link to="/admin/activity" className="adm-link-btn">
-              View all
-            </Link>
-          </div>
-          <div className="adm-table-wrap">
-            <table className="adm-table">
-              <thead>
-                <tr>
-                  <th>Time</th>
-                  <th>File</th>
-                  <th>User</th>
-                  <th>Org</th>
-                </tr>
-              </thead>
-              <tbody>
-                {recentRows.map((r) => {
-                  const t = r.createdAt ? new Date(r.createdAt) : null;
-                  const clock =
-                    t && !Number.isNaN(t.getTime())
-                      ? t.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
-                      : '—';
-                  const day =
-                    t && !Number.isNaN(t.getTime())
-                      ? t.toLocaleDateString([], { month: 'short', day: 'numeric' })
-                      : '';
-                  return (
-                    <tr key={r.id}>
-                      <td>
-                        <div style={{ fontWeight: 600, color: '#111827' }}>{clock}</div>
-                        <div style={{ fontSize: '0.75rem', color: '#9ca3af' }}>{day}</div>
-                      </td>
-                      <td>{activityFileName(r)}</td>
-                      <td>{r.actorEmail || r.actorName || r.userId || '—'}</td>
-                      <td>{r.organizationName || r.organizationId || '—'}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-            {!recentRows.length && <div className="adm-empty">No activity rows yet.</div>}
-          </div>
-        </div>
-
+      <div className="adm-row2 adm-row2--single">
         <div className="adm-panel">
           <div className="adm-panel-head">
             <div>

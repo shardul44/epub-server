@@ -23,7 +23,7 @@
   --sidebar-accent: #8fd4a0;
 
   /* Surfaces */
-  --surface-page: #ffffff;
+  --surface-page: #ffffff; 
   --surface-warm: #e6ebe8;
   --surface-card: #ffffff;
   --surface-muted: #f3f4f0;
@@ -41,8 +41,8 @@
 
   /* Typography — Inter (TUNR green UI) */
   --font-sans: Inter;
-  --font-brand: Science Gothic, SemiBold;
-  --font-mono: Menlo, Consolas, monospace;
+  --font-brand: Science Gothic;
+  --font-mono: SemiBold;
 
   /* Legacy app aliases (Dashboard.css / shared components) */
   --app-font: var(--font-sans);

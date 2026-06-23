@@ -134,22 +134,6 @@
   flex-shrink: 0;
 }
 
-.wf-job-chip {
-  display: inline-flex;
-  align-items: center;
-  align-self: center;
-  flex-shrink: 0;
-  margin-left: auto;
-  margin-right: 12px;
-  padding: 4px 12px;
-  border-radius: var(--radius-pill, 999px);
-  background: var(--wf-primary-lt);
-  color: var(--wf-primary);
-  font-size: 12px;
-  font-weight: 700;
-  border: 1px solid var(--brand-primary-mid, #b8dcc4);
-  white-space: nowrap;
-}
 
 /* Tablet: compact labels, allow horizontal scroll */
 @media (max-width: 960px) {
@@ -178,11 +162,6 @@
     display: none;
   }
 
-  .wf-job-chip {
-    flex: 0 0 auto;
-    margin: 0 12px 0 8px;
-    align-self: center;
-  }
 }
 
 @media (max-width: 640px) {
@@ -207,9 +186,4 @@
     font-size: 11px;
   }
 
-  .wf-job-chip {
-    font-size: 11px;
-    padding: 2px 8px;
-    margin-right: 10px;
-  }
 }

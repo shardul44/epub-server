@@ -36,10 +36,6 @@ import './PdfUpload.css';
 /* ─── Step indicator ──────────────────────────────────────────── */
 const STEPS = ['Upload', 'Image / FXL Editor', 'Audio Sync', 'Download EPUB'];
 
-const StepBadge = () => (
-  <div className="pu-step-badge">Step 1 of 4</div>
-);
-
 /* ─── What happens next sidebar ──────────────────────────────── */
 const NEXT_STEPS = [
   { icon: <RefreshCw size={16} />,  label: 'Conversion',         sub: 'Pages parsed & structured' },
@@ -223,7 +219,6 @@ const PdfUpload = () => {
       <div className="pu-topbar">
         <div className="pu-topbar-left">
           <h1 className="pu-topbar-title">Upload PDF</h1>
-          <StepBadge />
         </div>
       </div>
 

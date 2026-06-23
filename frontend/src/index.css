@@ -1,3 +1,11 @@
+
+
+:root {
+  --font-sans: Inter;
+  --font-brand: Science Gothic;
+  --font-mono: SemiBold;
+}
+
 * {
   margin: 0;
   padding: 0;
@@ -53,7 +61,7 @@ h4,
 h5,
 h6 {
   font-family: inherit;
-  font-weight: var(--app-weight-bold, 700);
+  font-weight: var(--app-weight-bold, 600);
   letter-spacing: var(--tracking-snug, -0.02em);
 }
 

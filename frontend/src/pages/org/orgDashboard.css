@@ -80,15 +80,15 @@
 }
 
 .ds-root .wb-btn--secondary {
-  background: rgba(255, 255, 255, 0.10);
-  color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  box-shadow: none;
+  background: #87BA17;
+  color: #000000;
+  border: 1px solid #87BA17;
+  box-shadow: 0 4px 14px rgba(135, 186, 23, 0.45);
 }
 .ds-root .wb-btn--secondary:hover {
-  background: rgba(255, 255, 255, 0.18);
-  border-color: rgba(255, 255, 255, 0.40);
-  color: #ffffff;
+  background: #87BA17;
+  border-color: #87BA17;
+  color: #000000;
   transform: translateY(-1px);
 }
 
@@ -137,12 +137,15 @@
   border-color: var(--org-border-mid);
 }
 
-/* Tile icons — ghosted style matching image */
-.ds-root .ds-tile-icon { border-radius: var(--org-radius-sm); }
-.ds-root .tile-icon--blue   { background: #eef6e8; color: #a8c8a0; border-color: #ddeedd; }
-.ds-root .tile-icon--green  { background: #e8f5e0; color: #8dc87a; border-color: #cce8c0; }
-.ds-root .tile-icon--amber  { background: #fdf5e0; color: #c8a460; border-color: #eeddb0; }
-.ds-root .tile-icon--red    { background: #fdf0ee; color: #c89080; border-color: #eececc; }
+/* Tile icons — document KPI glyphs */
+.ds-root .ds-tile-icon {
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  background: none;
+  border: none;
+  color: #d9d9d9;
+}
 
 /* Tile badge text — flat colored text, no pill */
 .ds-root .ds-tile-badge {

@@ -295,10 +295,7 @@ export default function SystemLogs() {
             <p className="slog-sub">Real-time platform event logs for debugging and auditing.</p>
           </div>
           <div className="slog-page-actions">
-            <span className="slog-live-pill" title="Polling every 10 seconds">
-              <span className="slog-live-dot" aria-hidden />
-              Live
-            </span>
+           
             <label className="slog-select-wrap">
               <span className="visually-hidden">Filter by level</span>
               <select
