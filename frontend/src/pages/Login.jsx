@@ -208,7 +208,7 @@ const Login = () => {
               </div>
             </header>
 
-            <span className="login-badge">#1 Conversion Platform</span>
+            <span className="login-badge">Conversion Platform</span>
 
             <h1 className="login-hero-headline">
               Transform PDFs into interactive EPUBs{' '}
@@ -321,7 +321,7 @@ const Login = () => {
             transition={enter(0.55, 0.08)}
           >
             <h2 className="login-welcome">
-              Welcome back! <span aria-hidden>👋</span>
+              Welcome back!
             </h2>
             <p className="login-welcome-sub">Sign in to your account to continue</p>
 

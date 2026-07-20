@@ -17,12 +17,9 @@ import { useState, useEffect, useMemo } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 
 import {
-  Upload,
   RefreshCw,
 
   FileText,
-
-  Film,
 
   ClipboardCheck,
 
@@ -42,7 +39,7 @@ import { hasAnyFeature, hasFeature } from '../../utils/features';
 
 import AppLogo from '../AppLogo';
 
-import { DashboardIcon, TeamUsersIcon, UsageIcon, AccessibilityIcon, InteractiveIcon, ConversionsIcon, ActivityIcon } from '../icons/SidebarIcons';
+import { DashboardIcon, TeamUsersIcon, UsageIcon, AccessibilityIcon, InteractiveIcon, ConversionsIcon, ActivityIcon, UploadPdfIcon, ExportsIcon } from '../icons/SidebarIcons';
 
 import { TENANT_DASHBOARD } from '../../utils/authRedirect';
 
@@ -534,7 +531,7 @@ const OrgAdminSidebar = ({ onCollapse, pdfCount = 0, conversionCount = 0 }) => {
 
                   to="/pdfs/upload"
 
-                  icon={Upload}
+                  icon={UploadPdfIcon}
 
                   label="Upload PDF"
 
@@ -646,7 +643,7 @@ const OrgAdminSidebar = ({ onCollapse, pdfCount = 0, conversionCount = 0 }) => {
 
               to="/exports"
 
-              icon={Film}
+              icon={ExportsIcon}
 
               label="Exports"
 

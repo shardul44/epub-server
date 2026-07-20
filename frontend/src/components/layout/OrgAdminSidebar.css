@@ -377,7 +377,7 @@
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #a8e6b8 0%, #5a9a6a 100%);
+  background: #ffffff; 
   color: #003317;
   font-size: 15px;
   font-weight: var(--app-weight-bold, 700);
