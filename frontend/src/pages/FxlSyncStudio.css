@@ -1558,7 +1558,8 @@
 }
 
 .per-page-upload-label:hover .per-page-upload-btn {
-  background: linear-gradient(135deg, #4a9162 0%, #2d5f3f 100%);
+  background: #66940e; 
+  color: #ffffff;
 }
 
 .manual-config-hint {
@@ -1655,7 +1656,8 @@
 }
 
 .manual-config-actions button:last-child:hover:not(:disabled) {
-  background: linear-gradient(135deg, #4a9162 0%, #2d5f3f 100%);
+  background: #66940e; 
+  color: #ffffff;
   box-shadow: 0 6px 18px rgba(61, 122, 82, 0.32);
   transform: translateY(-1px);
 }

@@ -1,4 +1,7 @@
 import express from 'express';
+import multer from 'multer';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import { authenticate, requireRole } from '../middlewares/auth.js';
 import { ROLES } from '../constants/roles.js';
 import pool from '../config/database.js';
@@ -21,8 +24,55 @@ import {
 } from '../utils/responseHandler.js';
 import { normIsoDate } from '../utils/isoDate.js';
 import { normalizeClientIp } from '../utils/clientIp.js';
+import {
+  ensureOrgLogoDir,
+  saveOrgLogo,
+  deleteOrgLogoFile,
+  ORG_LOGO_MAX_BYTES
+} from '../services/orgLogoService.js';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const ORG_LOGO_DIR = path.resolve(__dirname, '../../uploads/org-logos');
 
 const router = express.Router();
+
+const orgLogoStorage = multer.diskStorage({
+  destination: async (_req, _file, cb) => {
+    try {
+      await ensureOrgLogoDir();
+      cb(null, ORG_LOGO_DIR);
+    } catch (e) {
+      cb(e);
+    }
+  },
+  filename: (_req, file, cb) => {
+    const ext = path.extname(file.originalname || '').toLowerCase() || '.png';
+    cb(null, `${Date.now()}-${Math.random().toString(36).slice(2)}${ext}`);
+  }
+});
+
+const orgLogoUpload = multer({
+  storage: orgLogoStorage,
+  limits: { fileSize: ORG_LOGO_MAX_BYTES },
+  fileFilter: (_req, file, cb) => {
+    const ext = path.extname(file.originalname || '').toLowerCase();
+    const allowed = new Set(['.png', '.jpg', '.jpeg', '.svg']);
+    if (!allowed.has(ext)) {
+      return cb(new Error('Logo must be PNG, JPG, or SVG'));
+    }
+    cb(null, true);
+  }
+});
+
+function runOrgLogoUpload(req, res) {
+  return new Promise((resolve, reject) => {
+    orgLogoUpload.single('logo')(req, res, (err) => {
+      if (err) return reject(err);
+      resolve();
+    });
+  });
+}
 
 router.use(authenticate);
 router.use(requireRole(ROLES.PLATFORM_ADMIN));
@@ -33,6 +83,7 @@ function toOrgDto(row) {
     id: row.id,
     name: row.name,
     slug: row.slug,
+    logoUrl: row.logo_url ?? null,
     active: Boolean(row.active),
     memberSeatLimit: row.member_seat_limit != null ? row.member_seat_limit : null,
     pdfPageQuota: row.pdf_page_quota != null ? Number(row.pdf_page_quota) : null,
@@ -573,11 +624,60 @@ router.put('/organizations/:id', async (req, res) => {
   }
 });
 
+router.post('/organizations/:id/logo', async (req, res) => {
+  try {
+    const id = parseInt(req.params.id, 10);
+    const existing = await OrganizationModel.findById(id);
+    if (!existing) return notFoundResponse(res, 'Organization not found');
+
+    try {
+      await runOrgLogoUpload(req, res);
+    } catch (e) {
+      const msg = e?.message || String(e);
+      if (e?.code === 'LIMIT_FILE_SIZE') {
+        return badRequestResponse(res, 'Logo must be 2 MB or smaller');
+      }
+      return badRequestResponse(res, msg);
+    }
+
+    if (!req.file) {
+      return badRequestResponse(res, 'Logo file is required');
+    }
+
+    const logoUrl = await saveOrgLogo(req.file);
+    if (existing.logo_url) {
+      await deleteOrgLogoFile(existing.logo_url);
+    }
+    const org = await OrganizationModel.update(id, { logoUrl });
+    return successResponse(res, toOrgDto(org));
+  } catch (e) {
+    return errorResponse(res, e.message, 500);
+  }
+});
+
+router.delete('/organizations/:id/logo', async (req, res) => {
+  try {
+    const id = parseInt(req.params.id, 10);
+    const existing = await OrganizationModel.findById(id);
+    if (!existing) return notFoundResponse(res, 'Organization not found');
+    if (existing.logo_url) {
+      await deleteOrgLogoFile(existing.logo_url);
+    }
+    const org = await OrganizationModel.update(id, { logoUrl: null });
+    return successResponse(res, toOrgDto(org));
+  } catch (e) {
+    return errorResponse(res, e.message, 500);
+  }
+});
+
 router.delete('/organizations/:id', async (req, res) => {
   try {
     const id = parseInt(req.params.id, 10);
     const existing = await OrganizationModel.findById(id);
     if (!existing) return notFoundResponse(res, 'Organization not found');
+    if (existing.logo_url) {
+      await deleteOrgLogoFile(existing.logo_url);
+    }
     await OrganizationModel.delete(id);
     return res.status(204).send();
   } catch (e) {
@@ -773,6 +873,8 @@ router.get('/users', async (_req, res) => {
       `SELECT u.id, u.name, u.email, u.role, u.organization_id, u.status, u.last_active,
               u.created_at, u.updated_at,
               o.name AS organization_name,
+              o.logo_url AS organization_logo_url,
+              u.avatar_url,
               pl.name AS plan_name
        FROM users u
        LEFT JOIN organizations o ON o.id = u.organization_id
@@ -787,6 +889,8 @@ router.get('/users', async (_req, res) => {
       role: r.role,
       organizationId: r.organization_id,
       organizationName: r.organization_name || null,
+      organizationLogoUrl: r.organization_logo_url || null,
+      avatarUrl: r.avatar_url || null,
       planName: r.plan_name || null,
       status: r.status || 'active',
       lastActive: r.last_active || r.updated_at,

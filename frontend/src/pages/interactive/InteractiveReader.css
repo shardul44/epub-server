@@ -137,26 +137,28 @@
 }
 
 .irr-btn-secondary {
-  background: #fff;
-  color: #374151;
-  border: 1.5px solid #e5e7eb;
+  background: #ffffff; 
+  color: #87BA17;
+  border: 1.5px solid #87BA17;
   box-shadow: none;
 }
 
 .irr-btn-secondary:hover {
-  background: var(--brand-primary-light, #e8f5ec);
-  border-color: var(--brand-primary-mid, #b8dcc4);
+  background: #87BA17;  
+  border-color: #87BA17;
+  color: #ffffff;
 }
 
 .irr-btn-primary {
-  background: var(--brand-primary-gradient, linear-gradient(135deg, #4a9162 0%, #3d7a52 50%, #2d5f3f 100%));
+  background: #87BA17;
   color: #fff;
-  box-shadow: 0 4px 14px var(--brand-primary-shadow, rgba(61, 122, 82, 0.22));
+  box-shadow: 0 4px 14px rgba(135, 186, 23, 0.22);
 }
 
 .irr-btn-primary:hover {
-  background: linear-gradient(135deg, #4a9162 0%, var(--brand-primary-hover, #2d5f3f) 100%);
-  box-shadow: 0 6px 18px rgba(61, 122, 82, 0.3);
+  background: #66940e; 
+  box-shadow: 0 6px 18px rgba(135, 186, 23, 0.3);
+  color: #ffffff;
 }
 
 .irr-desc {
@@ -277,8 +279,8 @@
 }
 
 .irr-toc-item.is-active {
-  background: var(--brand-primary-light, #e8f5ec);
-  color: var(--brand-primary, #3d7a52);
+  background: #87BA17;
+  color: #ffffff;
   font-weight: 600;
 }
 

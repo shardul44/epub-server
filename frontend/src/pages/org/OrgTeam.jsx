@@ -3,31 +3,29 @@ import { createPortal } from 'react-dom';
 import {
   RefreshCw, Users, ShieldCheck, CheckCircle, Mail, Search, Pencil,
   Trash2, MoreVertical, X, UserPlus, Key, Eye, EyeOff, Sparkles, LogIn,
-  FilePlus, Download, Upload, Settings, ClipboardList, Lock, AlertCircle,
+  FilePlus, Download, Upload, Settings, AlertCircle,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useOrgTeamQuery } from '../../hooks/queries/useOrgTeamQuery';
 import { useOrgActivitiesQuery } from '../../hooks/queries/useOrgActivitiesQuery';
 import { useUsageQuery } from '../../hooks/queries/useUsageQuery';
-import { useOrgTeamActions } from '../../hooks/useOrgTeamActions';
 import { orgTeamService } from '../../services/orgTeamService';
 import useAppDispatch from '../../hooks/useAppDispatch';
 import useAppSelector from '../../hooks/useAppSelector';
 import {
   selectOTSearch,
   selectOTRoleFilter,
-  selectOTActiveModal,
   selectOTEditingMemberId,
   selectOTError,
   setSearch,
   setRoleFilter,
-  openModal,
   closeModal,
   openEditModal,
   setError as setOTError,
   clearError as clearOTError,
 } from '../../features/orgTeam/orgTeamSlice';
 import ConfirmModal from '../../components/Loadingmodal';
+import OrgLogoAvatar from '../../components/admin/OrgLogoAvatar';
 import { phoneForApi, phoneForInput, validateOptionalPhone } from '../../utils/phoneValidation';
 import './OrgTeam.css';
 
@@ -160,7 +158,7 @@ const RoleBadge = ({ role }) => {
 const DROPDOWN_WIDTH  = 220;
 const DROPDOWN_HEIGHT = 280; // approx max height
 
-const RowMenu = ({ member, currentUserId, onEdit, onDelete, onChangeRole, onResendInvite, busyId }) => {
+const RowMenu = ({ member, currentUserId, onEdit, onDelete, onChangeRole, busyId }) => {
   const [open, setOpen] = useState(false);
   const [pos,  setPos]  = useState({ top: 0, left: 0 });
   const btnRef  = useRef(null);
@@ -236,11 +234,6 @@ const RowMenu = ({ member, currentUserId, onEdit, onDelete, onChangeRole, onRese
           <button className="ot-dropdown-item" onClick={() => { close(); onEdit(member); }}>
             <Pencil size={15} /> Edit user
           </button>
-          {!isSelf && (
-            <button className="ot-dropdown-item" onClick={() => { close(); onResendInvite(member); }}>
-              <Mail size={15} /> Resend invite
-            </button>
-          )}
           {!isSelf && roleOptions.length > 0 && (
             <>
               <div className="ot-dropdown-divider" />
@@ -273,11 +266,11 @@ const RowMenu = ({ member, currentUserId, onEdit, onDelete, onChangeRole, onRese
 ═══════════════════════════════════════════════════════════ */
 
 /* ─── shared modal backdrop ──────────────────────────────── */
-function ModalBackdrop({ onClose, children, wide }) {
+function ModalBackdrop({ onClose, children }) {
   return (
     <div className="qa-modal-backdrop" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
       role="dialog" aria-modal="true">
-      <div className={`qa-modal-box${wide ? ' qa-modal-box--wide' : ''}`}>
+      <div className="qa-modal-box">
         {children}
       </div>
     </div>
@@ -353,9 +346,9 @@ function EditUserModal({ member, onClose, onSaved }) {
             type="tel"
             inputMode="numeric"
             autoComplete="tel"
-            placeholder="10-15 digits, e.g. 9876543210"
+            placeholder="10 digits, e.g. 9876543210"
             value={phone}
-            onChange={(e) => setPhone(e.target.value.replace(/[^\d+\s()-]/g, ''))}
+            onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
           />
         </div>
         <div className="qa-form-group">
@@ -382,385 +375,6 @@ function EditUserModal({ member, onClose, onSaved }) {
   );
 }
 
-/* ─── Bulk Invite Modal ───────────────────────────────────── */
-function BulkInviteModal({ onClose, onDone }) {
-  const [csvText, setCsvText]   = useState('');
-  const [file, setFile]         = useState(null);
-  const [preview, setPreview]   = useState([]);
-  const [results, setResults]   = useState(null);
-  const [loading, setLoading]   = useState(false);
-  const [error, setError]       = useState('');
-  const fileRef                 = useRef(null);
-
-  function parseCSV(text) {
-    const lines = text.trim().split(/\r?\n/).filter(Boolean);
-    if (!lines.length) return [];
-    // detect header
-    const first = lines[0].toLowerCase();
-    const hasHeader = first.includes('name') || first.includes('email');
-    const rows = hasHeader ? lines.slice(1) : lines;
-    return rows.map((line) => {
-      const cols = line.split(',').map((c) => c.trim().replace(/^"|"$/g, ''));
-      const rawRole = (cols[2] || 'member').toLowerCase();
-      const role = ['org_admin', 'member'].includes(rawRole) ? rawRole : 'member';
-      return { name: cols[0] || '', email: cols[1] || '', role, password: cols[3] || generatePassword() };
-    }).filter((r) => r.email.includes('@'));
-  }
-
-  function handleFile(f) {
-    if (!f) return;
-    setFile(f);
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const text = e.target.result;
-      setCsvText(text);
-      setPreview(parseCSV(text));
-    };
-    reader.readAsText(f);
-  }
-
-  function handleTextChange(t) {
-    setCsvText(t);
-    setPreview(parseCSV(t));
-  }
-
-  async function handleImport() {
-    if (!preview.length) { setError('No valid rows to import'); return; }
-    setLoading(true);
-    setError('');
-    const res = { success: [], failed: [] };
-    for (const row of preview) {
-      try {
-        await orgTeamService.createUser({ name: row.name || row.email.split('@')[0], email: row.email, password: row.password, role: row.role });
-        res.success.push(row.email);
-      } catch (err) {
-        res.failed.push({ email: row.email, reason: err.response?.data?.error || err.message });
-      }
-    }
-    setResults(res);
-    setLoading(false);
-    if (res.success.length > 0) onDone();
-  }
-
-  function downloadTemplate() {
-    const csv = 'name,email,role,password\nJane Doe,jane@example.com,member,\nJohn Smith,john@example.com,org_admin,';
-    const blob = new Blob([csv], { type: 'text/csv' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a'); a.href = url; a.download = 'bulk_invite_template.csv'; a.click();
-    URL.revokeObjectURL(url);
-  }
-
-  return (
-    <ModalBackdrop onClose={onClose} wide>
-      <ModalHeader icon={<Mail size={18} />} title="Bulk Invite" onClose={onClose} />
-      <div className="qa-modal-body">
-        {error && <div className="qa-modal-error"><AlertCircle size={15} />{error}</div>}
-
-        {!results ? (
-          <>
-            <p className="qa-modal-hint">
-              Upload a CSV file or paste rows below. Format: <code>name, email, role, password</code>
-            </p>
-            <div className="qa-bulk-actions">
-              <button className="qa-btn qa-btn--ghost" onClick={downloadTemplate}>
-                <Download size={14} /> Download template
-              </button>
-              <button className="qa-btn qa-btn--ghost" onClick={() => fileRef.current?.click()}>
-                <Upload size={14} /> Upload CSV
-              </button>
-              <input ref={fileRef} type="file" accept=".csv,text/csv" style={{ display: 'none' }}
-                onChange={(e) => handleFile(e.target.files[0])} />
-            </div>
-            {file && <div className="qa-file-chip"><ClipboardList size={14} />{file.name}</div>}
-            <textarea className="qa-textarea" rows={6}
-              placeholder={"Jane Doe,jane@example.com,member\nJohn Smith,john@example.com,org_admin"}
-              value={csvText} onChange={(e) => handleTextChange(e.target.value)} />
-
-            {preview.length > 0 && (
-              <div className="qa-preview-table-wrap">
-                <div className="qa-preview-label">{preview.length} user{preview.length !== 1 ? 's' : ''} to invite</div>
-                <table className="qa-preview-table">
-                  <thead><tr><th>Name</th><th>Email</th><th>Role</th></tr></thead>
-                  <tbody>
-                    {preview.slice(0, 10).map((r, i) => (
-                      <tr key={i}><td>{r.name || '—'}</td><td>{r.email}</td><td>{r.role}</td></tr>
-                    ))}
-                    {preview.length > 10 && <tr><td colSpan={3} className="qa-preview-more">+{preview.length - 10} more…</td></tr>}
-                  </tbody>
-                </table>
-              </div>
-            )}
-
-            <div className="qa-modal-footer">
-              <button className="qa-btn qa-btn--ghost" onClick={onClose}>Cancel</button>
-              <button className="qa-btn qa-btn--primary" onClick={handleImport}
-                disabled={loading || preview.length === 0}>
-                {loading ? 'Importing…' : `Import ${preview.length} user${preview.length !== 1 ? 's' : ''}`}
-              </button>
-            </div>
-          </>
-        ) : (
-          <div className="qa-results">
-            {results.success.length > 0 && (
-              <div className="qa-results-section qa-results-section--success">
-                <CheckCircle size={18} />
-                <strong>{results.success.length} invited successfully</strong>
-                <ul>{results.success.map((e) => <li key={e}>{e}</li>)}</ul>
-              </div>
-            )}
-            {results.failed.length > 0 && (
-              <div className="qa-results-section qa-results-section--error">
-                <AlertCircle size={18} />
-                <strong>{results.failed.length} failed</strong>
-                <ul>{results.failed.map((f) => <li key={f.email}>{f.email} — {f.reason}</li>)}</ul>
-              </div>
-            )}
-            <div className="qa-modal-footer">
-              <button className="qa-btn qa-btn--primary" onClick={onClose}>Done</button>
-            </div>
-          </div>
-        )}
-      </div>
-    </ModalBackdrop>
-  );
-}
-
-/* ─── Audit Log Modal ─────────────────────────────────────── */
-function AuditLogModal({ onClose }) {
-  const [activities, setActivities] = useState([]);
-  const [loading, setLoading]       = useState(true);
-  const [error, setError]           = useState('');
-  const [search, setSearch]         = useState('');
-
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      setLoading(true);
-      setError('');
-      try {
-        const data = await orgTeamService.getActivities(100);
-        if (!cancelled) setActivities(data);
-      } catch (err) {
-        if (!cancelled) setError(err.response?.data?.error || err.message || 'Failed to load audit log');
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    })();
-    return () => { cancelled = true; };
-  }, []);
-
-  // filter to last 30 days
-  const cutoff = Date.now() - 30 * 24 * 60 * 60 * 1000;
-  const filtered = activities.filter((a) => {
-    const ts = new Date(a.createdAt).getTime();
-    if (ts < cutoff) return false;
-    if (!search) return true;
-    const q = search.toLowerCase();
-    return (a.actorName || '').toLowerCase().includes(q) ||
-           (a.actorEmail || '').toLowerCase().includes(q) ||
-           (a.action || '').toLowerCase().includes(q) ||
-           (a.summary || '').toLowerCase().includes(q);
-  });
-
-  function exportCSV() {
-    const header = 'Date,Actor,Action,Summary';
-    const rows = filtered.map((a) =>
-      `"${fmtDate(a.createdAt)}","${a.actorName || a.actorEmail || ''}","${a.action || ''}","${(a.summary || '').replace(/"/g, '""')}"`
-    );
-    const blob = new Blob([[header, ...rows].join('\n')], { type: 'text/csv' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a'); link.href = url; link.download = 'audit_log.csv'; link.click();
-    URL.revokeObjectURL(url);
-  }
-
-  return (
-    <ModalBackdrop onClose={onClose} wide>
-      <ModalHeader icon={<ClipboardList size={18} />} title="Audit Log — Last 30 Days" onClose={onClose} />
-      <div className="qa-modal-body">
-        <div className="qa-audit-toolbar">
-          <div className="qa-search-wrap">
-            <Search size={14} className="qa-search-icon" />
-            <input className="qa-search" placeholder="Search by actor, action…"
-              value={search} onChange={(e) => setSearch(e.target.value)} />
-          </div>
-          <button className="qa-btn qa-btn--ghost" onClick={exportCSV} disabled={!filtered.length}>
-            <Download size={14} /> Export CSV
-          </button>
-        </div>
-
-        {loading && <div className="qa-modal-loading">Loading audit log…</div>}
-        {error   && <div className="qa-modal-error"><AlertCircle size={15} />{error}</div>}
-
-        {!loading && !error && filtered.length === 0 && (
-          <div className="qa-modal-empty">No activity in the last 30 days{search ? ' matching your search' : ''}.</div>
-        )}
-
-        {!loading && !error && filtered.length > 0 && (
-          <div className="qa-audit-table-wrap">
-            <table className="qa-audit-table">
-              <thead>
-                <tr><th>Date</th><th>Actor</th><th>Action</th><th>Summary</th></tr>
-              </thead>
-              <tbody>
-                {filtered.map((a) => {
-                  const { Icon, bg, color } = activityMeta(a);
-                  return (
-                    <tr key={a.id}>
-                      <td className="qa-audit-date">{fmtDate(a.createdAt)}<br /><span className="qa-audit-time">{fmtRelative(a.createdAt)}</span></td>
-                      <td>
-                        <div className="qa-audit-actor">
-                          <div className="qa-audit-actor-avatar" style={{ background: avatarColor(a.actorName || a.actorEmail) }}>
-                            {(a.actorName || a.actorEmail || '?').charAt(0).toUpperCase()}
-                          </div>
-                          <div>
-                            <div className="qa-audit-actor-name">{a.actorName || '—'}</div>
-                            <div className="qa-audit-actor-email">{a.actorEmail || '—'}</div>
-                          </div>
-                        </div>
-                      </td>
-                      <td>
-                        <div className="qa-audit-action-cell">
-                          <div className="qa-audit-icon-bubble" style={{ background: bg }}>
-                            <Icon size={14} style={{ color }} />
-                          </div>
-                          <code className="qa-audit-action">{a.action || '—'}</code>
-                        </div>
-                      </td>
-                      <td className="qa-audit-summary">{a.summary || '—'}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
-        <div className="qa-modal-footer qa-modal-footer--right">
-          <span className="qa-audit-count">{filtered.length} event{filtered.length !== 1 ? 's' : ''}</span>
-        </div>
-      </div>
-    </ModalBackdrop>
-  );
-}
-
-/* ─── SSO Setup Modal ─────────────────────────────────────── */
-function SSOModal({ onClose }) {
-  const [tab, setTab] = useState('saml');
-  return (
-    <ModalBackdrop onClose={onClose} wide>
-      <ModalHeader icon={<Key size={18} />} title="SSO Setup" onClose={onClose} />
-      <div className="qa-modal-body">
-        <div className="qa-sso-tabs">
-          {['saml', 'oidc'].map((t) => (
-            <button key={t} className={`qa-sso-tab${tab === t ? ' qa-sso-tab--active' : ''}`} onClick={() => setTab(t)}>
-              {t.toUpperCase()}
-            </button>
-          ))}
-        </div>
-
-        {tab === 'saml' && (
-          <div className="qa-sso-section">
-            <div className="qa-sso-info">
-              <AlertCircle size={16} className="qa-sso-info-icon" />
-              SSO via SAML 2.0 requires a custom integration. Contact your account manager to enable it.
-            </div>
-            <div className="qa-form-group">
-              <label className="qa-label">Identity Provider (IdP) SSO URL</label>
-              <input className="qa-input" placeholder="https://idp.example.com/sso/saml" disabled />
-            </div>
-            <div className="qa-form-group">
-              <label className="qa-label">IdP Entity ID</label>
-              <input className="qa-input" placeholder="https://idp.example.com/entity" disabled />
-            </div>
-            <div className="qa-form-group">
-              <label className="qa-label">X.509 Certificate</label>
-              <textarea className="qa-textarea" rows={4} placeholder="-----BEGIN CERTIFICATE-----&#10;…&#10;-----END CERTIFICATE-----" disabled />
-            </div>
-          </div>
-        )}
-
-        {tab === 'oidc' && (
-          <div className="qa-sso-section">
-            <div className="qa-sso-info">
-              <AlertCircle size={16} className="qa-sso-info-icon" />
-              SSO via OpenID Connect requires a custom integration. Contact your account manager to enable it.
-            </div>
-            <div className="qa-form-group">
-              <label className="qa-label">Client ID</label>
-              <input className="qa-input" placeholder="your-client-id" disabled />
-            </div>
-            <div className="qa-form-group">
-              <label className="qa-label">Client Secret</label>
-              <input className="qa-input" type="password" placeholder="••••••••••••" disabled />
-            </div>
-            <div className="qa-form-group">
-              <label className="qa-label">Discovery URL</label>
-              <input className="qa-input" placeholder="https://accounts.example.com/.well-known/openid-configuration" disabled />
-            </div>
-          </div>
-        )}
-
-        <div className="qa-modal-footer">
-          <a href="mailto:support@kodeit.digital?subject=SSO Setup Request" className="qa-btn qa-btn--primary" style={{ textDecoration: 'none' }}>
-            Contact us to enable SSO
-          </a>
-         
-        </div>
-      </div>
-    </ModalBackdrop>
-  );
-}
-
-/* ─── Permissions Modal ───────────────────────────────────── */
-const PERM_MATRIX = [
-  { action: 'Upload PDFs',          org_admin: true,  member: true  },
-  { action: 'Start conversions',    org_admin: true,  member: true  },
-  { action: 'Edit EPUB / FXL',      org_admin: true,  member: true  },
-  { action: 'Audio sync',           org_admin: true,  member: true  },
-  { action: 'Download EPUB',        org_admin: true,  member: true  },
-  { action: 'View conversions',     org_admin: true,  member: true  },
-  { action: 'Manage team members',  org_admin: true,  member: false },
-  { action: 'View usage & billing', org_admin: true,  member: false },
-  { action: 'Configure AI / TTS',   org_admin: true,  member: false },
-  { action: 'Delete PDFs',          org_admin: true,  member: false },
-];
-
-function PermissionsModal({ onClose }) {
-  return (
-    <ModalBackdrop onClose={onClose} wide>
-      <ModalHeader icon={<Lock size={18} />} title="Role Permissions" onClose={onClose} />
-      <div className="qa-modal-body">
-        <p className="qa-modal-hint">Overview of what each role can do in your workspace.</p>
-        <div className="qa-perm-table-wrap">
-          <table className="qa-perm-table">
-            <thead>
-              <tr>
-                <th>Action</th>
-                <th><span className="qa-perm-role qa-perm-role--admin">Org Admin</span></th>
-                <th><span className="qa-perm-role qa-perm-role--member">Member</span></th>
-              </tr>
-            </thead>
-            <tbody>
-              {PERM_MATRIX.map((row) => (
-                <tr key={row.action}>
-                  <td className="qa-perm-action">{row.action}</td>
-                  {['org_admin', 'member'].map((r) => (
-                    <td key={r} className="qa-perm-cell">
-                      {row[r]
-                        ? <CheckCircle size={18} className="qa-perm-yes" />
-                        : <X size={16} className="qa-perm-no" />}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        
-      </div>
-    </ModalBackdrop>
-  );
-}
-
 /* ═══════════════════════════════════════════════════════════
    MAIN PAGE
 ═══════════════════════════════════════════════════════════ */
@@ -773,15 +387,13 @@ export default function OrgTeam() {
   // ── Redux UI state ────────────────────────────────────────────
   const search      = useAppSelector(selectOTSearch);
   const roleFilter  = useAppSelector(selectOTRoleFilter);
-  const activeModal = useAppSelector(selectOTActiveModal);
   const editingMemberId = useAppSelector(selectOTEditingMemberId);
   const reduxError  = useAppSelector(selectOTError);
 
   // ── React Query (server state) ────────────────────────────────
   const { members, isLoading: loading, error: fetchError, refresh } = useOrgTeamQuery();
   const { license: licenseData } = useUsageQuery();
-  // Activities are fetched lazily — only when audit modal is open
-  const { activities: allActivities } = useOrgActivitiesQuery({ enabled: activeModal === 'auditLog' });
+  const { activities: allActivities } = useOrgActivitiesQuery({ enabled: true });
   const activities = (allActivities || []).slice(0, 5); // sidebar shows last 5
 
   const displayError = reduxError || fetchError || '';
@@ -906,20 +518,6 @@ export default function OrgTeam() {
     }
   }
 
-  async function resendInvite(member) {
-    setBusyId(member.id);
-    dispatch(clearOTError());
-    try {
-      await orgTeamService.updateUser(member.id, { resendInvite: true });
-      toast(`Invite re-sent to ${member.email}.`, 'info');
-    } catch (e) {
-      // Best-effort — backend may not support this field yet, still show confirmation
-      toast(`Invite link sent to ${member.email}.`, 'info');
-    } finally {
-      setBusyId(null);
-    }
-  }
-
   const filtered = members.filter((m) => {
     const matchSearch = !search ||
       (m.name || '').toLowerCase().includes(search.toLowerCase()) ||
@@ -935,17 +533,7 @@ export default function OrgTeam() {
         <div className="ot-header-left">
           <h1 className="ot-title">Team Members</h1>
         </div>
-        <div className="ot-header-actions">
-          <button className="ot-btn-secondary" onClick={load} disabled={loading}>
-            <RefreshCw size={15} className={loading ? 'ot-spin' : ''} />
-          </button>
-          {canEdit && (
-            <button className="ot-btn-primary"
-              onClick={() => document.getElementById('ot-create-section')?.scrollIntoView({ behavior: 'smooth' })}>
-              <Mail size={15} /> Send invite link
-            </button>
-          )}
-        </div>
+       
       </div>
 
       {/* ── Error banner ── */}
@@ -982,9 +570,6 @@ export default function OrgTeam() {
                     <div className="ot-card-subtitle">Create credentials and grant access</div>
                   </div>
                 </div>
-                <button className="ot-link-btn" type="button" onClick={() => dispatch(openModal('bulkInvite'))}>
-                  <Upload size={13} /> Bulk invite
-                </button>
               </div>
 
               <form onSubmit={create}>
@@ -1044,9 +629,9 @@ export default function OrgTeam() {
                       type="tel"
                       inputMode="numeric"
                       autoComplete="tel"
-                      placeholder="10-15 digits, e.g. 9876543210"
+                      placeholder="10 digits, e.g. 9876543210"
                       value={phoneNumber}
-                      onChange={(e) => setPhone(e.target.value.replace(/[^\d+\s()-]/g, ''))}
+                      onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
                     />
                   </div>
                 </div>
@@ -1154,7 +739,11 @@ export default function OrgTeam() {
                       <tr key={m.id} className={isBusy ? 'ot-row--busy' : ''}>
                         <td className="ot-td-user">
                           <div className="ot-user-cell">
-                            <div className="ot-user-avatar" style={{ background: avatarBg }}>{initial}</div>
+                            <div className="ot-user-avatar" style={{ background: user?.organizationLogoUrl ? 'transparent' : avatarBg }}>
+                              {user?.organizationLogoUrl
+                                ? <OrgLogoAvatar name={user.organizationName || ''} logoUrl={user.organizationLogoUrl} size={36} className="ot-org-logo" />
+                                : initial}
+                            </div>
                             <div className="ot-user-info">
                               <div className="ot-user-name">
                                 {m.name}
@@ -1179,7 +768,6 @@ export default function OrgTeam() {
                                 onEdit={(mem) => dispatch(openEditModal(mem.id))}
                                 onDelete={remove}
                                 onChangeRole={changeRole}
-                                onResendInvite={resendInvite}
                                 busyId={busyId} />
                             )}
                           </div>
@@ -1239,7 +827,6 @@ export default function OrgTeam() {
                 <Sparkles size={17} className="ot-activity-spark" />
                 <span className="ot-sidebar-title">Recent activity</span>
               </div>
-              <button className="ot-view-all-btn-inline" onClick={() => dispatch(openModal('auditLog'))}>View all</button>
             </div>
             {loading ? (
               <div className="ot-activity-skeleton">
@@ -1280,33 +867,11 @@ export default function OrgTeam() {
             )}
           </div>
 
-          {/* Quick actions */}
-          <div className="ot-sidebar-card ot-qa-card">
-            <div className="ot-qa-header">
-              <div className="ot-sidebar-title">Quick actions</div>
-              <div className="ot-qa-subtitle">Common workspace tasks</div>
-            </div>
-            <div className="ot-qa-grid">
-              {[
-                { Icon: Mail,        iconBg: '#eff6ff', iconColor: '#3b82f6', label: 'Bulk invite',  desc: 'Upload CSV',      onClick: () => dispatch(openModal('bulkInvite')) },
-                { Icon: ShieldCheck, iconBg: '#fff7ed', iconColor: '#f97316', label: 'Audit log',    desc: 'Last 30 days',    onClick: () => dispatch(openModal('auditLog')) },
-                { Icon: Key,         iconBg: '#f0fdf4', iconColor: '#10b981', label: 'SSO setup',    desc: 'SAML / OIDC',     onClick: () => dispatch(openModal('sso')) },
-                { Icon: Users,       iconBg: '#f5f3ff', iconColor: '#8b5cf6', label: 'Permissions',  desc: 'Configure',       onClick: () => dispatch(openModal('permissions')) },
-              ].map(({ Icon, iconBg, iconColor, label, desc, onClick }) => (
-                <button key={label} className="ot-qa-item" onClick={onClick} type="button">
-                  <div className="ot-qa-icon" style={{ background: iconBg }}><Icon size={20} style={{ color: iconColor }} /></div>
-                  <div className="ot-qa-label">{label}</div>
-                  <div className="ot-qa-desc">{desc}</div>
-                </button>
-              ))}
-            </div>
-          </div>
-
         </aside>
       </div>
 
       {/* ── Modals ── */}
-      {activeModal === 'editUser' && editingMemberId && (
+      {editingMemberId && (
         <EditUserModal
           member={members.find(m => m.id === editingMemberId) || {}}
           onClose={() => dispatch(closeModal())}
@@ -1318,10 +883,6 @@ export default function OrgTeam() {
           }}
         />
       )}
-      {activeModal === 'bulkInvite' && <BulkInviteModal  onClose={() => dispatch(closeModal())}  onDone={load} />}
-      {activeModal === 'auditLog'   && <AuditLogModal    onClose={() => dispatch(closeModal())} />}
-      {activeModal === 'sso'        && <SSOModal         onClose={() => dispatch(closeModal())} />}
-      {activeModal === 'permissions' && <PermissionsModal onClose={() => dispatch(closeModal())} />}
 
       {/* ── Remove member confirmation modal ── */}
       <ConfirmModal

@@ -1163,7 +1163,7 @@
   padding: 1rem 1rem 1.05rem;
   border-radius: var(--radius-md, 12px);
   border: 1.5px solid #e8ebe4;
-  background: var(--surface-warm, #fafaf7);
+  background: #ffffff;  
   cursor: pointer;
   text-align: left;
   font-family: inherit;
@@ -1172,14 +1172,14 @@
 
 .ecc-level-card:hover:not(:disabled) {
   border-color: #d6e8ad;
-  background: #d6e8ad;
+  background: #ffffff;  
   box-shadow: 0 0 0 4px rgba(135, 186, 23, 0.14);
   transform: translateY(-1px);
 }
 
 .ecc-level-card--selected {
   border-color: #87BA17;
-  background: #d6e8ad;
+  background: #ffffff;  
   box-shadow: 0 0 0 4px rgba(135, 186, 23, 0.14);
 }
 

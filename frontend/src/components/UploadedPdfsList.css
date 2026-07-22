@@ -120,9 +120,9 @@
 
 .upl-filter-btn:hover,
 .upl-filter-btn--open {
-  border-color: var(--brand-primary-mid, #b8dcc4);
-  background: var(--brand-primary-light, #e8f5ec);
-  color: var(--brand-primary-hover, #2d5f3f);
+  border-color: #87BA17; 
+  background: #f3f4f0; 
+  color: var(--brand-primary, #ffffff);
 }
 
 .upl-filter-menu {
@@ -401,9 +401,9 @@
 }
 
 .upl-action-btn:hover {
-  background: var(--brand-primary-light, #e8f5ec);
-  color: #344054;
-  border-color: var(--brand-primary-mid, #b8dcc4);
+  background: #87BA17; 
+  color: #ffffff;
+  border-color: #87BA17;
   transform: translateY(-1px);
   box-shadow: 0 6px 12px rgba(16, 24, 40, 0.08);
 }
@@ -1281,11 +1281,12 @@
   padding-left: 20px;
   padding-right: 22px;
   color: #fff;
-  background: var(--brand-primary-gradient, linear-gradient(135deg, #4a9162 0%, #3d7a52 50%, #2d5f3f 100%));
-  box-shadow: 0 4px 14px var(--brand-primary-shadow, rgba(61, 122, 82, 0.22));
+  background: #87BA17;
+  box-shadow: 0 4px 14px rgba(135, 186, 23, 0.22);
 }
 
 .hifi-btn--primary:hover:not(:disabled) {
+  background: #66940e;
   box-shadow: 0 6px 22px rgba(61, 122, 82, 0.3);
   transform: translateY(-1px);
 }

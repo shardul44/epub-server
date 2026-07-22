@@ -460,9 +460,7 @@ export default function InteractiveEditorEnhanced() {
         <div className="iee-layout">
           <div className="iee-panel" style={{ gridColumn: '1 / -1' }}>
             <p style={{ margin: 0, color: 'var(--iee-muted)' }}>Book not found.</p>
-            <Link to="/interactive" className="iee-back" style={{ marginTop: 12 }}>
-              <ArrowLeft size={16} strokeWidth={2} aria-hidden /> Back to books
-            </Link>
+
           </div>
         </div>
       </div>
@@ -474,10 +472,6 @@ export default function InteractiveEditorEnhanced() {
       <header className="iee-header">
         <div className="iee-header-inner">
           <div>
-            <Link to="/interactive" className="iee-back">
-              <ArrowLeft size={16} strokeWidth={2} aria-hidden />
-              Back to books
-            </Link>
             <div className="iee-title-row">
               <div className="iee-title-icon" aria-hidden>
                 <BookOpen size={22} strokeWidth={2} />

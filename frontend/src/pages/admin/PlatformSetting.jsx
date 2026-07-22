@@ -1,28 +1,32 @@
 import { useSearchParams } from 'react-router-dom';
-import { Sparkles, Radio } from 'lucide-react';
+import { Sparkles, Radio, UserCircle } from 'lucide-react';
 import AiConfig from '../AiConfig';
 import TtsManagement from '../TtsManagement';
+import AdminProfileSettings from './AdminProfileSettings';
 import '../AiConfig.css';
 import '../TtsManagement.css';
 import './PlatformSetting.css';
 
 const TABS = [
+  { id: 'profile', label: 'My profile', Icon: UserCircle },
   { id: 'config', label: 'Configuration settings', Icon: Sparkles },
   { id: 'tts', label: 'TTS Management', Icon: Radio },
 ];
 
 /**
- * Platform admin Settings — AI configuration and TTS management in one page.
+ * Platform admin Settings — profile logo, AI configuration, and TTS management.
  */
 export default function PlatformSetting() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const activeTab = searchParams.get('tab') === 'tts' ? 'tts' : 'config';
+  const tabParam = searchParams.get('tab');
+  const activeTab =
+    tabParam === 'tts' ? 'tts' : tabParam === 'config' ? 'config' : 'profile';
 
   function selectTab(tabId) {
-    if (tabId === 'config') {
+    if (tabId === 'profile') {
       setSearchParams({}, { replace: true });
     } else {
-      setSearchParams({ tab: 'tts' }, { replace: true });
+      setSearchParams({ tab: tabId }, { replace: true });
     }
   }
 
@@ -31,7 +35,7 @@ export default function PlatformSetting() {
       <div className="pst-inner">
         <header className="pst-head">
           <h1 className="pst-title">Settings</h1>
-          <p className="pst-sub">Configure platform-wide parameters and defaults.</p>
+          <p className="pst-sub">Update your profile logo and configure platform-wide defaults.</p>
         </header>
 
         <nav className="pst-tabs" role="tablist" aria-label="Settings sections">
@@ -55,10 +59,18 @@ export default function PlatformSetting() {
 
         <section
           className={`pst-panel${activeTab === 'tts' ? ' pst-tts-slot' : ''}`}
-          aria-label={activeTab === 'tts' ? 'TTS configuration' : 'AI Configuration'}
+          aria-label={
+            activeTab === 'tts'
+              ? 'TTS configuration'
+              : activeTab === 'config'
+                ? 'AI Configuration'
+                : 'My profile'
+          }
           role="tabpanel"
         >
-          {activeTab === 'config' ? <AiConfig embedded /> : <TtsManagement embedded />}
+          {activeTab === 'profile' && <AdminProfileSettings />}
+          {activeTab === 'config' && <AiConfig embedded />}
+          {activeTab === 'tts' && <TtsManagement embedded />}
         </section>
       </div>
     </div>

@@ -408,7 +408,7 @@
 }
 
 /* ══════════════════════════════════════════════════════════════════
-   RECENT ACTIVITY SECTION
+   RECENT ACTIVITY SECTION (RecentActivityPanel — ds-activity-*)
    ══════════════════════════════════════════════════════════════════ */
 
 /* Section wrapper */
@@ -416,44 +416,139 @@
   margin-top: 16px;
 }
 
-/* Activity card rows */
-.ds-root .ds-ra-card {
-  background: #f7f8f4;
+.ds-root .ds-panel.ds-activity {
+  background: var(--org-surface);
   border: 1px solid var(--org-border);
-  border-radius: var(--org-radius-sm);
+  border-radius: var(--org-radius-card);
+  box-shadow: var(--org-shadow-card);
+  padding: clamp(16px, 2.5vw, 22px) clamp(16px, 2.5vw, 22px);
 }
-.ds-root .ds-ra-card:hover {
+
+.ds-root .ds-panel.ds-activity:hover {
+  box-shadow: var(--org-shadow-hover);
+  border-color: var(--org-border-mid);
+}
+
+.ds-root .ds-activity-header {
+  border-bottom-color: var(--org-border);
+}
+
+.ds-root .ds-activity-title {
+  color: var(--org-text);
+}
+
+.ds-root .ds-activity-subtitle {
+  color: var(--org-text-subtle);
+}
+
+.ds-root .ds-activity-refresh {
+  border-color: var(--org-border);
+  color: var(--org-text-subtle);
+}
+
+.ds-root .ds-activity-refresh:hover:not(:disabled) {
+  background: #f0f3ec;
+  color: var(--org-text);
+  border-color: var(--org-border-mid);
+}
+
+.ds-root .ds-activity-view-all {
+  color: var(--org-brand);
+}
+
+.ds-root .ds-activity-view-all:hover {
+  color: var(--org-dark);
+}
+
+.ds-root .ds-activity-job {
+  background: #f7f8f4;
+  border-color: var(--org-border);
+}
+
+.ds-root .ds-activity-job:hover {
   background: #f0f3ec;
   border-color: var(--org-border-mid);
   box-shadow: 0 2px 8px rgba(0, 30, 10, 0.07);
 }
 
-.ds-root .ds-ra-icon {
-  background: #ffffff;
-  border: 1px solid var(--org-border);
-  color: var(--org-text-muted);
+.ds-root .ds-activity-job--completed .ds-activity-job-accent {
+  background: var(--org-brand);
 }
 
-.ds-root .ds-ra-name { color: var(--org-text); }
-.ds-root .ds-ra-meta { color: var(--org-text-subtle); }
-
-/* Status pills in activity */
-.ds-root .ds-ra-pill--completed   { background: #e8f5de; color: #1f6b12; border-color: #a8d890; }
-.ds-root .ds-ra-pill--in-progress { background: #fdf8e6; color: #8a5c00; border-color: #e8cc70; }
-.ds-root .ds-ra-pill--queued      { background: #f4f5f0; color: #5a6655; border-color: var(--org-border); }
-.ds-root .ds-ra-pill--failed      { background: #fdecea; color: #b52d1a; border-color: #f5bdb5; }
-.ds-root .ds-ra-pill--pending     { background: #f4f5f0; color: #5a6655; border-color: var(--org-border); }
-.ds-root .ds-ra-pill--cancelled   { background: #fdecea; color: #b52d1a; border-color: #f5bdb5; }
-
-/* Progress bar track */
-.ds-root .ds-ra-bar-track { background: #dde5d4; }
-
-/* "View all" link */
-.ds-root .ds-ra-view-all {
-  color: var(--org-brand-hover);
-  font-size: 12.5px;
+.ds-root .ds-activity-job--in-progress .ds-activity-job-accent,
+.ds-root .ds-activity-job--processing .ds-activity-job-accent {
+  background: var(--org-dark);
 }
-.ds-root .ds-ra-view-all:hover { color: var(--org-dark); }
+
+.ds-root .ds-activity-job-pill--completed {
+  background: #e8f5de;
+  color: #1f6b12;
+  border-color: #a8d890;
+}
+
+.ds-root .ds-activity-job-pill--in-progress,
+.ds-root .ds-activity-job-pill--processing {
+  background: #fdf8e6;
+  color: #8a5c00;
+  border-color: #e8cc70;
+}
+
+.ds-root .ds-activity-job-pill--queued,
+.ds-root .ds-activity-job-pill--pending {
+  background: #f4f5f0;
+  color: #5a6655;
+  border-color: var(--org-border);
+}
+
+.ds-root .ds-activity-job-pill--failed,
+.ds-root .ds-activity-job-pill--cancelled {
+  background: #fdecea;
+  color: #b52d1a;
+  border-color: #f5bdb5;
+}
+
+.ds-root .ds-activity-job-bar-track {
+  background: #dde5d4;
+}
+
+.ds-root .ds-activity-upload-btn {
+  background: var(--org-brand);
+  color: #003317;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(135, 186, 23, 0.35);
+}
+
+.ds-root .ds-activity-upload-btn:hover {
+  background: var(--org-brand-hover);
+  color: #003317;
+  box-shadow: 0 4px 14px rgba(135, 186, 23, 0.45);
+}
+
+.ds-root .ds-activity-empty-drop-link {
+  color: var(--org-brand);
+}
+
+.ds-root .ds-activity-empty-drop-link:hover {
+  color: var(--org-dark);
+}
+
+.ds-root .ds-activity-empty-card {
+  border-color: var(--org-border-mid);
+  background: #f7f8f4;
+}
+
+.ds-root .ds-activity-empty--drag .ds-activity-empty-card {
+  border-color: var(--org-brand);
+  background: var(--org-brand-dim);
+}
+
+.ds-root .ds-activity-features {
+  border-top-color: var(--org-border);
+}
+
+.ds-root .ds-activity-feature {
+  border-right-color: var(--org-border);
+}
 
 /* ══════════════════════════════════════════════════════════════════
    SHARED STATUS PILLS (ds-pill)

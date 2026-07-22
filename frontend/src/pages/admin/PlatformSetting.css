@@ -735,3 +735,146 @@
     justify-content: center;
   }
 }
+
+/* -- My profile logo ------------------------------------------------ */
+.pst-profile {
+  padding: 4px 0 8px;
+}
+
+.pst-profile-card {
+  background: var(--pst-card);
+  border: 1px solid var(--pst-border);
+  border-radius: var(--pst-radius-card);
+  box-shadow: var(--pst-shadow-card);
+  padding: 22px 24px;
+  max-width: 640px;
+}
+
+.pst-profile-card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 20px;
+  color: var(--pst-dark);
+}
+
+.pst-profile-title {
+  margin: 0 0 4px;
+  font-family: Science Gothic, var(--font-brand, sans-serif);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--pst-text);
+}
+
+.pst-profile-sub {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--pst-muted);
+  line-height: 1.45;
+}
+
+.pst-profile-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 20px;
+}
+
+.pst-profile-avatar-wrap {
+  flex-shrink: 0;
+}
+
+.pst-profile-avatar.aorg-logo-img,
+.pst-profile-avatar.aorg-logo-fallback {
+  width: 72px !important;
+  height: 72px !important;
+  border-radius: 50%;
+  border: 1px solid var(--pst-border);
+  object-fit: cover;
+}
+
+.pst-profile-avatar.aorg-logo-fallback {
+  background: var(--pst-brand-dim);
+  color: var(--pst-dark);
+  font-size: 1.1rem;
+}
+
+.pst-profile-meta {
+  flex: 1;
+  min-width: 140px;
+}
+
+.pst-profile-name {
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--pst-text);
+}
+
+.pst-profile-email {
+  margin-top: 2px;
+  font-size: 0.875rem;
+  color: var(--pst-subtle);
+}
+
+.pst-profile-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.pst-profile-file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+.pst-profile-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: var(--pst-radius-sm);
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.pst-profile-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.pst-profile-btn--primary {
+  border: none;
+  background: var(--pst-brand);
+  color: var(--pst-dark);
+}
+
+.pst-profile-btn--primary:hover:not(:disabled) {
+  background: var(--pst-brand-hover);
+}
+
+.pst-profile-btn--danger {
+  border: 1px solid #f5bdb5;
+  background: #fff;
+  color: var(--pst-red);
+}
+
+.pst-profile-btn--danger:hover:not(:disabled) {
+  background: #fdecea;
+}
+
+.pst-profile-error {
+  margin: 14px 0 0;
+  font-size: 0.85rem;
+  color: var(--pst-red);
+}

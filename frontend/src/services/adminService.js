@@ -27,6 +27,12 @@ export const adminService = {
   createOrganization: (body) => api.post('/admin/organizations', body).then((r) => r.data.data),
   getOrganization: (id) => api.get(`/admin/organizations/${id}`).then((r) => r.data.data),
   updateOrganization: (id, body) => api.put(`/admin/organizations/${id}`, body).then((r) => r.data.data),
+  uploadOrganizationLogo: (id, file) => {
+    const formData = new FormData();
+    formData.append('logo', file);
+    return api.post(`/admin/organizations/${id}/logo`, formData).then((r) => r.data.data);
+  },
+  removeOrganizationLogo: (id) => api.delete(`/admin/organizations/${id}/logo`).then((r) => r.data.data),
   deleteOrganization: (id) => api.delete(`/admin/organizations/${id}`),
   setSubscription: (orgId, body) =>
     api.put(`/admin/organizations/${orgId}/subscription`, body).then((r) => r.data.data),

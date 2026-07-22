@@ -88,18 +88,6 @@ const JobSelector = ({ jobs, onSelect, onDelete, loading, listScope }) => {
         </button>
       </div>
 
-      {tab === 'FXL' && (
-        <div className="ife-selector-info">
-          <Layers size={14} />
-          FXL jobs include zone data — zones will be overlaid on the PDF pages.
-        </div>
-      )}
-      {tab === 'REFLOW' && (
-        <div className="ife-selector-info ife-selector-info--warn">
-          <AlertCircle size={14} />
-          Reflow jobs do not have zone data. The PDF will open without zone overlays.
-        </div>
-      )}
 
       {loading ? (
         <div className="ife-selector-loading">

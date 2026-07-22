@@ -30,7 +30,7 @@ export class OrganizationModel {
 
   static async findAll() {
     const [rows] = await pool.execute(
-      `SELECT id, name, slug, active, member_seat_limit, pdf_page_quota, pdf_pages_used, created_at, updated_at FROM organizations ORDER BY name ASC`
+      `SELECT id, name, slug, logo_url, active, member_seat_limit, pdf_page_quota, pdf_pages_used, created_at, updated_at FROM organizations ORDER BY name ASC`
     );
     return rows;
   }
@@ -38,7 +38,7 @@ export class OrganizationModel {
   /** Includes current subscription plan (if any) and subscription validity dates. */
   static async findAllWithPlan() {
     const [rows] = await pool.execute(
-      `SELECT o.id, o.name, o.slug, o.active, o.member_seat_limit, o.pdf_page_quota, o.pdf_pages_used,
+      `SELECT o.id, o.name, o.slug, o.logo_url, o.active, o.member_seat_limit, o.pdf_page_quota, o.pdf_pages_used,
               o.created_at, o.updated_at,
               os.plan_id, p.name AS plan_name,
               os.valid_from AS sub_valid_from, os.valid_until AS sub_valid_until
@@ -52,7 +52,7 @@ export class OrganizationModel {
 
   static async findById(id) {
     const [rows] = await pool.execute(
-      'SELECT id, name, slug, active, member_seat_limit, pdf_page_quota, pdf_pages_used, created_at, updated_at FROM organizations WHERE id = ?',
+      'SELECT id, name, slug, logo_url, active, member_seat_limit, pdf_page_quota, pdf_pages_used, created_at, updated_at FROM organizations WHERE id = ?',
       [id]
     );
     return rows[0] || null;
@@ -60,23 +60,23 @@ export class OrganizationModel {
 
   static async findBySlug(slug) {
     const [rows] = await pool.execute(
-      'SELECT id, name, slug, active, member_seat_limit, pdf_page_quota, pdf_pages_used, created_at, updated_at FROM organizations WHERE slug = ?',
+      'SELECT id, name, slug, logo_url, active, member_seat_limit, pdf_page_quota, pdf_pages_used, created_at, updated_at FROM organizations WHERE slug = ?',
       [slug]
     );
     return rows[0] || null;
   }
 
-  static async create({ name, slug, active = true, memberSeatLimit, pdfPageQuota }) {
+  static async create({ name, slug, active = true, memberSeatLimit, pdfPageQuota, logoUrl }) {
     const msl = OrganizationModel.normalizeMemberSeatLimit(memberSeatLimit);
     const pq = OrganizationModel.normalizePdfPageQuota(pdfPageQuota);
     const [result] = await pool.execute(
-      'INSERT INTO organizations (name, slug, active, member_seat_limit, pdf_page_quota, pdf_pages_used) VALUES (?, ?, ?, ?, ?, 0)',
-      [name, slug, active ? 1 : 0, msl, pq]
+      'INSERT INTO organizations (name, slug, logo_url, active, member_seat_limit, pdf_page_quota, pdf_pages_used) VALUES (?, ?, ?, ?, ?, ?, 0)',
+      [name, slug, logoUrl ?? null, active ? 1 : 0, msl, pq]
     );
     return await this.findById(result.insertId);
   }
 
-  static async update(id, { name, slug, active, memberSeatLimit, pdfPageQuota }) {
+  static async update(id, { name, slug, active, memberSeatLimit, pdfPageQuota, logoUrl }) {
     const updates = [];
     const values = [];
     if (name !== undefined) {
@@ -86,6 +86,10 @@ export class OrganizationModel {
     if (slug !== undefined) {
       updates.push('slug = ?');
       values.push(slug);
+    }
+    if (logoUrl !== undefined) {
+      updates.push('logo_url = ?');
+      values.push(logoUrl);
     }
     if (active !== undefined) {
       updates.push('active = ?');

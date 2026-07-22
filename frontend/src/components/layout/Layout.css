@@ -91,6 +91,7 @@
   .layout--org-admin,
   .layout--user {
     grid-template-columns: minmax(0, 1fr);
+    overflow-x: hidden;
   }
 
   .layout--org-admin > aside.sidebar,
@@ -100,7 +101,10 @@
     top: 0 !important;
     bottom: 0 !important;
     height: 100vh !important;
-    width: var(--sb-width) !important;
+    height: 100dvh !important;
+    /* Width is owned by each sidebar CSS (drawer: 80–85vw, max 320px) */
+    width: min(320px, 85vw) !important;
+    max-width: 320px;
     z-index: 200;
   }
 
@@ -109,8 +113,10 @@
     grid-column: 1;
     width: 100% !important;
     max-width: 100% !important;
+    min-width: 0;
     padding: 0;
     padding-top: 52px; /* room for the mobile hamburger button */
+    overflow-x: hidden;
   }
 }
 

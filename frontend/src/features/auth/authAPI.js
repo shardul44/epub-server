@@ -18,3 +18,21 @@ export const loginRequest = ({ email, password }) =>
  */
 export const fetchMeRequest = () =>
   api.get('/auth/me').then((res) => res.data?.data ?? res.data);
+
+/**
+ * POST /auth/me/avatar — upload or replace the current user's profile logo.
+ * @param {File} file
+ * @returns {Promise<object>} updated user
+ */
+export const uploadMyAvatarRequest = (file) => {
+  const formData = new FormData();
+  formData.append('avatar', file);
+  return api.post('/auth/me/avatar', formData).then((res) => res.data?.data ?? res.data);
+};
+
+/**
+ * DELETE /auth/me/avatar — remove the current user's profile logo.
+ * @returns {Promise<object>} updated user
+ */
+export const removeMyAvatarRequest = () =>
+  api.delete('/auth/me/avatar').then((res) => res.data?.data ?? res.data);

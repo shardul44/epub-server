@@ -38,7 +38,7 @@ import useLogout from '../../hooks/useLogout';
 import { hasAnyFeature, hasFeature } from '../../utils/features';
 
 import AppLogo from '../AppLogo';
-
+import SidebarOrgCard from './SidebarOrgCard';
 import { DashboardIcon, TeamUsersIcon, UsageIcon, AccessibilityIcon, InteractiveIcon, ConversionsIcon, ActivityIcon, UploadPdfIcon, ExportsIcon } from '../icons/SidebarIcons';
 
 import { TENANT_DASHBOARD } from '../../utils/authRedirect';
@@ -249,28 +249,6 @@ function SubNav({ to, label, isActive }) {
 
 
 
-function formatUserRole(role) {
-
-  if (!role) return '';
-
-  const map = {
-
-    org_admin: 'Org admin',
-
-    platform_admin: 'Platform admin',
-
-    user: 'Member',
-
-    member: 'Member',
-
-  };
-
-  return map[role] || role.replace(/_/g, ' ');
-
-}
-
-
-
 /* ─── main sidebar ────────────────────────────────────────────────────────── */
 
 
@@ -461,7 +439,11 @@ const OrgAdminSidebar = ({ onCollapse, pdfCount = 0, conversionCount = 0 }) => {
 
       >
 
-        <div className="user-sidebar-brand">
+        <Link
+          to={TENANT_DASHBOARD}
+          className="user-sidebar-brand"
+          aria-label="Go to dashboard"
+        >
 
           <div className="user-sidebar-brand-mark" aria-hidden>
 
@@ -479,7 +461,7 @@ const OrgAdminSidebar = ({ onCollapse, pdfCount = 0, conversionCount = 0 }) => {
 
           </div>
 
-        </div>
+        </Link>
 
 
 
@@ -769,45 +751,7 @@ const OrgAdminSidebar = ({ onCollapse, pdfCount = 0, conversionCount = 0 }) => {
 
         <div className="user-sidebar-footer">
 
-          {user && (
-
-            <div className="user-sidebar-user">
-
-              <div className="user-sidebar-avatar" aria-hidden>
-
-                {(user.name || user.email || 'A').charAt(0).toUpperCase()}
-
-              </div>
-
-              <div className="user-sidebar-user-info">
-
-                <span className="user-sidebar-user-name">
-
-                  {user.name || user.email?.split('@')[0] || 'Org Admin'}
-
-                </span>
-
-                {user.email && (
-
-                  <span className="user-sidebar-user-email">{user.email}</span>
-
-                )}
-
-                {user.role && (
-
-                  <span className="user-sidebar-user-status">
-
-                    {formatUserRole(user.role)}
-
-                  </span>
-
-                )}
-
-              </div>
-
-            </div>
-
-          )}
+          <SidebarOrgCard user={user} orgLabel="Admin" />
 
 
 

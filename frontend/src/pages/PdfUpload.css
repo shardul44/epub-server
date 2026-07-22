@@ -228,7 +228,7 @@
   width: 40px;
   height: 40px;
   border-radius: var(--radius-sm, 8px);
-  background: var(--brand-primary-light, #e8f5ec);
+  background: #f3f4f0; 
   color: var(--brand-primary, #3d7a52);
   display: flex;
   align-items: center;

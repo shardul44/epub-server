@@ -1,3 +1,5 @@
+@import './SidebarOrgCard.css';
+
 /*
  * Org admin rail — self-contained: `.layout--org-admin` shell + `user-sidebar-*`
  * Mirrors UserAppSidebar.css exactly; scoped to `.org-admin-sidebar` so Platform
@@ -237,6 +239,15 @@
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   text-decoration: none;
   margin-bottom: 4px;
+  cursor: pointer;
+  color: inherit;
+  transition: background 0.2s ease;
+}
+
+.layout--org-admin aside.sidebar.org-admin-sidebar .user-sidebar-brand:hover {
+  background: var(--user-sb-glass-bg-hover);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
 }
 
 .org-admin-sidebar .user-sidebar-brand-mark {
@@ -352,109 +363,39 @@
   border-top: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-/* ── Footer + signed-in strip ── */
+/* ── Footer + organization card ── */
 .org-admin-sidebar .user-sidebar-footer {
   padding: 14px 16px 16px;
   border-top: 1px solid rgba(255, 255, 255, 0.1);
   background: var(--user-sb-footer-bg);
   display: flex;
   flex-direction: column;
-  gap: 12px;
-}
-
-.org-admin-sidebar .user-sidebar-user {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px;
-  background: var(--user-sb-profile-bg);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: var(--radius-md);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
-}
-
-.org-admin-sidebar .user-sidebar-avatar {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: #ffffff; 
-  color: #003317;
-  font-size: 15px;
-  font-weight: var(--app-weight-bold, 700);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  box-shadow:
-    0 2px 8px rgba(0, 0, 0, 0.15),
-    inset 0 1px 0 rgba(255, 255, 255, 0.25);
-}
-
-.org-admin-sidebar .user-sidebar-user-info {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-  overflow: hidden;
-}
-
-.org-admin-sidebar .user-sidebar-user-name {
-  font-size: 13px;
-  font-style: Semi Bold;
-  font-weight: var(--app-weight-semibold, 600);
-  color: #87BA17;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.org-admin-sidebar .user-sidebar-user-email {
-  font-size: var(--text-sm, 11px);
-  font-weight: var(--app-weight-normal, 400);
-  color: #D9D9D9;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.org-admin-sidebar .user-sidebar-user-status {
-  display: inline-flex;
-  align-self: flex-start;
-  margin-top: 4px;
-  padding: 2px 8px;
-  border-radius: 4px;
-  background: rgba(255, 255, 255, 0.1);
-  font-size: var(--text-xs, 9px);
-  font-weight: var(--app-weight-bold, 700);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.72);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  gap: 10px;
 }
 
 .org-admin-sidebar .user-sidebar-logout.navbar-logout-btn {
   width: 100%;
   justify-content: center;
-  background: #003317 !important;
-  color: #87BA17 !important;
-  border: 1px solid #003317 !important;
+  background: #051d14 !important;
+  color: #76b82a !important;
+  border: 1px solid #051d14 !important;
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  border-radius: var(--radius-md) !important;
+  border-radius: 16px !important;
   font-size: var(--text-md, 14px);
   font-weight: var(--app-weight-medium, 500);
   padding: 11px 16px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+  box-shadow:
+    0 2px 12px rgba(0, 0, 0, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04) !important;
   transform: none;
 }
 
 .org-admin-sidebar .user-sidebar-logout.navbar-logout-btn:hover {
-  background: #003317 !important;
-  color: #87BA17 !important;
-  border-color: #003317 !important;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1) !important;
+  background: #062818 !important;
+  color: #84cc16 !important;
+  border-color: #062818 !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.14) !important;
   transform: none;
 }
 
@@ -587,7 +528,10 @@
 :is(.layout--org-admin).layout--sb-collapsed aside.sidebar.org-admin-sidebar .user-sidebar-label,
 :is(.layout--org-admin).layout--sb-collapsed aside.sidebar.org-admin-sidebar .user-sidebar-badge,
 :is(.layout--org-admin).layout--sb-collapsed aside.sidebar.org-admin-sidebar .user-sidebar-brand-text,
-:is(.layout--org-admin).layout--sb-collapsed aside.sidebar.org-admin-sidebar .user-sidebar-user-info,
+:is(.layout--org-admin).layout--sb-collapsed aside.sidebar.org-admin-sidebar .user-sidebar-org-card__org-name,
+:is(.layout--org-admin).layout--sb-collapsed aside.sidebar.org-admin-sidebar .user-sidebar-org-card__org-label,
+:is(.layout--org-admin).layout--sb-collapsed aside.sidebar.org-admin-sidebar .user-sidebar-org-card__divider,
+:is(.layout--org-admin).layout--sb-collapsed aside.sidebar.org-admin-sidebar .user-sidebar-org-card__member,
 :is(.layout--org-admin).layout--sb-collapsed aside.sidebar.org-admin-sidebar .user-sidebar-logout > span {
   display: none !important;
 }
@@ -597,9 +541,9 @@
   padding: 16px 8px;
 }
 
-:is(.layout--org-admin).layout--sb-collapsed aside.sidebar.org-admin-sidebar .user-sidebar-user {
-  justify-content: center;
-  padding: 8px;
+:is(.layout--org-admin).layout--sb-collapsed aside.sidebar.org-admin-sidebar .user-sidebar-org-card {
+  padding: 10px;
+  border-radius: 16px;
 }
 
 :is(.layout--org-admin).layout--sb-collapsed aside.sidebar.org-admin-sidebar .user-sidebar-footer {
@@ -610,6 +554,7 @@
 :is(.layout--org-admin).layout--sb-collapsed aside.sidebar.org-admin-sidebar .user-sidebar-logout {
   justify-content: center;
   padding: 10px;
+  border-radius: 12px !important;
 }
 
 /* ── Tablet + mobile: off-canvas drawer (≤1024px) ── */
@@ -702,8 +647,22 @@
   }
 
   .layout--org-admin aside.sidebar.org-admin-sidebar .user-sidebar-brand-text,
-  .layout--org-admin aside.sidebar.org-admin-sidebar .user-sidebar-user-info {
+  .layout--org-admin aside.sidebar.org-admin-sidebar .user-sidebar-org-card__org-name,
+  .layout--org-admin aside.sidebar.org-admin-sidebar .user-sidebar-org-card__org-label,
+  .layout--org-admin aside.sidebar.org-admin-sidebar .user-sidebar-org-card__divider,
+  .layout--org-admin aside.sidebar.org-admin-sidebar .user-sidebar-org-card__member {
     display: flex !important;
+  }
+
+  .layout--org-admin aside.sidebar.org-admin-sidebar .user-sidebar-org-card__org-label,
+  .layout--org-admin aside.sidebar.org-admin-sidebar .user-sidebar-org-card__divider,
+  .layout--org-admin aside.sidebar.org-admin-sidebar .user-sidebar-org-card__member-name,
+  .layout--org-admin aside.sidebar.org-admin-sidebar .user-sidebar-org-card__badge {
+    display: block !important;
+  }
+
+  .layout--org-admin aside.sidebar.org-admin-sidebar .user-sidebar-org-card__badge {
+    display: inline-flex !important;
   }
 
   .layout--org-admin aside.sidebar.org-admin-sidebar .user-sidebar-logout > span {

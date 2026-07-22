@@ -153,9 +153,9 @@
   font-weight: var(--app-weight-bold, 700);
   letter-spacing: var(--tracking-caps, 0.1em);
   text-transform: uppercase;
-  color: var(--brand-primary-hover, #2d5f3f);
-  background: var(--brand-primary-light, #e8f5ec);
-  border: 1px solid var(--brand-primary-mid, #b8dcc4);
+  color: var(--brand-primary-hover, #2d5f3f); 
+  background: #87BA17;
+  border: 1px solid #87BA17; 
   border-radius: var(--radius-pill, 999px);
   padding: 4px 10px;
   width: fit-content;

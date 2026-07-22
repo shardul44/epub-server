@@ -155,12 +155,13 @@
 }
 
 /* ── Mobile responsiveness ───────────────────────────────────── */
-@media (max-width: 640px) {
+@media (max-width: 768px) {
   .qa-fab-root {
-    right: 16px;
-    bottom: 104px;
+    right: max(14px, env(safe-area-inset-right));
+    bottom: max(20px, env(safe-area-inset-bottom));
     width: 56px;
     height: 56px;
+    z-index: 80; /* below sidebar overlay (950+) */
   }
 
   .qa-fab-main {
@@ -169,27 +170,37 @@
   }
 
   .qa-fab-action {
-    /* root 56x56, icon 40 → offset = 8px */
     bottom: 8px;
     right: 8px;
     gap: 8px;
   }
 
   .qa-fab-action-btn {
-    width: 40px;
-    height: 40px;
+    width: 44px;
+    height: 44px;
   }
 
   .qa-fab-action-label {
     font-size: 11px;
     padding: 5px 10px;
+    max-width: min(160px, 42vw);
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+@media (max-width: 640px) {
+  .qa-fab-root {
+    right: max(12px, env(safe-area-inset-right));
+    bottom: max(16px, env(safe-area-inset-bottom));
   }
 }
 
 @media (max-width: 380px) {
   .qa-fab-action-label {
-    font-size: 11.5px;
+    font-size: 11px;
     padding: 5px 10px;
+    max-width: min(140px, 48vw);
   }
 }
 

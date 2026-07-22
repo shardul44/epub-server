@@ -2,7 +2,7 @@
  * useOrgActivitiesQuery — fetches org activity log.
  *
  * Fetches GET /activities?limit=100 and caches under ['org-team', 'activities'].
- * Lazy by default — only fetches when enabled=true (e.g. when audit modal opens).
+ * Lazy by default — pass enabled=true when activities are needed (e.g. Org Team sidebar).
  *
  * @returns {{ activities, isLoading, error }}
  */

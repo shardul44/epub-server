@@ -1,7 +1,9 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Users, Trash2, X } from 'lucide-react';
+import { Users, Trash2, X, Pencil, Eye, EyeOff } from 'lucide-react';
 import { adminService } from '../../services/adminService';
 import ConfirmModal from '../../components/Loadingmodal';
+import OrgLogoAvatar from '../../components/admin/OrgLogoAvatar';
+import OrgLogoUpload from '../../components/admin/OrgLogoUpload';
 import useAppDispatch from '../../hooks/useAppDispatch';
 import { showToast } from '../../slices/uiSlice';
 import './AdminOrganizations.css';
@@ -52,6 +54,16 @@ export default function AdminOrganizations() {
   const [pdfPageQuota, setPdfPageQuota] = useState('');
   const [validFrom, setValidFrom] = useState('');
   const [validUntil, setValidUntil] = useState('');
+  const [createLogoFile, setCreateLogoFile] = useState(null);
+  const [createLogoError, setCreateLogoError] = useState('');
+
+  const [editTarget, setEditTarget] = useState(null);
+  const [editName, setEditName] = useState('');
+  const [editLogoFile, setEditLogoFile] = useState(null);
+  const [editRemoveLogo, setEditRemoveLogo] = useState(false);
+  const [editLogoError, setEditLogoError] = useState('');
+  const [editError, setEditError] = useState('');
+  const [editSaving, setEditSaving] = useState(false);
 
   const [usersModalOrg, setUsersModalOrg] = useState(null);
   const [usersModalError, setUsersModalError] = useState('');
@@ -60,6 +72,7 @@ export default function AdminOrganizations() {
   const [adminName, setAdminName] = useState('');
   const [adminEmail, setAdminEmail] = useState('');
   const [adminPassword, setAdminPassword] = useState('');
+  const [showAdminPassword, setShowAdminPassword] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
 
@@ -133,12 +146,18 @@ export default function AdminOrganizations() {
         validFrom: vf,
         validUntil: vu,
       };
-      await adminService.createOrganization(payload);
+      const created = await adminService.createOrganization(payload);
+      const orgId = created?.organization?.id ?? created?.id;
+      if (createLogoFile && orgId) {
+        await adminService.uploadOrganizationLogo(orgId, createLogoFile);
+      }
       setName('');
       setMemberSeatLimit('');
       setPdfPageQuota('');
       setValidFrom('');
       setValidUntil('');
+      setCreateLogoFile(null);
+      setCreateLogoError('');
       await load();
     } catch (err) {
       setError(err.response?.data?.error || err.message);
@@ -178,6 +197,7 @@ export default function AdminOrganizations() {
     setAdminName('');
     setAdminEmail('');
     setAdminPassword('');
+    setShowAdminPassword(false);
   };
 
   const openManageUsers = async (org) => {
@@ -187,6 +207,7 @@ export default function AdminOrganizations() {
     setAdminName('');
     setAdminEmail('');
     setAdminPassword('');
+    setShowAdminPassword(false);
     setUsersLoading(true);
     try {
       const users = await adminService.getOrgUsers(org.id);
@@ -202,6 +223,57 @@ export default function AdminOrganizations() {
   const requestDelete = (org) => {
     setError('');
     setDeleteTarget(org);
+  };
+
+  const openEdit = (org) => {
+    closeGlobalSearch();
+    setEditTarget(org);
+    setEditName(org.name || '');
+    setEditLogoFile(null);
+    setEditRemoveLogo(false);
+    setEditLogoError('');
+    setEditError('');
+  };
+
+  const closeEdit = (force = false) => {
+    if (editSaving && !force) return;
+    setEditTarget(null);
+    setEditName('');
+    setEditLogoFile(null);
+    setEditRemoveLogo(false);
+    setEditLogoError('');
+    setEditError('');
+  };
+
+  const saveEdit = async () => {
+    if (!editTarget) return;
+    setEditError('');
+    setEditLogoError('');
+    const trimmed = String(editName).trim();
+    if (!trimmed) {
+      setEditError('Organization name is required');
+      return;
+    }
+    setEditSaving(true);
+    try {
+      const nameChanged = trimmed !== editTarget.name;
+      if (nameChanged) {
+        await adminService.updateOrganization(editTarget.id, { name: trimmed });
+      }
+      if (editRemoveLogo && editTarget.logoUrl) {
+        await adminService.removeOrganizationLogo(editTarget.id);
+      } else if (editLogoFile) {
+        await adminService.uploadOrganizationLogo(editTarget.id, editLogoFile);
+      }
+      dispatch(showToast({ type: 'success', message: `${trimmed} updated.` }));
+      closeEdit(true);
+      await load();
+    } catch (e) {
+      const msg = e.response?.data?.error || e.message;
+      setEditError(msg);
+    } finally {
+      setEditSaving(false);
+    }
   };
 
   const confirmDelete = async () => {
@@ -249,6 +321,7 @@ export default function AdminOrganizations() {
       setAdminName('');
       setAdminEmail('');
       setAdminPassword('');
+      setShowAdminPassword(false);
       const users = await adminService.getOrgUsers(usersModalOrg.id);
       setOrgAdmins((users || []).filter((u) => u.role === 'org_admin'));
     } catch (e) {
@@ -365,7 +438,7 @@ export default function AdminOrganizations() {
                     required
                   />
                 </div>
-                <span className="aorg-hint">Subscription start (YYYY-MM-DD).</span>
+                <span className="aorg-hint">Subscription start (DD-MM-YYYY).</span>
               </div>
               <div className="aorg-field">
                 <label className="aorg-label" htmlFor="aorg-quota">
@@ -403,6 +476,19 @@ export default function AdminOrganizations() {
                 </div>
                 <span className="aorg-hint">Must be on or after valid from.</span>
               </div>
+              <div className="aorg-field aorg-field--full">
+                <OrgLogoUpload
+                  inputId="aorg-create-logo"
+                  orgName={nameTrimmed || 'Organization'}
+                  file={createLogoFile}
+                  onFileChange={(f) => {
+                    setCreateLogoFile(f);
+                    if (f) setCreateLogoError('');
+                  }}
+                  error={createLogoError}
+                  onError={setCreateLogoError}
+                />
+              </div>
             </div>
             <div className="aorg-form-actions">
               <button type="submit" className="aorg-btn-create" disabled={submitting || !canCreate}>
@@ -423,6 +509,7 @@ export default function AdminOrganizations() {
             <table className="aorg-table">
               <thead>
                 <tr>
+                  <th className="aorg-logo-col">Logo</th>
                   <th>Name</th>
                   <th>Slug</th>
                   <th>Plan</th>
@@ -438,6 +525,9 @@ export default function AdminOrganizations() {
               <tbody>
                 {list.map((o) => (
                   <tr key={o.id}>
+                    <td className="aorg-logo-col">
+                      <OrgLogoAvatar name={o.name} logoUrl={o.logoUrl} size={40} />
+                    </td>
                     <td className="aorg-name">{o.name}</td>
                     <td className="aorg-slug">{o.slug || '—'}</td>
                     <td>
@@ -466,6 +556,10 @@ export default function AdminOrganizations() {
                     </td>
                     <td>
                       <div className="aorg-actions">
+                        <button type="button" className="aorg-btn-ghost" onClick={() => openEdit(o)}>
+                          <Pencil size={16} aria-hidden />
+                          Edit
+                        </button>
                         <button type="button" className="aorg-btn-ghost" onClick={() => openManageUsers(o)}>
                           <Users size={16} aria-hidden />
                           Users
@@ -492,6 +586,89 @@ export default function AdminOrganizations() {
             )}
           </div>
         </section>
+
+        {editTarget && (
+          <div
+            className="aorg-modal-backdrop"
+            role="presentation"
+            onMouseDown={(e) => e.stopPropagation()}
+            onClick={(e) => e.target === e.currentTarget && closeEdit()}
+          >
+            <div
+              className="aorg-modal"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="aorg-edit-modal-title"
+              onMouseDown={(e) => e.stopPropagation()}
+            >
+              <div className="aorg-modal-head">
+                <div>
+                  <h3 id="aorg-edit-modal-title">Edit organization</h3>
+                  <p className="aorg-modal-meta">{editTarget.slug}</p>
+                </div>
+                <button
+                  type="button"
+                  className="aorg-modal-close"
+                  onClick={closeEdit}
+                  disabled={editSaving}
+                  aria-label="Close"
+                >
+                  <X size={18} aria-hidden />
+                </button>
+              </div>
+
+              {editError && <div className="aorg-modal-error">{editError}</div>}
+
+              <div className="aorg-modal-form">
+                <div className="aorg-field">
+                  <label className="aorg-label" htmlFor="aorg-edit-name">
+                    Organization name<span className="aorg-req">*</span>
+                  </label>
+                  <input
+                    id="aorg-edit-name"
+                    className="aorg-input"
+                    value={editName}
+                    onChange={(e) => setEditName(e.target.value)}
+                    placeholder="Organization name"
+                    required
+                  />
+                </div>
+                <OrgLogoUpload
+                  inputId="aorg-edit-logo"
+                  orgName={editName || editTarget.name}
+                  file={editLogoFile}
+                  existingLogoUrl={editTarget.logoUrl}
+                  removeExisting={editRemoveLogo}
+                  onFileChange={(f) => {
+                    setEditLogoFile(f);
+                    if (f) {
+                      setEditRemoveLogo(false);
+                      setEditLogoError('');
+                    }
+                  }}
+                  onRemoveExisting={() => {
+                    setEditRemoveLogo(true);
+                    setEditLogoFile(null);
+                    setEditLogoError('');
+                  }}
+                  error={editLogoError}
+                  onError={setEditLogoError}
+                />
+              </div>
+
+              <div className="aorg-modal-actions">
+                <button
+                  type="button"
+                  className="aorg-btn-primary-sm"
+                  onClick={saveEdit}
+                  disabled={editSaving || !String(editName).trim()}
+                >
+                  {editSaving ? 'Saving…' : 'Save changes'}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
 
         {usersModalOrg && (
           <div
@@ -562,14 +739,24 @@ export default function AdminOrganizations() {
                       <label className="aorg-label" htmlFor="aorg-admin-pass">
                         Password
                       </label>
-                      <input
-                        id="aorg-admin-pass"
-                        className="aorg-input"
-                        type="password"
-                        placeholder="Password"
-                        value={adminPassword}
-                        onChange={(e) => setAdminPassword(e.target.value)}
-                      />
+                      <div className="aorg-input-with-icon">
+                        <input
+                          id="aorg-admin-pass"
+                          className="aorg-input"
+                          type={showAdminPassword ? 'text' : 'password'}
+                          placeholder="Password"
+                          value={adminPassword}
+                          onChange={(e) => setAdminPassword(e.target.value)}
+                        />
+                        <button
+                          type="button"
+                          className="aorg-input-icon-btn"
+                          onClick={() => setShowAdminPassword((v) => !v)}
+                          aria-label={showAdminPassword ? 'Hide password' : 'Show password'}
+                        >
+                          {showAdminPassword ? <EyeOff size={16} aria-hidden /> : <Eye size={16} aria-hidden />}
+                        </button>
+                      </div>
                     </div>
                     <button type="button" className="aorg-btn-primary-sm" onClick={createOrgAdmin}>
                       Create org admin

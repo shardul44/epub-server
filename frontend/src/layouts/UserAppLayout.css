@@ -7,6 +7,7 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  overflow-x: hidden;
   padding: 0 !important;
 }
 
@@ -19,6 +20,13 @@
   overflow-x: hidden;
   overflow-y: auto;
   box-sizing: border-box;
+}
+
+@media (max-width: 768px) {
+  .main-content--user .user-app-scroll {
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+  }
 }
 
 .main-content--user:has(.user-app-scroll > .sync-studio),

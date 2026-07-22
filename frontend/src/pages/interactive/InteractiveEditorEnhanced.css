@@ -71,23 +71,6 @@
   gap: 20px;
   flex-wrap: wrap;
 }
-
-.iee-back {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--iee-accent);
-  text-decoration: none;
-  transition: color 0.15s ease, transform 0.15s ease;
-  margin-bottom: 6px;
-}
-
-.iee-back:hover {
-  color: var(--brand-primary-hover, #2d5f3f);
-}
-
 .iee-title-row {
   display: flex;
   align-items: center;
@@ -154,24 +137,26 @@
 }
 
 .iee-btn-primary {
-  background: var(--brand-primary-gradient, linear-gradient(135deg, #4a9162 0%, #3d7a52 50%, #2d5f3f 100%));
+  background: #87BA17;
   color: #fff;
-  box-shadow: 0 4px 14px var(--brand-primary-shadow, rgba(61, 122, 82, 0.22));
+  box-shadow: 0 4px 14px rgba(135, 186, 23, 0.22);
 }
 
 .iee-btn-primary:hover {
-  box-shadow: 0 6px 18px rgba(61, 122, 82, 0.3);
+  box-shadow: 0 6px 18px rgba(135, 186, 23, 0.3);
+  background: #66940e; 
+  color: #ffffff;
 }
 
 .iee-btn-ghost {
-  background: var(--iee-surface);
+  background: #ffffff;
   color: var(--iee-text);
   border: 1px solid var(--iee-border);
 }
 
 .iee-btn-ghost:hover {
   background: var(--iee-surface-2);
-  border-color: var(--brand-primary-mid, #b8dcc4);
+  border-color: #87BA17;
 }
 
 .iee-btn-danger {
@@ -202,9 +187,9 @@
 }
 
 .iee-icon-btn:hover {
-  color: var(--iee-accent);
-  border-color: var(--brand-primary-mid, #b8dcc4);
-  background: var(--iee-accent-soft);
+  color: #ffffff;
+  border-color: #87BA17;
+  background: #87BA17;
 }
 
 .iee-icon-btn--danger:hover {
@@ -486,8 +471,8 @@
 }
 
 .iee-chapter-item.is-active {
-  background: var(--iee-accent-soft);
-  border-color: var(--brand-primary-mid, #b8dcc4);
+  background: #ffffff;
+  border-color: #87BA17;
   box-shadow: 0 0 0 1px rgba(61, 122, 82, 0.2);
 }
 
@@ -507,8 +492,8 @@
 }
 
 .iee-chapter-item.is-active .iee-chapter-num {
-  background: var(--iee-accent);
-  border-color: var(--iee-accent);
+  background: #87BA17;
+  border-color: #87BA17;
   color: #fff;
 }
 
@@ -713,9 +698,9 @@
 
 .iee-block-card:hover,
 .iee-block-row:hover {
-  border-color: var(--brand-primary-mid, #b8dcc4);
+  border-color: #87BA17;
   background: #fff;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 2px 8px rgba(135, 186, 23, 0.04);  
 }
 
 .iee-block-card--h5p {
@@ -869,7 +854,7 @@
 }
 
 .iee-block-actions {
-  flex-shrink: 0;
+  flex-shrink: 0; 
 }
 
 /* —— Compose section —— */

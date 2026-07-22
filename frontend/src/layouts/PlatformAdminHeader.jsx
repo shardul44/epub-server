@@ -6,6 +6,11 @@ import { adminService } from '../services/adminService';
 import AdminGlobalSearch from '../components/admin/AdminGlobalSearch';
 import './PlatformAdminHeader.css';
 
+const NOTIF_CLEARED_KEY = 'pah-notif-cleared-ids';
+const NOTIF_READ_KEY = 'pah-notif-read-ids';
+const NOTIF_BADGE_KEY = 'pah-notif-badge-suppressed';
+const NOTIF_PENDING_SNAP_KEY = 'pah-notif-pending-snapshot';
+
 function fmtTimeAgo(d) {
   if (!d) return '';
   const t = new Date(d);
@@ -17,12 +22,52 @@ function fmtTimeAgo(d) {
   return t.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 }
 
+function loadIdSet(key) {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return new Set();
+    const arr = JSON.parse(raw);
+    return new Set((Array.isArray(arr) ? arr : []).map(String));
+  } catch {
+    return new Set();
+  }
+}
+
+function saveIdSet(key, idSet) {
+  try {
+    localStorage.setItem(key, JSON.stringify([...idSet].map(String)));
+  } catch {
+    /* ignore quota / private mode */
+  }
+}
+
+function loadBool(key) {
+  try {
+    return localStorage.getItem(key) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function loadNumber(key, fallback = 0) {
+  try {
+    const n = Number(localStorage.getItem(key));
+    return Number.isFinite(n) ? n : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
 /**
  * Sticky top bar for platform administrators — title, global search field,
  * and utility actions.
  */
 export default function PlatformAdminHeader() {
   const [notifOpen, setNotifOpen] = useState(false);
+  const [badgeSuppressed, setBadgeSuppressed] = useState(() => loadBool(NOTIF_BADGE_KEY));
+  const [clearedIds, setClearedIds] = useState(() => loadIdSet(NOTIF_CLEARED_KEY));
+  const [readIds, setReadIds] = useState(() => loadIdSet(NOTIF_READ_KEY));
+  const pendingSnapshotRef = useRef(loadNumber(NOTIF_PENDING_SNAP_KEY, 0));
   const notifWrapRef = useRef(null);
 
   const { data: pendingCount = 0 } = useQuery({
@@ -58,6 +103,41 @@ export default function PlatformAdminHeader() {
   });
 
   useEffect(() => {
+    const prev = pendingSnapshotRef.current;
+    // Only revive the badge when new pending requests arrive (count went up).
+    if (prev > 0 && pendingCount > prev) {
+      setBadgeSuppressed(false);
+      try {
+        localStorage.setItem(NOTIF_BADGE_KEY, '0');
+      } catch {
+        /* ignore */
+      }
+    }
+    pendingSnapshotRef.current = pendingCount;
+    try {
+      localStorage.setItem(NOTIF_PENDING_SNAP_KEY, String(pendingCount));
+    } catch {
+      /* ignore */
+    }
+  }, [pendingCount]);
+
+  useEffect(() => {
+    saveIdSet(NOTIF_CLEARED_KEY, clearedIds);
+  }, [clearedIds]);
+
+  useEffect(() => {
+    saveIdSet(NOTIF_READ_KEY, readIds);
+  }, [readIds]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(NOTIF_BADGE_KEY, badgeSuppressed ? '1' : '0');
+    } catch {
+      /* ignore */
+    }
+  }, [badgeSuppressed]);
+
+  useEffect(() => {
     if (!notifOpen) return undefined;
     const onDoc = (e) => {
       if (notifWrapRef.current && !notifWrapRef.current.contains(e.target)) {
@@ -82,7 +162,42 @@ export default function PlatformAdminHeader() {
     });
   };
 
-  const badge = pendingCount > 0 ? (pendingCount > 99 ? '99+' : String(pendingCount)) : null;
+  const visibleNotifications = notifications.filter((n) => !clearedIds.has(String(n.id)));
+  const hasVisible = visibleNotifications.length > 0;
+  const hasUnread = visibleNotifications.some((n) => !readIds.has(String(n.id)));
+
+  const markAllRead = (items) => {
+    setReadIds((prev) => {
+      const next = new Set(prev);
+      for (const n of items) next.add(String(n.id));
+      return next;
+    });
+    setBadgeSuppressed(true);
+    pendingSnapshotRef.current = pendingCount;
+    try {
+      localStorage.setItem(NOTIF_PENDING_SNAP_KEY, String(pendingCount));
+      localStorage.setItem(NOTIF_BADGE_KEY, '1');
+    } catch {
+      /* ignore */
+    }
+  };
+
+  const handleMarkAll = () => {
+    markAllRead(visibleNotifications);
+  };
+
+  const handleClear = () => {
+    const items = visibleNotifications;
+    markAllRead(items);
+    setClearedIds((prev) => {
+      const next = new Set(prev);
+      for (const n of items) next.add(String(n.id));
+      return next;
+    });
+  };
+
+  const showBadge = !badgeSuppressed && pendingCount > 0;
+  const badge = showBadge ? (pendingCount > 99 ? '99+' : String(pendingCount)) : null;
 
   return (
     <header className="pah" role="banner">
@@ -113,23 +228,43 @@ export default function PlatformAdminHeader() {
           {notifOpen && (
             <div className="pah-notif-panel" role="dialog" aria-label="Recent notifications">
               <div className="pah-notif-head">
-                <h2 className="pah-notif-title">Notifications</h2>
-                {pendingCount > 0 && (
-                  <span className="pah-notif-pending-pill">{pendingCount} pending</span>
-                )}
+                <div className="pah-notif-head-left">
+                  <h2 className="pah-notif-title">Notifications</h2>
+                  {!badgeSuppressed && pendingCount > 0 && (
+                    <span className="pah-notif-pending-pill">{pendingCount} pending</span>
+                  )}
+                </div>
+                <div className="pah-notif-actions">
+                  <button
+                    type="button"
+                    className="pah-notif-action-btn"
+                    onClick={handleMarkAll}
+                    disabled={!hasVisible || !hasUnread}
+                  >
+                    Mark all
+                  </button>
+                  <button
+                    type="button"
+                    className="pah-notif-action-btn"
+                    onClick={handleClear}
+                    disabled={!hasVisible}
+                  >
+                    Clear
+                  </button>
+                </div>
               </div>
 
               {notifLoading ? (
                 <p className="pah-notif-empty">Loading…</p>
-              ) : notifications.length === 0 ? (
+              ) : visibleNotifications.length === 0 ? (
                 <p className="pah-notif-empty">No plan or quota requests yet.</p>
               ) : (
                 <ul className="pah-notif-list">
-                  {notifications.map((req) => (
+                  {visibleNotifications.map((req) => (
                     <li key={req.id}>
                       <Link
                         to="/admin/plan-requests"
-                        className="pah-notif-item"
+                        className={`pah-notif-item${readIds.has(String(req.id)) ? ' pah-notif-item--read' : ''}`}
                         onClick={() => setNotifOpen(false)}
                       >
                         <span

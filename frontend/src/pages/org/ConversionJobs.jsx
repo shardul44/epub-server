@@ -11,6 +11,14 @@ import {
   FileText,
   CheckCircle2,
   Mic2,
+  Filter,
+  ChevronDown,
+  Clock,
+  Loader2,
+  CircleCheck,
+  CircleX,
+  Ban,
+  Layers,
 } from 'lucide-react';
 import { useListScope } from '../../context/ListScopeContext';
 import { useAuth } from '../../context/AuthContext';
@@ -29,6 +37,7 @@ import {
   setStatusFilter,
   clearActionError,
 } from '../../features/conversions/conversionsSlice';
+import { showToast } from '../../slices/uiSlice';
 import JobCard, { JobGrid } from '../../components/JobCard';
 import { jobDisplayFileName } from '../../components/admin/conversionJobDisplay';
 import ConfirmModal from '../../components/Loadingmodal';
@@ -37,6 +46,15 @@ import './ConversionJobs.css';
 /* ─── Constants ───────────────────────────────────────────────── */
 const MAX_RETRIES = 3;
 const ITEMS_PER_PAGE = 9;
+
+const STATUS_FILTER_OPTIONS = [
+  { value: 'all',         label: 'All statuses',  icon: Layers,      tone: 'all' },
+  { value: 'PENDING',     label: 'Pending',       icon: Clock,       tone: 'pending' },
+  { value: 'IN_PROGRESS', label: 'In Progress',   icon: Loader2,     tone: 'progress' },
+  { value: 'COMPLETED',   label: 'Completed',     icon: CircleCheck, tone: 'success' },
+  { value: 'FAILED',      label: 'Failed',        icon: CircleX,     tone: 'danger' },
+  { value: 'CANCELLED',   label: 'Cancelled',     icon: Ban,         tone: 'muted' },
+];
 
 /* ─── Helpers ─────────────────────────────────────────────────── */
 const STATUS_CLASS = {
@@ -251,13 +269,35 @@ const ConversionJobs = () => {
   // ── Local UI state (ephemeral — not worth persisting) ─────────
   const [deleteModal, setDeleteModal] = useState({ open: false, job: null, loading: false });
   const [currentPage, setCurrentPage] = useState(1);
+  const [statusMenuOpen, setStatusMenuOpen] = useState(false);
+  const statusFilterRef = useRef(null);
   const suppressAutoFocusRef = useRef(false);
+  const prevRunningCountRef = useRef(null);
 
   // ── React Query (server state) ────────────────────────────────
-  const { jobs, isPending, isLoading: loading, error: pollError, refresh } = useConversionsQuery({
+  const { jobs, allJobs, isPending, isLoading: loading, error: pollError, refresh } = useConversionsQuery({
     statusFilter,
     excludeEpubImports: true,
   });
+
+  // Close status filter on outside click / Escape
+  useEffect(() => {
+    if (!statusMenuOpen) return undefined;
+    const onPointerDown = (e) => {
+      if (statusFilterRef.current && !statusFilterRef.current.contains(e.target)) {
+        setStatusMenuOpen(false);
+      }
+    };
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setStatusMenuOpen(false);
+    };
+    document.addEventListener('mousedown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [statusMenuOpen]);
 
   // If another page redirects here (e.g. editor opened while job is still running),
   // focus that job and switch filter to show the converting job.
@@ -320,6 +360,16 @@ const ConversionJobs = () => {
   const displayError   = actionError || pollError;
   const totalPages = Math.max(1, Math.ceil(jobs.length / ITEMS_PER_PAGE));
   const paginatedJobs = jobs.slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE);
+  const statusCounts = useMemo(() => {
+    const counts = { all: allJobs.length };
+    for (const job of allJobs) {
+      const key = job.status;
+      if (key) counts[key] = (counts[key] || 0) + 1;
+    }
+    return counts;
+  }, [allJobs]);
+  const activeStatusOption = STATUS_FILTER_OPTIONS.find((o) => o.value === statusFilter)
+    ?? STATUS_FILTER_OPTIONS[0];
   const pageNumbers = useMemo(() => {
     if (totalPages <= 7) {
       return Array.from({ length: totalPages }, (_, idx) => idx + 1);
@@ -336,6 +386,20 @@ const ConversionJobs = () => {
 
     return pages;
   }, [currentPage, totalPages]);
+
+  /* Notify via toast when jobs start running (replaces inline cj-alert--running) */
+  useEffect(() => {
+    if (isPending && jobs.length === 0) return;
+
+    const prev = prevRunningCountRef.current;
+    if (runningCount > 0 && (prev === null || prev === 0)) {
+      dispatch(showToast({
+        type: 'info',
+        message: `${runningCount} conversion job${runningCount > 1 ? 's' : ''} currently running`,
+      }));
+    }
+    prevRunningCountRef.current = runningCount;
+  }, [runningCount, dispatch, isPending, jobs.length]);
 
   useEffect(() => {
     setCurrentPage(1);
@@ -371,19 +435,79 @@ const ConversionJobs = () => {
           )}
         </div>
         <div className="cj-topnav-right">
-          <select
-            className="cj-select"
-            value={statusFilter}
-            onChange={e => dispatch(setStatusFilter(e.target.value))}
-            aria-label="Filter by status"
-          >
-            <option value="all">All statuses</option>
-            <option value="PENDING">Pending</option>
-            <option value="IN_PROGRESS">In Progress</option>
-            <option value="COMPLETED">Completed</option>
-            <option value="FAILED">Failed</option>
-            <option value="CANCELLED">Cancelled</option>
-          </select>
+          <div className="cj-filter" ref={statusFilterRef}>
+            <button
+              type="button"
+              className={`cj-filter-trigger${statusMenuOpen ? ' cj-filter-trigger--open' : ''}${statusFilter !== 'all' ? ' cj-filter-trigger--active' : ''}`}
+              onClick={() => setStatusMenuOpen((o) => !o)}
+              aria-expanded={statusMenuOpen}
+              aria-haspopup="listbox"
+              aria-label="Filter by status"
+            >
+              <Filter size={14} />
+              <span className="cj-filter-trigger-label">{activeStatusOption.label}</span>
+              {statusFilter !== 'all' && (
+                <span className="cj-filter-trigger-count">
+                  {statusCounts[statusFilter] ?? 0}
+                </span>
+              )}
+              <ChevronDown
+                size={14}
+                className={`cj-filter-chevron${statusMenuOpen ? ' cj-filter-chevron--open' : ''}`}
+              />
+            </button>
+
+            {statusMenuOpen && (
+              <div className="cj-filter-menu" role="listbox" aria-label="Status filters">
+                <div className="cj-filter-menu-head">
+                  <span>Filter by status</span>
+                  {statusFilter !== 'all' && (
+                    <button
+                      type="button"
+                      className="cj-filter-clear"
+                      onClick={() => {
+                        dispatch(setStatusFilter('all'));
+                        setStatusMenuOpen(false);
+                      }}
+                    >
+                      Clear
+                    </button>
+                  )}
+                </div>
+                <div className="cj-filter-menu-list">
+                  {STATUS_FILTER_OPTIONS.map((opt) => {
+                    const Icon = opt.icon;
+                    const count = statusCounts[opt.value] ?? 0;
+                    const selected = statusFilter === opt.value;
+                    return (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        role="option"
+                        aria-selected={selected}
+                        className={`cj-filter-option cj-filter-option--${opt.tone}${selected ? ' cj-filter-option--selected' : ''}`}
+                        onClick={() => {
+                          dispatch(setStatusFilter(opt.value));
+                          setStatusMenuOpen(false);
+                        }}
+                      >
+                        <span className={`cj-filter-dot cj-filter-dot--${opt.tone}`} aria-hidden />
+                        <Icon
+                          size={15}
+                          className={`cj-filter-option-icon${opt.value === 'IN_PROGRESS' && selected ? ' cj-filter-option-icon--spin' : ''}`}
+                        />
+                        <span className="cj-filter-option-label">{opt.label}</span>
+                        <span className="cj-filter-option-count">{count}</span>
+                        <span className="cj-filter-option-check-slot" aria-hidden={!selected}>
+                          {selected && <CheckCircle2 size={14} className="cj-filter-option-check" />}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
           <div className="cj-view-toggle" role="group" aria-label="View mode">
             <button
               className={`cj-view-btn ${viewMode === 'card' ? 'cj-view-btn--on' : ''}`}
@@ -421,12 +545,6 @@ const ConversionJobs = () => {
           <div className="cj-alert cj-alert--error">
             {displayError}
             <button className="cj-alert-close" onClick={() => dispatch(clearActionError())}><X size={14} /></button>
-          </div>
-        )}
-        {runningCount > 0 && (
-          <div className="cj-alert cj-alert--running">
-            <span className="cj-pulse-dot" />
-            {runningCount} conversion job{runningCount > 1 ? 's' : ''} currently running
           </div>
         )}
 

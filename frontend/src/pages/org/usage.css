@@ -414,7 +414,7 @@
 }
 
 .usage-addons-btn:hover {
-  background: #87BA17;
+  background: #66940e; 
   box-shadow: 0 6px 18px rgba(135, 186, 23, 0.3);  
   transform: translateY(-1px);
 }
@@ -1237,11 +1237,11 @@
 .modal-btn--primary {
   background: #87BA17;
   color: #fff;
-  box-shadow: 0 4px 14px var(--brand-primary-shadow, rgba(0, 51, 23, 0.22));
+  box-shadow: 0 4px 14px rgba(135, 186, 23, 0.22);
 }
 
 .modal-btn--primary:hover:not(:disabled) {
-  background: #87BA17;
+  background: #66940e; 
   transform: translateY(-1px);
   box-shadow: 0 6px 18px rgba(135, 186, 23, 0.3);
 }

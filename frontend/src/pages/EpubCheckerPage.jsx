@@ -31,12 +31,11 @@ const STEPS = ['Upload', 'Validate', 'Review', 'Auto-fix', 'AI drafts', 'Downloa
 const UploadSuccessModal = ({ fileName, onClose }) => (
   <div
     className="ecc-success-overlay"
-    onClick={onClose}
     role="dialog"
     aria-modal="true"
     aria-labelledby="ecc-success-title"
   >
-    <div className="ecc-success-modal" onClick={(e) => e.stopPropagation()}>
+    <div className="ecc-success-modal">
       {/* Icon */}
       <div className="ecc-success-icon-wrap">
         <div className="ecc-success-icon-ring">
@@ -56,14 +55,9 @@ const UploadSuccessModal = ({ fileName, onClose }) => (
         )}
       </div>
 
-      {/* Action */}
-      <button className="ecc-success-btn" onClick={onClose} autoFocus>
-        <Check size={15} /> Got it
-      </button>
-
-      {/* Close X */}
-      <button className="ecc-success-close" onClick={onClose} aria-label="Close">
-        <X size={16} />
+      {/* Action — only way to dismiss */}
+      <button type="button" className="ecc-success-btn" onClick={onClose} autoFocus>
+        Ok
       </button>
     </div>
   </div>
@@ -116,12 +110,6 @@ const EpubCheckerPage = () => {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, []);
-
-  useEffect(() => {
-    if (!uploadedFile) return;
-    const timer = setTimeout(() => setUploadedFile(null), 1000);
-    return () => clearTimeout(timer);
-  }, [uploadedFile]);
 
   const closeModals = () => {
     setHistoryOpen(false);

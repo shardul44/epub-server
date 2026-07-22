@@ -54,8 +54,8 @@ const Register = () => {
         return;
       }
       const phone = phoneNumber ? phoneNumber.trim() : '';
-      if (phone && !/^[0-9]{10,15}$/.test(phone)) {
-        setError('Phone number must be numeric and 10-15 digits');
+      if (phone && !/^[0-9]{10}$/.test(phone)) {
+        setError('Phone number must be numeric and exactly 10 digits');
         return;
       }
 
@@ -110,8 +110,8 @@ const Register = () => {
             <label>Phone (optional)</label>
             <input
               value={phoneNumber}
-              onChange={(e) => setPhoneNumber(e.target.value)}
-              placeholder="10-15 digits"
+              onChange={(e) => setPhoneNumber(e.target.value.replace(/\D/g, '').slice(0, 10))}
+              placeholder="10 digits"
               inputMode="numeric"
             />
           </div>

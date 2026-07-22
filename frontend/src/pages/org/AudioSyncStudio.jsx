@@ -188,8 +188,7 @@ const JobSelector = ({ jobs, loading, primeAudioSyncWorkflow, listScope, onSelec
         <div className="ass-selector-empty">
           <FileText size={40} />
           <p>
-            No completed jobs available. Import an EPUB from{' '}
-            <Link to="/epub-sync-import">EPUB → Audio Sync</Link> or complete a PDF conversion first.
+            No completed jobs available. 
           </p>
         </div>
       ) : (

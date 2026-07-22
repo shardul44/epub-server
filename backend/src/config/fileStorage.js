@@ -20,6 +20,7 @@ export const ensureDirectories = async () => {
     await fs.mkdir(htmlIntermediateDir, { recursive: true });
     await fs.mkdir(ttsOutputDir, { recursive: true });
     await fs.mkdir(path.join(rootDir, 'uploads/thumbnails'), { recursive: true });
+    await fs.mkdir(path.join(rootDir, 'uploads/org-logos'), { recursive: true });
   } catch (error) {
     console.error('Error creating directories:', error);
   }
@@ -43,6 +44,10 @@ export const getTtsOutputDir = () => {
 
 export const getThumbnailDir = () => {
   return path.join(rootDir, 'uploads/thumbnails');
+};
+
+export const getOrgLogoDir = () => {
+  return path.join(rootDir, 'uploads/org-logos');
 };
 
 

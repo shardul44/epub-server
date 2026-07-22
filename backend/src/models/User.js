@@ -3,7 +3,7 @@ import bcrypt from 'bcryptjs';
 import { ROLES } from '../constants/roles.js';
 
 const userCols =
-  'id, name, email, phone_number, role, organization_id, status, last_active, created_at, updated_at';
+  'id, name, email, phone_number, avatar_url, role, organization_id, status, last_active, created_at, updated_at';
 
 export class UserModel {
   static async findAll() {
@@ -93,6 +93,10 @@ export class UserModel {
     if (userData.lastActive !== undefined) {
       updates.push('last_active = ?');
       values.push(userData.lastActive);
+    }
+    if (userData.avatarUrl !== undefined) {
+      updates.push('avatar_url = ?');
+      values.push(userData.avatarUrl);
     }
 
     if (updates.length === 0) {

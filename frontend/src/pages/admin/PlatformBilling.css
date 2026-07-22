@@ -356,7 +356,7 @@
   color: var(--pbl-dark);
   border-color: var(--pbl-brand);
   font-weight: 700;
-  border-radius: var(--radius-pill, 999px);
+  border-radius: 10px;
   box-shadow: 0 2px 8px rgba(135, 186, 23, 0.35);
 }
 

@@ -61,9 +61,6 @@ const LayoutCard = ({ value, selected, onSelect, title, tag, tagColor, icon, des
         <span className="esi-layout-card-title">{title}</span>
         <span className={`esi-layout-tag esi-layout-tag--${tagColor}`}>{tag}</span>
       </div>
-      <div className={`esi-layout-radio${selected ? ' esi-layout-radio--active' : ''}`}>
-        {selected && <div className="esi-layout-radio-dot" />}
-      </div>
     </div>
     <p className="esi-layout-card-desc">{desc}</p>
   </button>
@@ -335,9 +332,6 @@ const EpubSyncImport = () => {
               {/* ── Footer ── */}
               <div className="esi-section-divider" />
               <div className="esi-section-footer">
-                <Link to="/conversions" className="esi-back-link-footer">
-                  ← Back to conversions
-                </Link>
                 <button type="submit" className="esi-submit-btn" disabled={busy || !file}>
                   {busy ? (
                     <><span className="esi-spinner" aria-hidden="true" />Importing…</>

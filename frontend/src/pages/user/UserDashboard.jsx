@@ -2,6 +2,13 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
+  ResponsiveContainer,
+  PieChart as RechartsPieChart,
+  Pie,
+  Cell,
+  Tooltip,
+} from 'recharts';
+import {
   FileText,
   RefreshCw,
   ArrowRight,
@@ -12,7 +19,7 @@ import {
   Search,
   CloudUpload,
   BarChart2,
-  HardDrive,
+  PieChart,
   Cpu,
   Eye,
   ExternalLink,
@@ -27,6 +34,9 @@ import { useDashboardQuery } from '../../hooks/queries/useDashboardQuery';
 import { usePdfsQuery } from '../../hooks/queries/usePdfsQuery';
 import { conversionService } from '../../services/conversionService';
 import { aiConfigService } from '../../services/aiConfigService';
+import { interactiveService } from '../../services/interactiveService';
+import api from '../../services/api';
+import { listScopeQueryParams } from '../../utils/listScope';
 import DashboardHeader from '../../components/layout/Header';
 import MainContent from '../../components/layout/MainContent';
 import RecentActivityPanel from '../../components/dashboard/RecentActivityPanel';
@@ -89,6 +99,42 @@ const CHART_DAY_SHORT = {
   Sat: 'Sa',
 };
 
+const FILE_TYPE_COLORS = {
+  PDF: '#3d7a52',
+  EPUB: '#6db87e',
+  'Interactive EPUB': '#4a9162',
+  Images: '#9cc9a8',
+};
+
+function buildFileTypeAnalytics(pdfList, allJobs, mediaAssets, interactiveBooks) {
+  const completed = allJobs.filter((j) => j.status === 'COMPLETED');
+  const pdf = pdfList.length;
+  const epub = completed.filter((j) => j.jobType !== 'FXL').length;
+  const interactive =
+    completed.filter((j) => j.jobType === 'FXL').length
+    + (Array.isArray(interactiveBooks) ? interactiveBooks.length : 0);
+  const images = (Array.isArray(mediaAssets) ? mediaAssets : []).filter((asset) =>
+    String(asset.mimeType || '').startsWith('image/'),
+  ).length;
+
+  const raw = [
+    { name: 'PDF', value: pdf, color: FILE_TYPE_COLORS.PDF },
+    { name: 'EPUB', value: epub, color: FILE_TYPE_COLORS.EPUB },
+    { name: 'Interactive EPUB', value: interactive, color: FILE_TYPE_COLORS['Interactive EPUB'] },
+    { name: 'Images', value: images, color: FILE_TYPE_COLORS.Images },
+  ].filter((row) => row.value > 0);
+
+  const total = raw.reduce((sum, row) => sum + row.value, 0);
+
+  return {
+    total,
+    segments: raw.map((row) => ({
+      ...row,
+      pct: total > 0 ? Math.round((row.value / total) * 1000) / 10 : 0,
+    })),
+  };
+}
+
 /**
  * Member dashboard — personal workspace only (own PDFs + own conversion jobs).
  * Uses list scope `own`; does not show org-admin team/org-wide usage metrics.
@@ -135,7 +181,30 @@ export default function UserDashboard() {
     retry: 1,
   });
 
+  const mediaQuery = useQuery({
+    queryKey: ['user-dashboard', 'media', listScope, user?.id],
+    queryFn: async () => {
+      const res = await api.get('/media', { params: listScopeQueryParams(listScope) });
+      return res.data?.data ?? [];
+    },
+    enabled: Boolean(user) && showConversion,
+    staleTime: 5 * 60 * 1000,
+    retry: 1,
+  });
+
+  const interactiveBooksQuery = useQuery({
+    queryKey: ['user-dashboard', 'interactive-books', user?.id],
+    queryFn: () => interactiveService.listBooks(),
+    enabled: Boolean(user) && showInteractive,
+    staleTime: 5 * 60 * 1000,
+    retry: 1,
+  });
+
   const loading = showConversion && (dashLoading || pdfsLoading);
+  const fileTypesLoading =
+    loading
+    || (showConversion && mediaQuery.isLoading)
+    || (showInteractive && interactiveBooksQuery.isLoading);
 
   const firstName = user?.name?.split(' ')[0] || user?.email?.split('@')[0] || 'there';
   const planName =
@@ -153,13 +222,16 @@ export default function UserDashboard() {
       : 0;
 
   const pdfList = Array.isArray(pdfs) ? pdfs : [];
-  const storageMb = useMemo(() => {
-    const totalPages = pdfList.reduce(
-      (s, p) => s + (Number(p.totalPages) || Number(p.pageCount) || 0),
-      0,
-    );
-    return totalPages > 0 ? totalPages * 0.12 : pdfList.length * 2.4;
-  }, [pdfList]);
+
+  const fileTypeAnalytics = useMemo(
+    () => buildFileTypeAnalytics(
+      pdfList,
+      allJobs,
+      mediaQuery.data,
+      interactiveBooksQuery.data,
+    ),
+    [pdfList, allJobs, mediaQuery.data, interactiveBooksQuery.data],
+  );
 
   const trend = throughputMeta?.trend ?? 0;
   const trendLabel = `${trend >= 0 ? '+' : ''}${trend}%`;
@@ -203,17 +275,6 @@ export default function UserDashboard() {
     ],
     [breakdown],
   );
-
-  const storageCard = useMemo(() => {
-    const capMb = 2 * 1024;
-    const pdfBytes = pdfList.reduce((s, p) => s + (Number(p.fileSize) || 0), 0);
-    const pdfMb = pdfBytes / (1024 * 1024);
-    const epubMbEst = Math.max(0, stats.completed * 1.2);
-    const usedMb = Math.min(capMb, Math.max(pdfMb + epubMbEst, storageMb));
-    const pct = capMb > 0 ? Math.min(100, (usedMb / capMb) * 100) : 0;
-    const epubMb = Math.max(0, usedMb - pdfMb);
-    return { usedMb, capMb, pct, pdfMb, epubMb, capLabel: '2 GB' };
-  }, [pdfList, stats.completed, storageMb]);
 
   const avgJobDuration = useMemo(() => computeAvgDuration(allJobs), [allJobs]);
 
@@ -463,7 +524,7 @@ export default function UserDashboard() {
         )}
       </div>
 
-      {/* Top row: throughput, storage, job status */}
+      {/* Top row: throughput, file types, job status */}
       <section className="ud-insights" aria-label="Dashboard insights">
         <div className="ud-insights-grid">
           {/* Weekly throughput */}
@@ -516,50 +577,94 @@ export default function UserDashboard() {
             </div>
           </div>
 
-          {/* 3 — Storage */}
-          <div className="ud-insight-card ud-insight-card--storage">
+          {/* File type analytics */}
+          <div className="ud-insight-card ud-insight-card--file-types">
             <div className="ud-insight-head">
               <div className="ud-insight-head-left">
                 <span className="ud-insight-icon ud-insight-icon--slate">
-                  <HardDrive size={18} aria-hidden />
+                  <PieChart size={18} aria-hidden />
                 </span>
                 <div>
-                  <h2 className="ud-insight-title">Storage</h2>
-                  <p className="ud-insight-sub">Your file storage usage</p>
+                  <h2 className="ud-insight-title">File type analytics</h2>
+                  <p className="ud-insight-sub">Distribution in your library</p>
                 </div>
               </div>
-              {loading ? (
+              {fileTypesLoading ? (
                 <div className="ds-skel ds-skel--pill" style={{ width: 64 }} />
               ) : (
                 <span className="ud-insight-badge ud-insight-badge--blue">
-                  {storageCard.pct.toFixed(1)}% used
+                  {fileTypeAnalytics.total} {fileTypeAnalytics.total === 1 ? 'file' : 'files'}
                 </span>
               )}
             </div>
-            <div className="ud-insight-body">
-              {loading ? (
-                <div className="ds-skel ds-skel--lg" style={{ height: 80 }} />
-              ) : (
-                <>
-                  <p className="ud-storage-summary">
-                    <strong>{storageCard.usedMb.toFixed(1)}</strong> MB of {storageCard.capLabel}
-                  </p>
-                  <div className="ud-storage-bar-track">
-                    <div className="ud-storage-bar-fill" style={{ width: `${storageCard.pct}%` }} />
+            <div className="ud-insight-body ud-insight-body--file-types">
+              {fileTypesLoading ? (
+                <div className="ud-filetype-skel">
+                  <div className="ds-skel ds-skel--lg ud-filetype-skel-chart" />
+                  <div className="ud-filetype-skel-legend">
+                    {[1, 2, 3].map((k) => (
+                      <div key={k} className="ds-skel ds-skel--sm" style={{ height: 18 }} />
+                    ))}
                   </div>
-                  <ul className="ud-storage-rows">
-                    <li>
-                      <span className="ud-storage-dot" style={{ background: '#2563eb' }} aria-hidden />
-                      <span>PDF files</span>
-                      <span>{storageCard.pdfMb.toFixed(1)} MB</span>
-                    </li>
-                    <li>
-                      <span className="ud-storage-dot" style={{ background: '#7c3aed' }} aria-hidden />
-                      <span>EPUB &amp; assets</span>
-                      <span>{storageCard.epubMb.toFixed(1)} MB</span>
-                    </li>
+                </div>
+              ) : fileTypeAnalytics.total === 0 ? (
+                <p className="ud-insight-empty">No files in your library yet.</p>
+              ) : (
+                <div className="ud-filetype-content">
+                  <div
+                    className="ud-filetype-donut-wrap"
+                    role="img"
+                    aria-label={`Library file types: ${fileTypeAnalytics.segments
+                      .map((seg) => `${seg.name} ${seg.pct}%`)
+                      .join(', ')}`}
+                  >
+                    <div className="ud-filetype-chart">
+                      <ResponsiveContainer width="100%" height="100%">
+                        <RechartsPieChart>
+                          <Pie
+                            data={fileTypeAnalytics.segments}
+                            dataKey="value"
+                            nameKey="name"
+                            cx="50%"
+                            cy="50%"
+                            innerRadius="62%"
+                            outerRadius="88%"
+                            paddingAngle={fileTypeAnalytics.segments.length > 1 ? 2 : 0}
+                            stroke="none"
+                          >
+                            {fileTypeAnalytics.segments.map((seg) => (
+                              <Cell key={seg.name} fill={seg.color} />
+                            ))}
+                          </Pie>
+                          <Tooltip
+                            formatter={(value, _name, payload) => [
+                              `${value} files (${payload?.payload?.pct ?? 0}%)`,
+                              payload?.payload?.name,
+                            ]}
+                          />
+                        </RechartsPieChart>
+                      </ResponsiveContainer>
+                    </div>
+                    <div className="ud-filetype-center" aria-hidden>
+                      <div className="ud-filetype-center-num">{fileTypeAnalytics.total}</div>
+                      <div className="ud-filetype-center-label">Total</div>
+                    </div>
+                  </div>
+                  <ul className="ud-filetype-legend">
+                    {fileTypeAnalytics.segments.map((seg) => (
+                      <li key={seg.name} className="ud-filetype-legend-row">
+                        <span className="ud-filetype-legend-left">
+                          <span className="ud-filetype-dot" style={{ background: seg.color }} aria-hidden />
+                          <span className="ud-filetype-name">{seg.name}</span>
+                        </span>
+                        <span className="ud-filetype-meta">
+                          <span className="ud-filetype-count">{seg.value}</span>
+                          <span className="ud-filetype-pct">{seg.pct}%</span>
+                        </span>
+                      </li>
+                    ))}
                   </ul>
-                </>
+                </div>
               )}
             </div>
           </div>

@@ -1,0 +1,119 @@
+/* ── Organization profile card (sidebar footer) ── */
+.user-sidebar-org-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 10px 8px;
+  background: #051d14;
+  border-radius: 24px;
+  box-shadow:
+    0 4px 24px rgba(0, 0, 0, 0.16),
+    0 1px 4px rgba(0, 0, 0, 0.1);
+  text-align: center;
+}
+
+.user-sidebar-org-card__org {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.user-sidebar-org-card__org-logo {
+  width: 45px;
+  height: 45px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid rgba(118, 184, 42, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+  margin-bottom: 4px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+}
+
+.user-sidebar-org-card__org-logo .user-sidebar-org-card__logo-img.aorg-logo-img,
+.user-sidebar-org-card__org-logo .user-sidebar-org-card__logo-img.aorg-logo-fallback {
+  width: 40px !important;
+  height: 40px !important;
+  border-radius: 50%;
+  border: none;
+  object-fit: contain;
+}
+
+.user-sidebar-org-card__org-logo .user-sidebar-org-card__logo-img.aorg-logo-fallback {
+  background: transparent;
+  color: #003317;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.user-sidebar-org-card__org-name {
+  margin: 0;
+  max-width: 100%;
+  font-family: Inter, var(--font-sans, system-ui, sans-serif);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.user-sidebar-org-card__org-label {
+  margin-top: 3px;
+  font-family: Inter, var(--font-sans, system-ui, sans-serif);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.3;
+  color: #6b7a74;
+}
+
+.user-sidebar-org-card__divider {
+  width: calc(100% - 8px);
+  height: 1px;
+  margin: 2px 0 2px;
+  background: #1a332a;
+  flex-shrink: 0;
+}
+
+.user-sidebar-org-card__member {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.user-sidebar-org-card__member-name {
+  margin: 0 0 4px;
+  max-width: 100%;
+  font-family: Inter, var(--font-sans, system-ui, sans-serif);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #76b82a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.user-sidebar-org-card__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  font-family: Inter, var(--font-sans, system-ui, sans-serif);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.55);
+  white-space: nowrap;
+}

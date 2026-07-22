@@ -210,6 +210,18 @@ async function startServer(retryCount = 0) {
     console.warn('[bootstrap] ensurePlanRequests failed:', e.message);
   }
   try {
+    const { ensureOrgLogoColumn } = await import('./src/bootstrap/ensureOrgLogoColumn.js');
+    await ensureOrgLogoColumn();
+  } catch (e) {
+    console.warn('[bootstrap] ensureOrgLogoColumn failed:', e.message);
+  }
+  try {
+    const { ensureUserAvatarColumn } = await import('./src/bootstrap/ensureUserAvatarColumn.js');
+    await ensureUserAvatarColumn();
+  } catch (e) {
+    console.warn('[bootstrap] ensureUserAvatarColumn failed:', e.message);
+  }
+  try {
     const { ensureH5pSchema } = await import('./src/bootstrap/ensureH5pSchema.js');
     await ensureH5pSchema();
   } catch (e) {

@@ -245,9 +245,6 @@ export default function InteractiveBooks() {
           </div>
         </div>
         <div className="ib-header-actions">
-          <button className="ib-btn-secondary" onClick={refresh} disabled={loading}>
-            <RefreshCw size={15} className={loading ? 'ib-spin' : ''} /> Refresh
-          </button>
           {canEdit && (
             <button className="ib-btn-primary" onClick={() => document.getElementById('ib-create-section')?.scrollIntoView({ behavior: 'smooth' })}>
               <FileText size={15} /> New from template

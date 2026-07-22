@@ -14,15 +14,15 @@ export const sanitizePhoneField = (phoneNumber) => {
   if (raw.includes('@')) {
     return {
       value: null,
-      error: 'Phone cannot be an email address. Enter 10-15 digits or leave blank.',
+      error: 'Phone cannot be an email address. Enter 10 digits or leave blank.',
     };
   }
   const digits = raw.replace(/\D/g, '');
   if (!digits) {
-    return { value: null, error: 'Phone number must be 10-15 digits' };
+    return { value: null, error: 'Phone number must be 10 digits' };
   }
-  if (digits.length < 10 || digits.length > 15) {
-    return { value: null, error: 'Phone number must be 10-15 digits' };
+  if (digits.length !== 10) {
+    return { value: null, error: 'Phone number must be exactly 10 digits' };
   }
   return { value: digits, error: null };
 };

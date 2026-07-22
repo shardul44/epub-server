@@ -1,4 +1,5 @@
 import { UserModel } from '../models/User.js';
+import { OrganizationModel } from '../models/Organization.js';
 import { LicenseService } from '../services/licenseService.js';
 import { ROLES } from '../constants/roles.js';
 
@@ -120,6 +121,7 @@ export class UserService {
       name: user.name,
       email: user.email,
       phoneNumber: user.phone_number,
+      avatarUrl: user.avatar_url ?? null,
       role: user.role,
       organizationId: user.organization_id ?? null,
       status: user.status ?? 'active',
@@ -127,5 +129,21 @@ export class UserService {
       createdAt: user.created_at,
       updatedAt: user.updated_at
     };
+  }
+
+  static async enrichWithOrganization(dto) {
+    if (!dto?.organizationId) {
+      return { ...dto, organizationName: null, organizationLogoUrl: null };
+    }
+    const org = await OrganizationModel.findById(dto.organizationId);
+    return {
+      ...dto,
+      organizationName: org?.name ?? null,
+      organizationLogoUrl: org?.logo_url ?? null
+    };
+  }
+
+  static async convertToDTOWithOrganization(user) {
+    return this.enrichWithOrganization(this.convertToDTO(user));
   }
 }

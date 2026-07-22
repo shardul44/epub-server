@@ -174,7 +174,8 @@ router.use(requireOrgAssigned);
 // GET /org/users — list all members in the same org
 router.get('/users', async (req, res) => {
   try {
-    const members = await UserModel.findByOrganizationId(req.user.organizationId);
+    const rows = await UserModel.findByOrganizationId(req.user.organizationId);
+    const members = rows.map((r) => UserService.convertToDTO(r));
     return successResponse(res, members);
   } catch (error) {
     return errorResponse(res, error.message, 500);

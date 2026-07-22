@@ -5,7 +5,6 @@
  * This slice owns only UI state:
  *   - search          — member search string
  *   - roleFilter      — 'all' | 'org_admin' | 'member'
- *   - activeModal     — null | 'editUser' | 'bulkInvite' | 'auditLog' | 'sso' | 'permissions'
  *   - editingMemberId — id of the member being edited
  *   - error           — last mutation error
  */
@@ -15,7 +14,6 @@ import { resetUserData } from '../../store/sessionActions';
 const initialState = {
   search:          '',
   roleFilter:      'all',
-  activeModal:     null,
   editingMemberId: null,
   error:           '',
 };
@@ -26,9 +24,8 @@ const orgTeamSlice = createSlice({
   reducers: {
     setSearch(state, action)          { state.search          = action.payload; },
     setRoleFilter(state, action)      { state.roleFilter      = action.payload; },
-    openModal(state, action)          { state.activeModal     = action.payload; },
-    closeModal(state)                 { state.activeModal     = null; state.editingMemberId = null; },
-    openEditModal(state, action)      { state.activeModal = 'editUser'; state.editingMemberId = action.payload; },
+    closeModal(state)                 { state.editingMemberId = null; },
+    openEditModal(state, action)      { state.editingMemberId = action.payload; },
     setError(state, action)           { state.error           = action.payload; },
     clearError(state)                 { state.error           = ''; },
     resetOrgTeamUI()                  { return initialState; },
@@ -41,7 +38,6 @@ const orgTeamSlice = createSlice({
 export const {
   setSearch,
   setRoleFilter,
-  openModal,
   closeModal,
   openEditModal,
   setError,
@@ -51,7 +47,6 @@ export const {
 
 export const selectOTSearch          = (s) => s.orgTeam.search;
 export const selectOTRoleFilter      = (s) => s.orgTeam.roleFilter;
-export const selectOTActiveModal     = (s) => s.orgTeam.activeModal;
 export const selectOTEditingMemberId = (s) => s.orgTeam.editingMemberId;
 export const selectOTError           = (s) => s.orgTeam.error;
 

@@ -21,6 +21,7 @@ import useLogout from '../hooks/useLogout';
 import { useAppBootstrap } from '../hooks/queries/useAppBootstrap';
 import { adminService } from '../services/adminService';
 import AppLogo from './AppLogo';
+import OrgLogoAvatar from './admin/OrgLogoAvatar';
 import { DashboardIcon, ConversionsIcon, AnalyticsIcon, OrganizationsIcon, PlanRequestsIcon, PlansFeaturesIcon, BillingQuotasIcon, SystemLogsIcon } from './icons/SidebarIcons';
 import { PLATFORM_ADMIN_DASHBOARD } from '../utils/authRedirect';
 
@@ -113,7 +114,11 @@ const AdminSidebar = ({ onCollapse }) => {
         />
       )}
       <aside className={`sidebar${mobileOpen ? ' sidebar--mobile-open' : ''}`}>
-        <div className="admin-sidebar-brand">
+        <Link
+          to={PLATFORM_ADMIN_DASHBOARD}
+          className="admin-sidebar-brand"
+          aria-label="Go to dashboard"
+        >
           <div className="admin-sidebar-brand-mark" aria-hidden>
             <AppLogo size={40} />
           </div>
@@ -121,7 +126,7 @@ const AdminSidebar = ({ onCollapse }) => {
             <span className="navbar-brand-title">TUNR</span>
             <span className="navbar-brand-subtitle admin-sidebar-brand-tag">Converter</span>
           </div>
-        </div>
+        </Link>
         <nav className="sidebar-nav">
           <span className="admin-sidebar-section-label">Overview</span>
           <NavRow to={PLATFORM_ADMIN_DASHBOARD} icon={DashboardIcon} label="Dashboard" isActive={active.home} />
@@ -191,15 +196,20 @@ const AdminSidebar = ({ onCollapse }) => {
           {user && (
             <div className="admin-sidebar-user">
               <div className="admin-sidebar-avatar" aria-hidden>
-                {(user.name || user.email || 'A').charAt(0).toUpperCase()}
+                <OrgLogoAvatar
+                  name={user.organizationName || user.name || user.email}
+                  logoUrl={user.avatarUrl || user.organizationLogoUrl}
+                  size={36}
+                  className="admin-sidebar-org-logo"
+                />
               </div>
               <div className="admin-sidebar-user-info">
                 <span className="admin-sidebar-user-name">
                   {user.name || user.email?.split('@')[0] || 'Admin'}
                 </span>
-                {user.email && (
+                {/* {user.email && (
                   <span className="admin-sidebar-user-email">{user.email}</span>
-                )}
+                )} */}
               </div>
             </div>
           )}

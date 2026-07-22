@@ -13,6 +13,7 @@ import useLogout from '../../hooks/useLogout';
 import { hasFeature } from '../../utils/features';
 import { useSidebarBadges } from '../../hooks/useSidebarBadges';
 import AppLogo from '../AppLogo';
+import SidebarOrgCard from './SidebarOrgCard';
 import { DashboardIcon, UploadPdfIcon, ConversionsIcon, EpubCheckerIcon, InteractiveIcon, AccessibilityIcon } from '../icons/SidebarIcons';
 import { TENANT_DASHBOARD } from '../../utils/authRedirect';
 
@@ -99,17 +100,6 @@ function SubNav({ to, label, isActive }) {
  * Sidebar for non-admin users — Workflow / Library / Tools / Account.
  * Uses `user-sidebar-*` BEM-style classes (not admin-sidebar-*).
  */
-function formatUserRole(role) {
-  if (!role) return '';
-  const map = {
-    org_admin: 'Org admin',
-    platform_admin: 'Platform admin',
-    user: 'Member',
-    member: 'Member',
-  };
-  return map[role] || role.replace(/_/g, ' ');
-}
-
 export default function UserAppSidebar({ onCollapse }) {
   const location = useLocation();
   const navigate = useNavigate();
@@ -125,6 +115,16 @@ export default function UserAppSidebar({ onCollapse }) {
   useEffect(() => {
     onCollapse?.(false);
   }, [onCollapse]);
+
+  /* Lock page scroll while the mobile drawer is open */
+  useEffect(() => {
+    if (!mobileOpen) return undefined;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [mobileOpen]);
 
   const path = location.pathname;
 
@@ -199,7 +199,11 @@ export default function UserAppSidebar({ onCollapse }) {
       <aside
         className={`sidebar user-app-sidebar${mobileOpen ? ' sidebar--mobile-open' : ''}`}
       >
-        <div className="user-sidebar-brand">
+        <Link
+          to={TENANT_DASHBOARD}
+          className="user-sidebar-brand"
+          aria-label="Go to dashboard"
+        >
           <div className="user-sidebar-brand-mark" aria-hidden>
             <AppLogo size={40} />
           </div>
@@ -209,7 +213,7 @@ export default function UserAppSidebar({ onCollapse }) {
               Conversion
             </span>
           </div>
-        </div>
+        </Link>
 
         <nav className="sidebar-nav">
           <span className="user-sidebar-section-label">Workflow</span>
@@ -306,24 +310,7 @@ export default function UserAppSidebar({ onCollapse }) {
         </nav>
 
         <div className="user-sidebar-footer">
-          {user && (
-            <div className="user-sidebar-user">
-              <div className="user-sidebar-avatar" aria-hidden>
-                {(user.name || user.email || 'U').charAt(0).toUpperCase()}
-              </div>
-              <div className="user-sidebar-user-info">
-                <span className="user-sidebar-user-name">
-                  {user.name || user.email?.split('@')[0] || 'User'}
-                </span>
-                {user.email && (
-                  <span className="user-sidebar-user-email">{user.email}</span>
-                )}
-                {user.role && (
-                  <span className="user-sidebar-user-status">{formatUserRole(user.role)}</span>
-                )}
-              </div>
-            </div>
-          )}
+          <SidebarOrgCard user={user} />
 
           <button
             type="button"

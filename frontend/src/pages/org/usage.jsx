@@ -13,10 +13,9 @@ import {
   closeAddOnsModal,
 } from '../../features/usage/usageSlice';
 import {
-  Video,
-  RefreshCw,
   Database,
   FileText,
+  Users,
   BarChart2,
   X,
   CheckCircle,
@@ -465,14 +464,14 @@ export default function Usage() {
   /* ── resource cards ── */
   const resourceCards = [
     {
-      icon: <Video size={20} />,
+      icon: <FileText size={20} />,
       label: 'PDF Pages',
       unit: 'pages',
       used: pagesUsed,
       limit: pagesLimit,
     },
     {
-      icon: <RefreshCw size={20} />,
+      icon: <Users size={20} />,
       label: 'Team seats',
       unit: 'seats',
       used: seatsUsed,

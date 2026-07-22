@@ -27,6 +27,7 @@ import { useAuth } from '../../context/AuthContext';
 import useAppDispatch from '../../hooks/useAppDispatch';
 import { showToast } from '../../slices/uiSlice';
 import ConfirmModal from '../../components/Loadingmodal';
+import OrgLogoAvatar from '../../components/admin/OrgLogoAvatar';
 import './UsersManagement.css';
 
 const ROLES = {
@@ -34,16 +35,6 @@ const ROLES = {
   ORG_ADMIN: 'org_admin',
   MEMBER: 'member',
 };
-
-function initials(name) {
-  const parts = String(name || '')
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean);
-  if (!parts.length) return '?';
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
-}
 
 function roleLabel(role) {
   if (role === ROLES.PLATFORM_ADMIN) return 'Platform Admin';
@@ -125,6 +116,24 @@ export default function UsersManagement() {
 
   const users = Array.isArray(usersQuery.data) ? usersQuery.data : [];
   const organizations = Array.isArray(orgsQuery.data) ? orgsQuery.data : [];
+
+  /** Map org id → org row (includes logoUrl from /admin/organizations). */
+  const orgById = useMemo(() => {
+    const map = new Map();
+    for (const o of organizations) {
+      if (o?.id == null) continue;
+      map.set(Number(o.id), o);
+    }
+    return map;
+  }, [organizations]);
+
+  const resolveOrgLogoUrl = (u) => {
+    if (u?.avatarUrl) return u.avatarUrl;
+    if (u?.organizationLogoUrl) return u.organizationLogoUrl;
+    if (u?.organizationId == null || u.organizationId === '') return null;
+    const org = orgById.get(Number(u.organizationId));
+    return org?.logoUrl || null;
+  };
 
   const stats = useMemo(() => {
     const total = users.length;
@@ -377,10 +386,6 @@ export default function UsersManagement() {
               All Users
             </h2>
             <div className="umgmt-actions">
-              <button type="button" className="umgmt-btn-primary" onClick={openInvite}>
-                <UserPlus size={18} aria-hidden />
-                Invite user
-              </button>
               <button type="button" className="umgmt-btn-secondary" onClick={exportCsv} disabled={!users.length}>
                 <Download size={18} aria-hidden />
                 Export
@@ -405,8 +410,13 @@ export default function UsersManagement() {
                   <tr key={u.id}>
                     <td>
                       <div className="umgmt-user-cell">
-                        <div className="umgmt-avatar" aria-hidden>
-                          {initials(u.name)}
+                        <div className={`umgmt-avatar${resolveOrgLogoUrl(u) ? ' umgmt-avatar--logo' : ''}`} aria-hidden>
+                          <OrgLogoAvatar
+                            name={u.name}
+                            logoUrl={resolveOrgLogoUrl(u)}
+                            size={40}
+                            className="umgmt-org-logo"
+                          />
                         </div>
                         <div className="umgmt-user-text">
                           <div className="umgmt-user-name">{u.name}</div>
